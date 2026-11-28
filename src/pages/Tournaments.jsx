@@ -1,15 +1,45 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useAuth } from '../context/AuthContextInternal'
 import { db, collection, addDoc, getDocs, query, orderBy, doc, deleteDoc } from '../firebase'
 import UserSearchSelect from '../components/UserSearchSelect'
+import { useToast } from '../context/ToastContext'
+import Breadcrumbs from '../components/Breadcrumbs'
 
 export default function Tournaments() {
   const { user, getAllUsers, searchUsers } = useAuth()
+  const { showToast } = useToast()
   const [tournaments, setTournaments] = useState([])
   const [showAddForm, setShowAddForm] = useState(false)
   const [loading, setLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [expandedId, setExpandedId] = useState(null)
+  const [activeTab, setActiveTab] = useState('friday') // 'friday', 'leaderboard', 'archive'
+
+  // Countdown timer for next Friday at 8 PM
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
+
+  useEffect(() => {
+    const calcCountdown = () => {
+      const now = new Date()
+      const nextFriday = new Date(now)
+      nextFriday.setDate(now.getDate() + (5 + 7 - now.getDay()) % 7)
+      nextFriday.setHours(20, 0, 0, 0)
+      if (now > nextFriday) {
+        nextFriday.setDate(nextFriday.getDate() + 7)
+      }
+      const diff = nextFriday - now
+      if (diff > 0) {
+        setTimeLeft({
+          days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+          minutes: Math.floor((diff / (1000 * 60)) % 60),
+          seconds: Math.floor((diff / 1000) % 60)
+        })
+      }
+    }
+    calcCountdown()
+    const timer = setInterval(calcCountdown, 1000)
+    return () => clearInterval(timer)
+  }, [])
 
   const allUsers = getAllUsers()
 
@@ -53,7 +83,10 @@ export default function Tournaments() {
   }
 
   const handleSubmit = async () => {
-    if (!form.name || !form.winnerId) return alert('Tournament Name and Winner are required.')
+    if (!form.name || !form.winnerId) {
+      showToast('Tournament Name and Winner are required.', 'error')
+      return
+    }
     setIsSubmitting(true)
     try {
       await addDoc(collection(db, 'tournament_records'), {
@@ -61,12 +94,12 @@ export default function Tournaments() {
         createdAt: new Date().toISOString(),
         recordedBy: user.id
       })
-      alert('Tournament record saved!')
+      showToast('Tournament record saved!', 'success')
       setShowAddForm(false)
       setForm({ name: '', date: new Date().toISOString().split('T')[0], winnerId: '', runnerUpId: '', games: [{ p1: '', p2: '', s1: '', s2: '' }] })
       fetchTournaments()
     } catch (err) {
-      alert('Error saving: ' + err.message)
+      showToast('Error saving: ' + err.message, 'error')
     } finally {
       setIsSubmitting(false)
     }
@@ -76,9 +109,10 @@ export default function Tournaments() {
     if (!window.confirm('Delete this tournament record?')) return
     try {
       await deleteDoc(doc(db, 'tournament_records', id))
+      showToast('Tournament deleted', 'info')
       fetchTournaments()
     } catch (err) {
-      alert('Error deleting: ' + err.message)
+      showToast('Error deleting: ' + err.message, 'error')
     }
   }
 
@@ -87,48 +121,108 @@ export default function Tournaments() {
     return allUsers.find(u => String(u.id) === String(id))?.username || 'Unknown'
   }
 
-  if (loading) return <div className="page glass"><div style={{ padding: '60px', textAlign: 'center', color: 'var(--accent-cyan)', fontWeight: 800 }}>Loading Records...</div></div>
+  // Calculate Tournament Leaderboard
+  const tournamentLeaderboard = useMemo(() => {
+    const stats = {}
+    tournaments.forEach(t => {
+      if (t.winnerId) {
+        const wId = String(t.winnerId)
+        if (!stats[wId]) stats[wId] = { id: wId, wins: 0, runnerUps: 0 }
+        stats[wId].wins += 1
+      }
+      if (t.runnerUpId) {
+        const rId = String(t.runnerUpId)
+        if (!stats[rId]) stats[rId] = { id: rId, wins: 0, runnerUps: 0 }
+        stats[rId].runnerUps += 1
+      }
+    })
+    return Object.values(stats)
+      .map(s => ({ ...s, score: (s.wins * 3) + (s.runnerUps * 1) }))
+      .sort((a, b) => b.score - a.score || b.wins - a.wins)
+  }, [tournaments])
+
+  if (loading) return <div className="page glass"><div style={{ padding: '60px', textAlign: 'center', color: 'var(--accent-cyan)', fontWeight: 800 }}>Loading Tournaments...</div></div>
 
   return (
-    <div className="page animate-fade-in">
-      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', flexWrap: 'wrap', gap: '20px' }}>
+    <div className="page animate-fade-in" style={{ maxWidth: '1200px', margin: '0 auto', padding: '15px' }}>
+      <style>{`
+        @keyframes twinkleBulb {
+          0%, 100% { opacity: 0.35; transform: scale(0.9); box-shadow: 0 0 3px currentColor; }
+          50% { opacity: 1; transform: scale(1.15); box-shadow: 0 0 12px currentColor, 0 0 24px currentColor; }
+        }
+        @keyframes tinselShimmer {
+          0% { filter: hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,0.7)); }
+          50% { filter: hue-rotate(25deg) brightness(1.35) drop-shadow(0 0 28px rgba(16,185,129,0.9)); }
+          100% { filter: hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,0.7)); }
+        }
+      `}</style>
+
+      <Breadcrumbs items={[{ label: 'Home', path: '/home' }, { label: 'Tournaments' }]} />
+
+      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 className="page-title text-gradient">Tournaments</h1>
-          <p style={{ color: 'var(--text-muted)' }}>Historical tournament results and standings</p>
+          <h1 className="page-title text-gradient" style={{ fontSize: '2.5rem', margin: 0 }}>🎄 Festive Tournaments 🎯</h1>
+          <p style={{ color: 'var(--text-muted)', margin: '4px 0 0' }}>Weekly Friday Christmas Knockouts & Elite Leaderboards</p>
         </div>
-        {(user.isAdmin || user.isTournamentAdmin) && (
+        {(user?.isAdmin || user?.isTournamentAdmin) && (
           <button className="btn btn-primary" onClick={() => setShowAddForm(!showAddForm)}>
             {showAddForm ? 'Cancel' : '+ Record Result'}
           </button>
         )}
       </div>
 
+      {/* Tabs */}
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '25px', overflowX: 'auto', paddingBottom: '4px' }}>
+        <button
+          className={`btn btn-sm ${activeTab === 'friday' ? 'btn-primary' : 'btn-secondary'}`}
+          onClick={() => setActiveTab('friday')}
+          style={{ borderRadius: '99px', minWidth: '160px', fontWeight: 800 }}
+        >
+          🎄 Friday 8PM Tournaments
+        </button>
+        <button
+          className={`btn btn-sm ${activeTab === 'leaderboard' ? 'btn-primary' : 'btn-secondary'}`}
+          onClick={() => setActiveTab('leaderboard')}
+          style={{ borderRadius: '99px', minWidth: '160px', fontWeight: 800 }}
+        >
+          🏆 Tournament Leaderboard
+        </button>
+        <button
+          className={`btn btn-sm ${activeTab === 'archive' ? 'btn-primary' : 'btn-secondary'}`}
+          onClick={() => setActiveTab('archive')}
+          style={{ borderRadius: '99px', minWidth: '160px', fontWeight: 800 }}
+        >
+          📜 Tournament History ({tournaments.length})
+        </button>
+      </div>
+
+      {/* ADD FORM MODAL / CARD */}
       {showAddForm && (
-        <div className="card glass animate-slide-up" style={{ marginBottom: '30px', border: '1px solid var(--accent-cyan)', padding: '24px' }}>
-          <h3 style={{ marginBottom: '20px' }}>Record Tournament Result</h3>
+        <div className="card glass animate-slide-up" style={{ marginBottom: '30px', border: '2px solid var(--accent-cyan)', padding: '24px', borderRadius: '18px' }}>
+          <h3 style={{ marginBottom: '20px', color: 'var(--accent-cyan)' }}>Record Tournament Result</h3>
           
-          <div className="form-group">
-            <label>Tournament Name</label>
-            <input type="text" value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="e.g. Weekly Open #42" />
+          <div className="form-group" style={{ marginBottom: '16px' }}>
+            <label style={{ fontWeight: 700, marginBottom: '6px', display: 'block' }}>Tournament Name</label>
+            <input type="text" value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="e.g. Christmas Friday Knockout #1" style={{ width: '100%', padding: '12px', borderRadius: '8px', background: 'var(--bg-primary)', border: '1px solid var(--border)', color: '#fff' }} />
           </div>
 
-          <div className="form-group">
-            <label>Date</label>
-            <input type="date" value={form.date} onChange={e => setForm({...form, date: e.target.value})} />
+          <div className="form-group" style={{ marginBottom: '16px' }}>
+            <label style={{ fontWeight: 700, marginBottom: '6px', display: 'block' }}>Date</label>
+            <input type="date" value={form.date} onChange={e => setForm({...form, date: e.target.value})} style={{ width: '100%', padding: '12px', borderRadius: '8px', background: 'var(--bg-primary)', border: '1px solid var(--border)', color: '#fff' }} />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px', marginBottom: '20px' }}>
-            <div className="form-group">
-              <label>🏆 Overall Winner</label>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontWeight: 700, marginBottom: '6px', display: 'block' }}>🏆 Overall Winner</label>
               <UserSearchSelect users={allUsers} selectedId={form.winnerId} onSelect={id => setForm({...form, winnerId: id})} label="Select Winner" onQueryChange={searchUsers} />
             </div>
-            <div className="form-group">
-              <label>🥈 Runner-up</label>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontWeight: 700, marginBottom: '6px', display: 'block' }}>🥈 Runner-up</label>
               <UserSearchSelect users={allUsers} selectedId={form.runnerUpId} onSelect={id => setForm({...form, runnerUpId: id})} label="Select Runner-up" onQueryChange={searchUsers} />
             </div>
           </div>
 
-          <div style={{ marginTop: '30px' }}>
+          <div style={{ marginTop: '20px' }}>
             <h4 style={{ marginBottom: '15px', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--accent-cyan)' }}>Match Log</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {form.games.map((game, idx) => (
@@ -143,133 +237,234 @@ export default function Tournaments() {
                   border: '1px solid rgba(255,255,255,0.05)'
                 }}>
                   <UserSearchSelect users={allUsers} selectedId={game.p1} onSelect={id => updateGame(idx, 'p1', id)} label="P1" onQueryChange={searchUsers} />
-                  <div className="form-group" style={{ marginBottom: 0 }}><input type="number" placeholder="S1" value={game.s1} onChange={e => updateGame(idx, 's1', e.target.value)} /></div>
-                  <div className="form-group" style={{ marginBottom: 0 }}><input type="number" placeholder="S2" value={game.s2} onChange={e => updateGame(idx, 's2', e.target.value)} /></div>
+                  <div className="form-group" style={{ marginBottom: 0 }}><input type="number" placeholder="S1" value={game.s1} onChange={e => updateGame(idx, 's1', e.target.value)} style={{ background: 'var(--bg-primary)', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', color: '#fff' }} /></div>
+                  <div className="form-group" style={{ marginBottom: 0 }}><input type="number" placeholder="S2" value={game.s2} onChange={e => updateGame(idx, 's2', e.target.value)} style={{ background: 'var(--bg-primary)', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', color: '#fff' }} /></div>
                   <UserSearchSelect users={allUsers} selectedId={game.p2} onSelect={id => updateGame(idx, 'p2', id)} label="P2" onQueryChange={searchUsers} />
                   <button className="btn btn-danger" style={{ padding: '8px', height: '42px', minWidth: '40px' }} onClick={() => handleRemoveGame(idx)}>×</button>
                 </div>
               ))}
             </div>
-            <button className="btn btn-secondary btn-sm" onClick={handleAddGame} style={{ marginTop: '15px' }}>+ Add Match</button>
+            <button className="btn btn-secondary btn-sm" onClick={handleAddGame} style={{ marginTop: '12px' }}>+ Add Match</button>
           </div>
 
-          <button className="btn btn-primary btn-block" style={{ marginTop: '30px' }} onClick={handleSubmit} disabled={isSubmitting}>
-            {isSubmitting ? (
-              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
-                <span className="spinner" style={{ width: '16px', height: '16px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }}></span>
-                Saving...
-              </span>
-            ) : 'Post Tournament Results'}
+          <button className="btn btn-primary btn-block" style={{ marginTop: '25px', padding: '14px', fontWeight: 800 }} onClick={handleSubmit} disabled={isSubmitting}>
+            {isSubmitting ? 'Saving Tournament...' : 'Post Tournament Results'}
           </button>
         </div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        {tournaments.length === 0 ? (
-          <div className="card glass" style={{ textAlign: 'center', padding: '60px' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '20px' }}>🏆</div>
-            <h3 style={{ color: 'var(--text-muted)' }}>No Tournament Records</h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Recorded events will appear here.</p>
+      {/* TAB 1: FRIDAY 8PM CHRISTMAS TOURNAMENTS */}
+      {activeTab === 'friday' && (
+        <div style={{ display: 'grid', gap: '24px' }}>
+          {/* Main Hero Christmas Tournament Banner */}
+          <div style={{
+            padding: '36px 24px',
+            borderRadius: '24px',
+            position: 'relative',
+            overflow: 'hidden',
+            background: 'linear-gradient(135deg, rgba(26, 11, 11, 0.95), rgba(11, 41, 28, 0.95), rgba(26, 11, 11, 0.95))',
+            border: '6px solid',
+            borderImage: 'linear-gradient(90deg, #ef4444, #34d399, #fbbf24, #38bdf8, #ec4899, #ef4444) 1',
+            animation: 'tinselShimmer 3s ease-in-out infinite',
+            boxShadow: '0 25px 90px rgba(0, 0, 0, 0.9), 0 0 70px rgba(239, 68, 68, 0.7), 0 0 110px rgba(16, 185, 129, 0.6), inset 0 0 50px rgba(251, 191, 36, 0.4)',
+            textAlign: 'center'
+          }}>
+            {/* Christmas Lights Wire at Top */}
+            <div style={{ position: 'relative', background: 'rgba(5, 10, 8, 0.85)', padding: '10px 16px', margin: '-36px -24px 28px -24px', borderBottom: '1px solid rgba(255,255,255,0.15)', overflow: 'hidden' }}>
+              <div style={{ position: 'absolute', top: '10px', left: 0, right: 0, height: '2px', background: 'rgba(255,255,255,0.25)' }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 2, padding: '0 8px' }}>
+                {['#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899', '#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899', '#ef4444', '#10b981'].map((color, idx) => (
+                  <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <div style={{ width: '2px', height: '6px', background: 'rgba(255,255,255,0.4)' }} />
+                    <div style={{
+                      width: '12px',
+                      height: '16px',
+                      borderRadius: '50% 50% 45% 45%',
+                      backgroundColor: color,
+                      boxShadow: `0 0 8px ${color}, 0 0 16px ${color}`,
+                      animation: `twinkleBulb 1.2s ease-in-out infinite`,
+                      animationDelay: `${idx * 0.12}s`
+                    }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Watermark Emojis */}
+            <div style={{ position: 'absolute', right: '30px', bottom: '20px', fontSize: '10rem', opacity: 0.04, pointerEvents: 'none', userSelect: 'none' }}>🎄</div>
+            <div style={{ position: 'absolute', left: '30px', top: '80px', fontSize: '9rem', opacity: 0.04, pointerEvents: 'none', userSelect: 'none' }}>⛄</div>
+
+            <span style={{ fontSize: '3rem', display: 'block', marginBottom: '12px' }}>🎅🎯</span>
+            <h2 className="text-gradient" style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: '12px' }}>
+              Weekly Friday Christmas Knockouts
+            </h2>
+            <p style={{ fontSize: '1.1rem', color: '#fca5a5', fontWeight: 800, marginBottom: '24px' }}>
+              Every Friday at 8:00 PM • Festive Walk-Ons & Holiday Trophies
+            </p>
+
+            {/* Countdown Clock */}
+            <div style={{
+              display: 'flex',
+              justifyContent: 'center',
+              gap: '15px',
+              marginBottom: '30px',
+              flexWrap: 'wrap'
+            }}>
+              {Object.entries(timeLeft).map(([label, val]) => (
+                <div key={label} style={{
+                  background: 'rgba(0, 0, 0, 0.6)',
+                  border: '2px solid rgba(251, 191, 36, 0.4)',
+                  borderRadius: '14px',
+                  padding: '14px 18px',
+                  minWidth: '80px'
+                }}>
+                  <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#fbbf24', fontFamily: 'monospace' }}>{val}</div>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 800, marginTop: '2px' }}>{label}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <button
+                className="btn btn-primary btn-lg"
+                onClick={() => showToast('🎉 You have registered interest for this Friday at 8 PM Tournament! Good luck!', 'success')}
+                style={{ padding: '14px 30px', fontSize: '1.05rem', fontWeight: 900, background: 'linear-gradient(135deg, #10b981, #047857)' }}
+              >
+                🎄 Register / Join Next Friday 8PM
+              </button>
+            </div>
           </div>
-        ) : (
-          tournaments.map(t => (
-            <div key={t.id} className="card glass" style={{ padding: '24px', border: '1px solid rgba(129, 140, 248, 0.1)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
-                <div>
-                  <h2 className="text-gradient" style={{ fontSize: '1.5rem', fontWeight: 900, marginBottom: '4px' }}>{t.name}</h2>
-                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', background: 'rgba(255,255,255,0.05)', padding: '2px 8px', borderRadius: '4px' }}>{new Date(t.date).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}</span>
+
+          {/* Info Card */}
+          <div className="card glass" style={{ padding: '24px', borderRadius: '18px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+            <h3 style={{ color: 'var(--accent-cyan)', marginBottom: '14px', fontSize: '1.2rem', fontWeight: 900 }}>🎁 Friday Tournament Rules & Format</h3>
+            <ul style={{ color: 'var(--text-primary)', paddingLeft: '20px', lineHeight: '1.8', fontSize: '0.95rem', margin: 0 }}>
+              <li><strong>Time:</strong> Every Friday night sharp at 8:00 PM.</li>
+              <li><strong>Format:</strong> Single-elimination knockout bracket with Best of 5 or Best of 7 legs (Straight In, Double Out 501).</li>
+              <li><strong>Festive Theme:</strong> Custom holiday walk-on anthems and Christmas trophy badges awarded to the winner and runner-up!</li>
+              <li><strong>Leaderboard Points:</strong> Winners earn 3 tournament points, and runners-up earn 1 point towards the Season 8 Tournament Leaderboard.</li>
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: TOURNAMENT LEADERBOARD */}
+      {activeTab === 'leaderboard' && (
+        <div className="card glass" style={{ padding: '24px', borderRadius: '18px', border: '1px solid rgba(251, 191, 36, 0.3)' }}>
+          <div style={{ textAlign: 'center', marginBottom: '25px' }}>
+            <h2 className="text-gradient" style={{ fontSize: '1.8rem', fontWeight: 900, marginBottom: '6px' }}>🏆 Tournament Leaderboard</h2>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Rankings based on tournament wins (3 pts) and runner-up finishes (1 pt)</p>
+          </div>
+
+          {tournamentLeaderboard.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '50px', color: 'var(--text-muted)' }}>
+              <div style={{ fontSize: '3rem', marginBottom: '12px' }}>📊</div>
+              <p>No tournament standings recorded yet. Play Friday 8PM tournaments to claim your spot!</p>
+            </div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '500px' }}>
+                <thead>
+                  <tr style={{ background: 'rgba(0,0,0,0.35)', color: 'white', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 900 }}>
+                    <th style={{ padding: '14px', width: '60px', textAlign: 'center' }}>Rank</th>
+                    <th style={{ padding: '14px', textAlign: 'left' }}>Player</th>
+                    <th style={{ padding: '14px', textAlign: 'center' }}>Wins 🏆</th>
+                    <th style={{ padding: '14px', textAlign: 'center' }}>Runner-ups 🥈</th>
+                    <th style={{ padding: '14px', textAlign: 'center', color: '#fbbf24' }}>Total Points</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tournamentLeaderboard.map((row, idx) => {
+                    const u = allUsers.find(x => String(x.id) === String(row.id))
+                    const rankBadge = idx === 0 ? '👑 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : `#${idx + 1}`
+                    const rowBg = idx === 0
+                      ? 'linear-gradient(90deg, rgba(251, 191, 36, 0.25) 0%, rgba(251, 191, 36, 0.05) 100%)'
+                      : idx === 1
+                      ? 'linear-gradient(90deg, rgba(203, 213, 225, 0.2) 0%, rgba(203, 213, 225, 0.04) 100%)'
+                      : idx === 2
+                      ? 'linear-gradient(90deg, rgba(217, 119, 6, 0.2) 0%, rgba(217, 119, 6, 0.04) 100%)'
+                      : 'transparent'
+
+                    return (
+                      <tr key={row.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', background: rowBg, fontSize: '0.95rem' }}>
+                        <td style={{ textAlign: 'center', fontWeight: 900, padding: '14px', color: idx === 0 ? '#fbbf24' : idx === 1 ? '#cbd5e1' : idx === 2 ? '#d97706' : 'var(--text-muted)' }}>
+                          {rankBadge}
+                        </td>
+                        <td style={{ padding: '14px', fontWeight: 800, color: '#fff' }}>
+                          {u?.username || u?.name || row.id}
+                        </td>
+                        <td style={{ textAlign: 'center', fontWeight: 800, color: '#34d399' }}>{row.wins}</td>
+                        <td style={{ textAlign: 'center', fontWeight: 800, color: '#38bdf8' }}>{row.runnerUps}</td>
+                        <td style={{ textAlign: 'center', fontWeight: 900, color: '#fbbf24', fontSize: '1.1rem' }}>{row.score}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: ARCHIVE & RECORDS */}
+      {activeTab === 'archive' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {tournaments.length === 0 ? (
+            <div className="card glass" style={{ textAlign: 'center', padding: '60px' }}>
+              <div style={{ fontSize: '3rem', marginBottom: '20px' }}>📜</div>
+              <h3 style={{ color: 'var(--text-muted)' }}>No Historical Tournaments</h3>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Past tournament records will appear here.</p>
+            </div>
+          ) : (
+            tournaments.map(t => (
+              <div key={t.id} className="card glass" style={{ padding: '24px', border: '1px solid rgba(129, 140, 248, 0.1)', borderRadius: '18px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
+                  <div>
+                    <h2 className="text-gradient" style={{ fontSize: '1.4rem', fontWeight: 900, marginBottom: '4px' }}>{t.name}</h2>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', background: 'rgba(255,255,255,0.05)', padding: '3px 8px', borderRadius: '4px' }}>{new Date(t.date).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                  </div>
+                  {user?.isAdmin && (
+                    <button
+                      onClick={() => deleteTournament(t.id)}
+                      style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', color: 'var(--error)', padding: '6px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}
+                    >
+                      🗑️ Delete
+                    </button>
+                  )}
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
+                  <div style={{ background: 'rgba(16, 185, 129, 0.05)', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '16px', borderRadius: '14px', textAlign: 'center' }}>
+                    <div style={{ fontSize: '1.5rem', marginBottom: '4px' }}>🏆</div>
+                    <div style={{ fontSize: '0.7rem', color: '#34d399', textTransform: 'uppercase', fontWeight: 800 }}>Winner</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#fff', marginTop: '4px' }}>{getUsername(t.winnerId)}</div>
+                  </div>
+                  <div style={{ background: 'rgba(56, 189, 248, 0.05)', border: '1px solid rgba(56, 189, 248, 0.2)', padding: '16px', borderRadius: '14px', textAlign: 'center' }}>
+                    <div style={{ fontSize: '1.5rem', marginBottom: '4px' }}>🥈</div>
+                    <div style={{ fontSize: '0.7rem', color: '#38bdf8', textTransform: 'uppercase', fontWeight: 800 }}>Runner-up</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#fff', marginTop: '4px' }}>{getUsername(t.runnerUpId)}</div>
                   </div>
                 </div>
-                {user.isAdmin && (
-                  <button
-                    onClick={() => deleteTournament(t.id)}
-                    style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', color: 'var(--error)', padding: '6px', borderRadius: '6px', cursor: 'pointer' }}
-                    title="Delete Record"
-                  >
-                    🗑️
-                  </button>
+
+                {t.games && t.games.length > 0 && t.games.some(g => g.p1 && g.p2) && (
+                  <div>
+                    <h4 style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: '10px' }}>Match Results</h4>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {t.games.filter(g => g.p1 && g.p2).map((g, i) => (
+                        <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: 'rgba(255,255,255,0.02)', borderRadius: '10px', fontSize: '0.88rem', border: '1px solid rgba(255,255,255,0.04)' }}>
+                          <span style={{ fontWeight: 700 }}>{getUsername(g.p1)}</span>
+                          <span style={{ fontWeight: 900, color: 'var(--accent-cyan)' }}>{g.s1} - {g.s2}</span>
+                          <span style={{ fontWeight: 700 }}>{getUsername(g.p2)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '24px', position: 'relative' }}>
-                <div style={{
-                  background: 'rgba(16, 185, 129, 0.05)',
-                  border: '1px solid rgba(16, 185, 129, 0.2)',
-                  padding: '16px',
-                  borderRadius: '16px',
-                  textAlign: 'center',
-                  position: 'relative',
-                  overflow: 'hidden'
-                }}>
-                  <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--success)', fontWeight: 900, letterSpacing: '0.1em', marginBottom: '8px' }}>🥇 Winner</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#fff' }}>{getUsername(t.winnerId)}</div>
-                  <div style={{ position: 'absolute', right: '-10px', bottom: '-10px', fontSize: '3rem', opacity: 0.1, transform: 'rotate(-15deg)' }}>🏆</div>
-                </div>
-
-                <div style={{
-                  background: 'rgba(129, 140, 248, 0.05)',
-                  border: '1px solid rgba(129, 140, 248, 0.2)',
-                  padding: '16px',
-                  borderRadius: '16px',
-                  textAlign: 'center',
-                  position: 'relative',
-                  overflow: 'hidden'
-                }}>
-                  <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--accent-cyan)', fontWeight: 900, letterSpacing: '0.1em', marginBottom: '8px' }}>🥈 Runner-Up</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#fff' }}>{getUsername(t.runnerUpId)}</div>
-                  <div style={{ position: 'absolute', right: '-10px', bottom: '-10px', fontSize: '3rem', opacity: 0.1, transform: 'rotate(-15deg)' }}>🥈</div>
-                </div>
-              </div>
-
-              <button
-                className={`btn btn-block ${expandedId === t.id ? 'btn-primary' : 'btn-secondary'}`}
-                style={{ fontSize: '0.8rem', fontWeight: 800 }}
-                onClick={() => setExpandedId(expandedId === t.id ? null : t.id)}
-              >
-                {expandedId === t.id ? 'Collapse Match Log' : `Show Match Log (${t.games?.length || 0} Games)`}
-              </button>
-
-              {expandedId === t.id && (
-                <div className="animate-fade-in" style={{
-                  marginTop: '20px',
-                  background: 'rgba(0,0,0,0.2)',
-                  borderRadius: '12px',
-                  padding: '12px',
-                  border: '1px solid rgba(255,255,255,0.05)'
-                }}>
-                  {t.games?.map((g, i) => (
-                    <div key={i} style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '12px 8px',
-                      fontSize: '0.9rem',
-                      borderBottom: i === t.games.length - 1 ? 'none' : '1px solid rgba(255,255,255,0.05)'
-                    }}>
-                      <div style={{ flex: 1, fontWeight: g.s1 > g.s2 ? 800 : 400, color: g.s1 > g.s2 ? 'var(--success)' : '#fff' }}>{getUsername(g.p1)}</div>
-                      <div style={{
-                        background: 'rgba(255,255,255,0.05)',
-                        padding: '4px 12px',
-                        borderRadius: '20px',
-                        fontWeight: 900,
-                        color: 'var(--accent-cyan)',
-                        margin: '0 15px',
-                        fontSize: '0.8rem',
-                        minWidth: '60px',
-                        textAlign: 'center'
-                      }}>
-                        {g.s1} - {g.s2}
-                      </div>
-                      <div style={{ flex: 1, textAlign: 'right', fontWeight: g.s2 > g.s1 ? 800 : 400, color: g.s2 > g.s1 ? 'var(--success)' : '#fff' }}>{getUsername(g.p2)}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))
-        )}
-      </div>
+            ))
+          )}
+        </div>
+      )}
     </div>
   )
 }
