@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useAuth } from '../context/AuthContextInternal'
-import { db, collection, addDoc, getDocs, query, orderBy, doc, deleteDoc } from '../firebase'
+import { db, collection, addDoc, getDocs, query, orderBy, doc, deleteDoc, setDoc } from '../firebase'
 import UserSearchSelect from '../components/UserSearchSelect'
 import { useToast } from '../context/ToastContext'
 import Breadcrumbs from '../components/Breadcrumbs'
@@ -9,10 +9,22 @@ export default function Tournaments() {
   const { user, getAllUsers, searchUsers } = useAuth()
   const { showToast } = useToast()
   const [tournaments, setTournaments] = useState([])
+  const [manualEntries, setManualEntries] = useState([])
   const [showAddForm, setShowAddForm] = useState(false)
+  const [showManualAdmin, setShowManualAdmin] = useState(false)
   const [loading, setLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [activeTab, setActiveTab] = useState('friday') // 'friday', 'leaderboard', 'archive'
+
+  const [manualForm, setManualForm] = useState({
+    userId: '',
+    wins: '0',
+    podiums23: '0',
+    participations: '1',
+    count180s: '0',
+    count170s: '0',
+    bonusPoints: '0'
+  })
 
   // Countdown timer for next Friday at 8 PM
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
@@ -48,11 +60,13 @@ export default function Tournaments() {
     date: new Date().toISOString().split('T')[0],
     winnerId: '',
     runnerUpId: '',
+    thirdPlaceId: '',
     games: [{ p1: '', p2: '', s1: '', s2: '' }]
   })
 
   useEffect(() => {
     fetchTournaments()
+    fetchManualEntries()
   }, [])
 
   const fetchTournaments = async () => {
@@ -64,6 +78,15 @@ export default function Tournaments() {
       console.error(err)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const fetchManualEntries = async () => {
+    try {
+      const snap = await getDocs(collection(db, 'tournament_manual_entries'))
+      setManualEntries(snap.docs.map(d => ({ id: d.id, ...d.data() })))
+    } catch (err) {
+      console.error(err)
     }
   }
 
@@ -96,7 +119,7 @@ export default function Tournaments() {
       })
       showToast('Tournament record saved!', 'success')
       setShowAddForm(false)
-      setForm({ name: '', date: new Date().toISOString().split('T')[0], winnerId: '', runnerUpId: '', games: [{ p1: '', p2: '', s1: '', s2: '' }] })
+      setForm({ name: '', date: new Date().toISOString().split('T')[0], winnerId: '', runnerUpId: '', thirdPlaceId: '', games: [{ p1: '', p2: '', s1: '', s2: '' }] })
       fetchTournaments()
     } catch (err) {
       showToast('Error saving: ' + err.message, 'error')
@@ -116,30 +139,127 @@ export default function Tournaments() {
     }
   }
 
+  const archiveAllHistory = async () => {
+    if (!window.confirm('Are you sure you want to archive all tournament history? This will clear active records.')) return
+    try {
+      for (const t of tournaments) {
+        await deleteDoc(doc(db, 'tournament_records', t.id))
+      }
+      setTournaments([])
+      showToast('All tournament history archived successfully!', 'success')
+    } catch (e) {
+      showToast('Archive failed: ' + e.message, 'error')
+    }
+  }
+
+  const handleSaveManualEntry = async (e) => {
+    e.preventDefault()
+    if (!manualForm.userId) {
+      showToast('Please select a player', 'error')
+      return
+    }
+    try {
+      const entryId = `manual_${manualForm.userId}`
+      await setDoc(doc(db, 'tournament_manual_entries', entryId), {
+        userId: manualForm.userId,
+        wins: Number(manualForm.wins) || 0,
+        podiums23: Number(manualForm.podiums23) || 0,
+        participations: Number(manualForm.participations) || 0,
+        count180s: Number(manualForm.count180s) || 0,
+        count170s: Number(manualForm.count170s) || 0,
+        bonusPoints: Number(manualForm.bonusPoints) || 0,
+        updatedAt: new Date().toISOString()
+      }, { merge: true })
+      showToast('Manual leaderboard entry saved!', 'success')
+      setManualForm({ userId: '', wins: '0', podiums23: '0', participations: '1', count180s: '0', count170s: '0', bonusPoints: '0' })
+      fetchManualEntries()
+    } catch (err) {
+      showToast('Error saving manual entry: ' + err.message, 'error')
+    }
+  }
+
+  const deleteManualEntry = async (id) => {
+    try {
+      await deleteDoc(doc(db, 'tournament_manual_entries', id))
+      showToast('Manual entry removed', 'info')
+      fetchManualEntries()
+    } catch (e) {
+      showToast('Error removing entry', 'error')
+    }
+  }
+
   const getUsername = (id) => {
     if (!id) return 'TBD'
     return allUsers.find(u => String(u.id) === String(id))?.username || 'Unknown'
   }
 
-  // Calculate Tournament Leaderboard
+  // Calculate Comprehensive Tournament Leaderboard
   const tournamentLeaderboard = useMemo(() => {
     const stats = {}
+
+    // 1. Calculate from tournament records
     tournaments.forEach(t => {
+      const participants = new Set()
       if (t.winnerId) {
         const wId = String(t.winnerId)
-        if (!stats[wId]) stats[wId] = { id: wId, wins: 0, runnerUps: 0 }
+        participants.add(wId)
+        if (!stats[wId]) stats[wId] = { id: wId, wins: 0, podiums23: 0, participations: 0, count180s: 0, count170s: 0, bonusPoints: 0 }
         stats[wId].wins += 1
       }
       if (t.runnerUpId) {
         const rId = String(t.runnerUpId)
-        if (!stats[rId]) stats[rId] = { id: rId, wins: 0, runnerUps: 0 }
-        stats[rId].runnerUps += 1
+        participants.add(rId)
+        if (!stats[rId]) stats[rId] = { id: rId, wins: 0, podiums23: 0, participations: 0, count180s: 0, count170s: 0, bonusPoints: 0 }
+        stats[rId].podiums23 += 1
       }
+      if (t.thirdPlaceId) {
+        const tId = String(t.thirdPlaceId)
+        participants.add(tId)
+        if (!stats[tId]) stats[tId] = { id: tId, wins: 0, podiums23: 0, participations: 0, count180s: 0, count170s: 0, bonusPoints: 0 }
+        stats[tId].podiums23 += 1
+      }
+      if (t.games) {
+        t.games.forEach(g => {
+          if (g.p1) participants.add(String(g.p1))
+          if (g.p2) participants.add(String(g.p2))
+        })
+      }
+      participants.forEach(pId => {
+        if (!stats[pId]) stats[pId] = { id: pId, wins: 0, podiums23: 0, participations: 0, count180s: 0, count170s: 0, bonusPoints: 0 }
+        stats[pId].participations += 1
+      })
     })
+
+    // 2. Merge manual admin entries
+    manualEntries.forEach(m => {
+      const uId = String(m.userId)
+      if (!stats[uId]) {
+        stats[uId] = { id: uId, wins: 0, podiums23: 0, participations: 0, count180s: 0, count170s: 0, bonusPoints: 0 }
+      }
+      stats[uId].wins += Number(m.wins) || 0
+      stats[uId].podiums23 += Number(m.podiums23) || 0
+      stats[uId].participations += Number(m.participations) || 0
+      stats[uId].count180s += Number(m.count180s) || 0
+      stats[uId].count170s += Number(m.count170s) || 0
+      stats[uId].bonusPoints += Number(m.bonusPoints) || 0
+    })
+
+    // 3. Scoring Formula:
+    // 1st (Wins) = 3 pts
+    // 2nd & 3rd (Podiums) = 2 pts
+    // Participation = 1 pt per tournament
+    // 180s & 170s = +1 pt each
     return Object.values(stats)
-      .map(s => ({ ...s, score: (s.wins * 3) + (s.runnerUps * 1) }))
-      .sort((a, b) => b.score - a.score || b.wins - a.wins)
-  }, [tournaments])
+      .map(s => {
+        const winPts = s.wins * 3
+        const podiumPts = s.podiums23 * 2
+        const partPts = s.participations * 1
+        const statPts = s.count180s + s.count170s + s.bonusPoints
+        const totalScore = winPts + podiumPts + partPts + statPts
+        return { ...s, score: totalScore }
+      })
+      .sort((a, b) => b.score - a.score || b.wins - a.wins || b.podiums23 - a.podiums23)
+  }, [tournaments, manualEntries])
 
   if (loading) return <div className="page glass"><div style={{ padding: '60px', textAlign: 'center', color: 'var(--accent-cyan)', fontWeight: 800 }}>Loading Tournaments...</div></div>
 
@@ -162,13 +282,20 @@ export default function Tournaments() {
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 className="page-title text-gradient" style={{ fontSize: '2.5rem', margin: 0 }}>🎄 Festive Tournaments 🎯</h1>
-          <p style={{ color: 'var(--text-muted)', margin: '4px 0 0' }}>Weekly Friday Christmas Knockouts & Elite Leaderboards</p>
+          <p style={{ color: 'var(--text-muted)', margin: '4px 0 0' }}>Round Robin + Knockout Format • Friday 8PM Christmas Events</p>
         </div>
-        {(user?.isAdmin || user?.isTournamentAdmin) && (
-          <button className="btn btn-primary" onClick={() => setShowAddForm(!showAddForm)}>
-            {showAddForm ? 'Cancel' : '+ Record Result'}
-          </button>
-        )}
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          {(user?.isAdmin || user?.isTournamentAdmin) && (
+            <>
+              <button className="btn btn-secondary" onClick={() => setShowManualAdmin(!showManualAdmin)}>
+                {showManualAdmin ? 'Close Manual Editor' : '🛡️ Manage Leaderboard Points'}
+              </button>
+              <button className="btn btn-primary" onClick={() => setShowAddForm(!showAddForm)}>
+                {showAddForm ? 'Cancel' : '+ Record Result'}
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Tabs */}
@@ -196,6 +323,64 @@ export default function Tournaments() {
         </button>
       </div>
 
+      {/* ADMIN MANUAL LEADERBOARD EDITOR */}
+      {showManualAdmin && (user?.isAdmin || user?.isTournamentAdmin) && (
+        <div className="card glass animate-slide-up" style={{ marginBottom: '30px', border: '2px solid #10b981', padding: '24px', borderRadius: '18px' }}>
+          <h3 style={{ marginBottom: '16px', color: '#34d399' }}>🛡️ Admin: Manual Leaderboard Point Adjustments</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '20px' }}>
+            Manually add or adjust points, wins, 180s, and 170s for any player on the tournament leaderboard.
+          </p>
+          <form onSubmit={handleSaveManualEntry} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px', alignItems: 'end' }}>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px', display: 'block' }}>Player</label>
+              <UserSearchSelect users={allUsers} selectedId={manualForm.userId} onSelect={id => setManualForm({...manualForm, userId: id})} label="Select Player" onQueryChange={searchUsers} />
+            </div>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px', display: 'block' }}>1st Place Wins (+3pts)</label>
+              <input type="number" value={manualForm.wins} onChange={e => setManualForm({...manualForm, wins: e.target.value})} style={{ background: 'var(--bg-primary)', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', color: '#fff', width: '100%' }} />
+            </div>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px', display: 'block' }}>2nd/3rd Podiums (+2pts)</label>
+              <input type="number" value={manualForm.podiums23} onChange={e => setManualForm({...manualForm, podiums23: e.target.value})} style={{ background: 'var(--bg-primary)', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', color: '#fff', width: '100%' }} />
+            </div>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px', display: 'block' }}>Participations (+1pt)</label>
+              <input type="number" value={manualForm.participations} onChange={e => setManualForm({...manualForm, participations: e.target.value})} style={{ background: 'var(--bg-primary)', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', color: '#fff', width: '100%' }} />
+            </div>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px', display: 'block' }}>180s Hit (+1pt)</label>
+              <input type="number" value={manualForm.count180s} onChange={e => setManualForm({...manualForm, count180s: e.target.value})} style={{ background: 'var(--bg-primary)', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', color: '#fff', width: '100%' }} />
+            </div>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px', display: 'block' }}>170+ Checkouts (+1pt)</label>
+              <input type="number" value={manualForm.count170s} onChange={e => setManualForm({...manualForm, count170s: e.target.value})} style={{ background: 'var(--bg-primary)', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', color: '#fff', width: '100%' }} />
+            </div>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px', display: 'block' }}>Extra Bonus Pts</label>
+              <input type="number" value={manualForm.bonusPoints} onChange={e => setManualForm({...manualForm, bonusPoints: e.target.value})} style={{ background: 'var(--bg-primary)', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', color: '#fff', width: '100%' }} />
+            </div>
+            <button type="submit" className="btn btn-primary" style={{ padding: '11px', fontWeight: 800 }}>Save Entry</button>
+          </form>
+
+          {manualEntries.length > 0 && (
+            <div style={{ marginTop: '20px' }}>
+              <h4 style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '10px' }}>Current Manual Overrides</h4>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {manualEntries.map(m => {
+                  const u = allUsers.find(x => String(x.id) === String(m.userId))
+                  return (
+                    <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.05)', padding: '6px 12px', borderRadius: '8px', fontSize: '0.85rem' }}>
+                      <span>{u?.username || m.userId}: <strong>{m.wins}</strong> wins, <strong>{m.count180s}</strong> 180s, <strong>{m.count170s}</strong> 170s</span>
+                      <button onClick={() => deleteManualEntry(m.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontWeight: 'bold' }}>×</button>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* ADD FORM MODAL / CARD */}
       {showAddForm && (
         <div className="card glass animate-slide-up" style={{ marginBottom: '30px', border: '2px solid var(--accent-cyan)', padding: '24px', borderRadius: '18px' }}>
@@ -211,19 +396,23 @@ export default function Tournaments() {
             <input type="date" value={form.date} onChange={e => setForm({...form, date: e.target.value})} style={{ width: '100%', padding: '12px', borderRadius: '8px', background: 'var(--bg-primary)', border: '1px solid var(--border)', color: '#fff' }} />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px', marginBottom: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px', marginBottom: '20px' }}>
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label style={{ fontWeight: 700, marginBottom: '6px', display: 'block' }}>🏆 Overall Winner</label>
+              <label style={{ fontWeight: 700, marginBottom: '6px', display: 'block' }}>🏆 1st Place (Winner - 3pts)</label>
               <UserSearchSelect users={allUsers} selectedId={form.winnerId} onSelect={id => setForm({...form, winnerId: id})} label="Select Winner" onQueryChange={searchUsers} />
             </div>
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label style={{ fontWeight: 700, marginBottom: '6px', display: 'block' }}>🥈 Runner-up</label>
+              <label style={{ fontWeight: 700, marginBottom: '6px', display: 'block' }}>🥈 2nd Place (Runner-up - 2pts)</label>
               <UserSearchSelect users={allUsers} selectedId={form.runnerUpId} onSelect={id => setForm({...form, runnerUpId: id})} label="Select Runner-up" onQueryChange={searchUsers} />
+            </div>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontWeight: 700, marginBottom: '6px', display: 'block' }}>🥉 3rd Place (- 2pts)</label>
+              <UserSearchSelect users={allUsers} selectedId={form.thirdPlaceId} onSelect={id => setForm({...form, thirdPlaceId: id})} label="Select 3rd Place" onQueryChange={searchUsers} />
             </div>
           </div>
 
           <div style={{ marginTop: '20px' }}>
-            <h4 style={{ marginBottom: '15px', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--accent-cyan)' }}>Match Log</h4>
+            <h4 style={{ marginBottom: '15px', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--accent-cyan)' }}>Match Log (Round Robin & Knockout)</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {form.games.map((game, idx) => (
                 <div key={idx} style={{
@@ -299,7 +488,7 @@ export default function Tournaments() {
               Weekly Friday Christmas Knockouts
             </h2>
             <p style={{ fontSize: '1.1rem', color: '#fca5a5', fontWeight: 800, marginBottom: '24px' }}>
-              Every Friday at 8:00 PM • Festive Walk-Ons & Holiday Trophies
+              Every Friday at 8:00 PM • Round Robin + Knockout Format
             </p>
 
             {/* Countdown Clock */}
@@ -337,12 +526,19 @@ export default function Tournaments() {
 
           {/* Info Card */}
           <div className="card glass" style={{ padding: '24px', borderRadius: '18px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-            <h3 style={{ color: 'var(--accent-cyan)', marginBottom: '14px', fontSize: '1.2rem', fontWeight: 900 }}>🎁 Friday Tournament Rules & Format</h3>
+            <h3 style={{ color: 'var(--accent-cyan)', marginBottom: '14px', fontSize: '1.2rem', fontWeight: 900 }}>🎁 Tournament Format & Scoring Rules</h3>
             <ul style={{ color: 'var(--text-primary)', paddingLeft: '20px', lineHeight: '1.8', fontSize: '0.95rem', margin: 0 }}>
-              <li><strong>Time:</strong> Every Friday night sharp at 8:00 PM.</li>
-              <li><strong>Format:</strong> Single-elimination knockout bracket with Best of 5 or Best of 7 legs (Straight In, Double Out 501).</li>
-              <li><strong>Festive Theme:</strong> Custom holiday walk-on anthems and Christmas trophy badges awarded to the winner and runner-up!</li>
-              <li><strong>Leaderboard Points:</strong> Winners earn 3 tournament points, and runners-up earn 1 point towards the Season 8 Tournament Leaderboard.</li>
+              <li><strong>Schedule:</strong> Every Friday night sharp at 8:00 PM.</li>
+              <li><strong>Tournament Format:</strong> <span style={{ color: '#fbbf24', fontWeight: 800 }}>Round Robin Stage</span> followed by <span style={{ color: '#38bdf8', fontWeight: 800 }}>Knockout Elimination Bracket</span>.</li>
+              <li><strong>Leaderboard Points System:</strong>
+                <ul style={{ marginTop: '6px', marginBottom: '6px' }}>
+                  <li>🏆 <strong>1st Place (Winner):</strong> 3 Points</li>
+                  <li>🥈🥉 <strong>2nd & 3rd Place:</strong> 2 Points</li>
+                  <li>🏅 <strong>All Participants:</strong> 1 Point (Participation)</li>
+                  <li>💯 <strong>180s & 170+ Checkouts:</strong> +1 Additional Point per 180 or 170+ checkout!</li>
+                </ul>
+              </li>
+              <li><strong>Festive Rewards:</strong> Custom holiday walk-ons and Christmas trophy badges awarded to the podium finishers!</li>
             </ul>
           </div>
         </div>
@@ -353,23 +549,25 @@ export default function Tournaments() {
         <div className="card glass" style={{ padding: '24px', borderRadius: '18px', border: '1px solid rgba(251, 191, 36, 0.3)' }}>
           <div style={{ textAlign: 'center', marginBottom: '25px' }}>
             <h2 className="text-gradient" style={{ fontSize: '1.8rem', fontWeight: 900, marginBottom: '6px' }}>🏆 Tournament Leaderboard</h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Rankings based on tournament wins (3 pts) and runner-up finishes (1 pt)</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Scoring: 1st (3pts) • 2nd & 3rd (2pts) • Participation (1pt) • 180s/170s (+1pt)</p>
           </div>
 
           {tournamentLeaderboard.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '50px', color: 'var(--text-muted)' }}>
               <div style={{ fontSize: '3rem', marginBottom: '12px' }}>📊</div>
-              <p>No tournament standings recorded yet. Play Friday 8PM tournaments to claim your spot!</p>
+              <p>No tournament standings recorded yet. Play Friday 8PM tournaments or add points via admin panel!</p>
             </div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '500px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
                 <thead>
                   <tr style={{ background: 'rgba(0,0,0,0.35)', color: 'white', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 900 }}>
                     <th style={{ padding: '14px', width: '60px', textAlign: 'center' }}>Rank</th>
                     <th style={{ padding: '14px', textAlign: 'left' }}>Player</th>
-                    <th style={{ padding: '14px', textAlign: 'center' }}>Wins 🏆</th>
-                    <th style={{ padding: '14px', textAlign: 'center' }}>Runner-ups 🥈</th>
+                    <th style={{ padding: '14px', textAlign: 'center' }}>1st 🏆</th>
+                    <th style={{ padding: '14px', textAlign: 'center' }}>2nd/3rd 🥈</th>
+                    <th style={{ padding: '14px', textAlign: 'center' }}>Played 🏅</th>
+                    <th style={{ padding: '14px', textAlign: 'center' }}>180s/170s 💯</th>
                     <th style={{ padding: '14px', textAlign: 'center', color: '#fbbf24' }}>Total Points</th>
                   </tr>
                 </thead>
@@ -394,7 +592,9 @@ export default function Tournaments() {
                           {u?.username || u?.name || row.id}
                         </td>
                         <td style={{ textAlign: 'center', fontWeight: 800, color: '#34d399' }}>{row.wins}</td>
-                        <td style={{ textAlign: 'center', fontWeight: 800, color: '#38bdf8' }}>{row.runnerUps}</td>
+                        <td style={{ textAlign: 'center', fontWeight: 800, color: '#38bdf8' }}>{row.podiums23}</td>
+                        <td style={{ textAlign: 'center', fontWeight: 800, color: '#a78bfa' }}>{row.participations}</td>
+                        <td style={{ textAlign: 'center', fontWeight: 800, color: '#fbbf24' }}>{row.count180s + row.count170s}</td>
                         <td style={{ textAlign: 'center', fontWeight: 900, color: '#fbbf24', fontSize: '1.1rem' }}>{row.score}</td>
                       </tr>
                     )
@@ -409,6 +609,14 @@ export default function Tournaments() {
       {/* TAB 3: ARCHIVE & RECORDS */}
       {activeTab === 'archive' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {(user?.isAdmin || user?.isTournamentAdmin) && tournaments.length > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button className="btn btn-danger btn-sm" onClick={archiveAllHistory}>
+                📦 Archive All Tournament History
+              </button>
+            </div>
+          )}
+
           {tournaments.length === 0 ? (
             <div className="card glass" style={{ textAlign: 'center', padding: '60px' }}>
               <div style={{ fontSize: '3rem', marginBottom: '20px' }}>📜</div>
@@ -423,7 +631,7 @@ export default function Tournaments() {
                     <h2 className="text-gradient" style={{ fontSize: '1.4rem', fontWeight: 900, marginBottom: '4px' }}>{t.name}</h2>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', background: 'rgba(255,255,255,0.05)', padding: '3px 8px', borderRadius: '4px' }}>{new Date(t.date).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}</span>
                   </div>
-                  {user?.isAdmin && (
+                  {(user?.isAdmin || user?.isTournamentAdmin) && (
                     <button
                       onClick={() => deleteTournament(t.id)}
                       style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', color: 'var(--error)', padding: '6px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}
@@ -433,22 +641,29 @@ export default function Tournaments() {
                   )}
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
-                  <div style={{ background: 'rgba(16, 185, 129, 0.05)', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '16px', borderRadius: '14px', textAlign: 'center' }}>
-                    <div style={{ fontSize: '1.5rem', marginBottom: '4px' }}>🏆</div>
-                    <div style={{ fontSize: '0.7rem', color: '#34d399', textTransform: 'uppercase', fontWeight: 800 }}>Winner</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#fff', marginTop: '4px' }}>{getUsername(t.winnerId)}</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '16px', marginBottom: '20px' }}>
+                  <div style={{ background: 'rgba(16, 185, 129, 0.05)', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '14px', borderRadius: '14px', textAlign: 'center' }}>
+                    <div style={{ fontSize: '1.4rem', marginBottom: '4px' }}>🏆</div>
+                    <div style={{ fontSize: '0.65rem', color: '#34d399', textTransform: 'uppercase', fontWeight: 800 }}>1st Place</div>
+                    <div style={{ fontSize: '1rem', fontWeight: 900, color: '#fff', marginTop: '4px' }}>{getUsername(t.winnerId)}</div>
                   </div>
-                  <div style={{ background: 'rgba(56, 189, 248, 0.05)', border: '1px solid rgba(56, 189, 248, 0.2)', padding: '16px', borderRadius: '14px', textAlign: 'center' }}>
-                    <div style={{ fontSize: '1.5rem', marginBottom: '4px' }}>🥈</div>
-                    <div style={{ fontSize: '0.7rem', color: '#38bdf8', textTransform: 'uppercase', fontWeight: 800 }}>Runner-up</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#fff', marginTop: '4px' }}>{getUsername(t.runnerUpId)}</div>
+                  <div style={{ background: 'rgba(56, 189, 248, 0.05)', border: '1px solid rgba(56, 189, 248, 0.2)', padding: '14px', borderRadius: '14px', textAlign: 'center' }}>
+                    <div style={{ fontSize: '1.4rem', marginBottom: '4px' }}>🥈</div>
+                    <div style={{ fontSize: '0.65rem', color: '#38bdf8', textTransform: 'uppercase', fontWeight: 800 }}>2nd Place</div>
+                    <div style={{ fontSize: '1rem', fontWeight: 900, color: '#fff', marginTop: '4px' }}>{getUsername(t.runnerUpId)}</div>
                   </div>
+                  {t.thirdPlaceId && (
+                    <div style={{ background: 'rgba(217, 119, 6, 0.05)', border: '1px solid rgba(217, 119, 6, 0.2)', padding: '14px', borderRadius: '14px', textAlign: 'center' }}>
+                      <div style={{ fontSize: '1.4rem', marginBottom: '4px' }}>🥉</div>
+                      <div style={{ fontSize: '0.65rem', color: '#fbbf24', textTransform: 'uppercase', fontWeight: 800 }}>3rd Place</div>
+                      <div style={{ fontSize: '1rem', fontWeight: 900, color: '#fff', marginTop: '4px' }}>{getUsername(t.thirdPlaceId)}</div>
+                    </div>
+                  )}
                 </div>
 
                 {t.games && t.games.length > 0 && t.games.some(g => g.p1 && g.p2) && (
                   <div>
-                    <h4 style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: '10px' }}>Match Results</h4>
+                    <h4 style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: '10px' }}>Match Results (Round Robin / Knockout)</h4>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       {t.games.filter(g => g.p1 && g.p2).map((g, i) => (
                         <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: 'rgba(255,255,255,0.02)', borderRadius: '10px', fontSize: '0.88rem', border: '1px solid rgba(255,255,255,0.04)' }}>
