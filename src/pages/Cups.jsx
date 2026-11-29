@@ -854,6 +854,18 @@ export default function CupTournaments() {
             <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '14px' }}>
               Want to let players sign up freely before generating brackets? Create this cup in pre-registration mode instantly without picking players upfront!
             </p>
+            <div className="form-group" style={{ marginBottom: '16px' }}>
+              <label style={{ fontWeight: 800, color: 'var(--accent-cyan)' }}>Cup Category / Format</label>
+              <select
+                value={formData.isDoubles ? 'doubles' : 'singles'}
+                onChange={(e) => setFormData({...formData, isDoubles: e.target.value === 'doubles'})}
+                className="glass"
+                style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'var(--bg-primary)', color: '#fff', fontWeight: 800 }}
+              >
+                <option value="singles">👤 Singles Cup (1 vs 1)</option>
+                <option value="doubles">👥 Doubles Cup (2 vs 2 Team)</option>
+              </select>
+            </div>
             <div className="form-group" style={{ marginBottom: '12px' }}>
               <label>Cup Name</label>
               <input
