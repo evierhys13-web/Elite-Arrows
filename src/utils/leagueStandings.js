@@ -32,10 +32,10 @@ export const LEAGUE_DIVISION_NAMES = {
 export const HIDDEN_LEAGUE_DIVISIONS = []
 
 // Divisions shown on the site (in order)
-export const ACTIVE_LEAGUE_DIVISIONS = ['Premier', 'Elite', 'Emerald 1', 'Emerald 2', 'Diamond', 'Platinum']
+export const ACTIVE_LEAGUE_DIVISIONS = ['Premier', 'Elite', 'Emerald 1', 'Emerald 2', 'Diamond']
 
 export const getDivisionsForSeason = (selectedSeason, adminData) => {
-  return ['Overall', 'Premier', 'Elite', 'Emerald 1', 'Emerald 2', 'Diamond', 'Platinum']
+  return ['Overall', 'Premier', 'Elite', 'Emerald 1', 'Emerald 2', 'Diamond']
 }
 
 export const normalizeDivisionName = (div) => {
