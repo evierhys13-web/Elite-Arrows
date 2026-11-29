@@ -21,6 +21,7 @@ export default function CupTournaments() {
     name: '',
     entryFee: 5,
     maxPlayers: 16,
+    isDoubles: false,
     type: 'knockout', // knockout, groups, world_cup, group_knockout
     numGroups: 4,
     playersPerGroup: 4,
@@ -48,7 +49,34 @@ export default function CupTournaments() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [cupPaymentModal, setCupPaymentModal] = useState(null)
   const [activeTab, setActiveTab] = useState('active')
-  const [swapUserList, setSwapUserList] = useState([])
+  const [openDuos, setOpenDuos] = useState([])
+
+  useEffect(() => {
+    getDocs(collection(db, 'openLeagueDuos')).then(snap => {
+      setOpenDuos(snap.docs.map(d => ({ id: d.id, ...d.data() })))
+    }).catch(() => {
+      try {
+        const saved = localStorage.getItem('eliteArrowsDoublesTeams')
+        if (saved) setOpenDuos(JSON.parse(saved))
+      } catch {}
+    })
+  }, [])
+
+  const getCompetitorName = (id, cup) => {
+    if (!id) return 'TBD'
+    if (cup?.isDoubles) {
+      const duo = openDuos.find(d => String(d.id) === String(id))
+      if (duo) {
+        if (duo.teamName) return duo.teamName
+        const u1 = allUsers.find(u => String(u.id) === String(duo.p1Id))
+        const u2 = allUsers.find(u => String(u.id) === String(duo.p2Id))
+        if (u1 && u2) return `${u1.username} & ${u2.username}`
+      }
+      return id.length > 20 ? 'Team' : id
+    }
+    const u = allUsers.find(user => String(user.id) === String(id))
+    return u?.username || u?.name || (id.length > 20 ? 'Unknown' : id)
+  }
 
   useEffect(() => {
     if (!showSwapModal) return
@@ -274,7 +302,16 @@ export default function CupTournaments() {
         return alert('This cup is full!')
       }
 
-      const updatedPlayers = Array.from(new Set([...(cupData.players || []), user.id]))
+      let signupId = user.id
+      if (cup.isDoubles) {
+        const myDuos = openDuos.filter(d => String(d.p1Id) === String(user.id) || String(d.p2Id) === String(user.id))
+        if (myDuos.length === 0) {
+          return alert('You need to create or join a Doubles Team in the Doubles League before signing up for a Doubles Cup!')
+        }
+        signupId = myDuos[0].id
+      }
+
+      const updatedPlayers = Array.from(new Set([...(cupData.players || []), signupId]))
       await updateDoc(cupRef, { players: updatedPlayers })
 
       const existingCups = getCups()

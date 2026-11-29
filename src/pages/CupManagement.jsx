@@ -502,10 +502,31 @@ function CupManagement() {
     }
   }, [])
 
-  const getPlayerName = (id) => {
+  const [openDuos, setOpenDuos] = useState([])
+  useEffect(() => {
+    getDocs(collection(db, 'openLeagueDuos')).then(snap => {
+      setOpenDuos(snap.docs.map(d => ({ id: d.id, ...d.data() })))
+    }).catch(() => {
+      try {
+        const saved = localStorage.getItem('eliteArrowsDoublesTeams')
+        if (saved) setOpenDuos(JSON.parse(saved))
+      } catch {}
+    })
+  }, [])
+
+  const getPlayerName = (id, cup = null) => {
     if (!id) return 'TBD'
+    if (cup?.isDoubles) {
+      const duo = openDuos.find(d => String(d.id) === String(id))
+      if (duo) {
+        if (duo.teamName) return duo.teamName
+        const u1 = allUsers.find(u => String(u.id) === String(duo.p1Id))
+        const u2 = allUsers.find(u => String(u.id) === String(duo.p2Id))
+        if (u1 && u2) return `${u1.username} & ${u2.username}`
+      }
+    }
     const userProfile = allUsers.find(u => String(u.id) === String(id))
-    return userProfile?.username || 'Unknown'
+    return userProfile?.username || (id.length > 20 ? 'Team/Player' : id)
   }
 
   const getRoundName = (round, totalRoundsCount) => {
