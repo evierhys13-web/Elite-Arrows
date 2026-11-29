@@ -701,7 +701,7 @@ function AppShell() {
   const reopeningDate = new Date('2026-12-01T00:00:00')
   const isSeason7ConcludedLockout = now >= season7End && now < reopeningDate
 
-  if (isSeason7ConcludedLockout && !isAdmin) {
+  if (isSeason7ConcludedLockout && !isAdmin && user) {
     return (
       <div className="page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '40px', background: '#090d16' }}>
         <div className="card glass" style={{ maxWidth: '520px', width: '100%', textAlign: 'center', padding: '50px 32px', border: '1px solid var(--accent-cyan)' }}>
