@@ -472,51 +472,116 @@ export default function MatchLog() {
       </div>
 
       {activeTab === 'played' && (
-        <div className="card glass" style={{ padding: '10px' }}>
-          {competitionResults.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-              <p>No {competition} games recorded for this player.</p>
+        <div className="card glass animate-fade-in" style={{
+          padding: '0',
+          borderRadius: '20px',
+          overflow: 'hidden',
+          position: 'relative',
+          background: 'linear-gradient(135deg, rgba(26, 11, 11, 0.95), rgba(11, 41, 28, 0.95), rgba(26, 11, 11, 0.95))',
+          border: '4px solid',
+          borderImage: 'linear-gradient(90deg, #ef4444, #34d399, #fbbf24, #38bdf8, #ec4899, #ef4444) 1',
+          animation: 'tinselShimmer 3s ease-in-out infinite',
+          boxShadow: '0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(239, 68, 68, 0.3)'
+        }}>
+          {/* Realistic Glowing Christmas Lights across top of schedule box */}
+          <div style={{ position: 'relative', background: 'rgba(5, 10, 8, 0.85)', padding: '8px 14px', borderBottom: '1px solid rgba(255,255,255,0.15)', overflow: 'hidden', zIndex: 11 }}>
+            <div style={{ position: 'absolute', top: '8px', left: 0, right: 0, height: '2px', background: 'rgba(255,255,255,0.25)' }} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 2, padding: '0 6px' }}>
+              {['#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899', '#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899'].map((color, idx) => (
+                <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <div style={{ width: '2px', height: '4px', background: 'rgba(255,255,255,0.4)' }} />
+                  <div style={{
+                    width: '10px',
+                    height: '14px',
+                    borderRadius: '50% 50% 45% 45%',
+                    backgroundColor: color,
+                    boxShadow: '0 0 6px ' + color + ', 0 0 12px ' + color,
+                    animation: 'twinkleBulb 1.2s ease-in-out infinite',
+                    animationDelay: (idx * 0.12) + 's'
+                  }} />
+                </div>
+              ))}
             </div>
-          ) : (
-            competitionResults.map(match => (
-              <div key={match.id} style={{
-                padding: '16px',
-                borderBottom: '1px solid rgba(255,255,255,0.05)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
-                <div>
-                  <div style={{ fontWeight: '700', fontSize: '1rem' }}>vs {match.opponent}</div>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                    {match.season} • {match.date}
-                    {match.approvedBy && (
-                      <span style={{ color: 'var(--success)', display: 'block', fontSize: '0.7rem', fontWeight: 700, marginTop: '2px' }}>
-                        ✓ Approved by Admin{match.approvedBy !== 'Admin' ? `: ${match.approvedBy}` : ''}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div
-                    style={{
-                      fontWeight: '900',
-                      color: match.result === 'Win' ? 'var(--success)' : (match.result === 'Draw' ? 'var(--warning)' : 'var(--error)')
-                    }}
-                  >
-                    {match.result}
-                  </div>
-                  <div style={{ fontWeight: '700', fontSize: '1.1rem' }}>{match.score}</div>
-                </div>
+          </div>
+          <div style={{ position: 'absolute', right: '20px', bottom: '20px', fontSize: '8rem', opacity: 0.04, pointerEvents: 'none', userSelect: 'none' }}>🎄</div>
+          <div style={{ padding: '16px', position: 'relative', zIndex: 2 }}>
+            {competitionResults.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                <p>No {competition} games recorded for this player.</p>
               </div>
-            ))
-          )}
+            ) : (
+              competitionResults.map(match => (
+                <div key={match.id} style={{
+                  padding: '16px',
+                  borderBottom: '1px solid rgba(255,255,255,0.05)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center'
+                }}>
+                  <div>
+                    <div style={{ fontWeight: '700', fontSize: '1rem' }}>vs {match.opponent}</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+                      {match.season} • {match.date}
+                      {match.approvedBy && (
+                        <span style={{ color: 'var(--success)', display: 'block', fontSize: '0.7rem', fontWeight: 700, marginTop: '2px' }}>
+                          ✓ Approved by Admin{match.approvedBy !== 'Admin' ? `: ${match.approvedBy}` : ''}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div
+                      style={{
+                        fontWeight: '900',
+                        color: match.result === 'Win' ? 'var(--success)' : (match.result === 'Draw' ? 'var(--warning)' : 'var(--error)')
+                      }}
+                    >
+                      {match.result}
+                    </div>
+                    <div style={{ fontWeight: '700', fontSize: '1.1rem' }}>{match.score}</div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       )}
 
       {activeTab === 'toPlay' && (
-        <div className="card glass" style={{ padding: '10px' }}>
-          {opponentsToPlay.length === 0 ? (
+        <div className="card glass animate-fade-in" style={{
+          padding: '0',
+          borderRadius: '20px',
+          overflow: 'hidden',
+          position: 'relative',
+          background: 'linear-gradient(135deg, rgba(26, 11, 11, 0.95), rgba(11, 41, 28, 0.95), rgba(26, 11, 11, 0.95))',
+          border: '4px solid',
+          borderImage: 'linear-gradient(90deg, #ef4444, #34d399, #fbbf24, #38bdf8, #ec4899, #ef4444) 1',
+          animation: 'tinselShimmer 3s ease-in-out infinite',
+          boxShadow: '0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(239, 68, 68, 0.3)'
+        }}>
+          {/* Realistic Glowing Christmas Lights across top of schedule box */}
+          <div style={{ position: 'relative', background: 'rgba(5, 10, 8, 0.85)', padding: '8px 14px', borderBottom: '1px solid rgba(255,255,255,0.15)', overflow: 'hidden', zIndex: 11 }}>
+            <div style={{ position: 'absolute', top: '8px', left: 0, right: 0, height: '2px', background: 'rgba(255,255,255,0.25)' }} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 2, padding: '0 6px' }}>
+              {['#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899', '#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899'].map((color, idx) => (
+                <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <div style={{ width: '2px', height: '4px', background: 'rgba(255,255,255,0.4)' }} />
+                  <div style={{
+                    width: '10px',
+                    height: '14px',
+                    borderRadius: '50% 50% 45% 45%',
+                    backgroundColor: color,
+                    boxShadow: '0 0 6px ' + color + ', 0 0 12px ' + color,
+                    animation: 'twinkleBulb 1.2s ease-in-out infinite',
+                    animationDelay: (idx * 0.12) + 's'
+                  }} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ position: 'absolute', right: '20px', bottom: '20px', fontSize: '8rem', opacity: 0.04, pointerEvents: 'none', userSelect: 'none' }}>🎄</div>
+          <div style={{ padding: '16px', position: 'relative', zIndex: 2 }}>
+            {opponentsToPlay.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px' }}>
               <p style={{ color: 'var(--success)', fontWeight: 700 }}>{competition} schedule complete!</p>
             </div>
@@ -607,6 +672,7 @@ export default function MatchLog() {
               ))}
             </div>
           )}
+          </div>
         </div>
       )}
     </div>
