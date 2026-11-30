@@ -1374,6 +1374,46 @@ export default function CupTournaments() {
                 </Link>
                 {isAdmin && (
                   <>
+                    {cup.status !== 'completed' ? (
+                      <button
+                        className="btn btn-primary btn-sm"
+                        style={{ background: 'linear-gradient(135deg, #10b981, #047857)', fontWeight: 800 }}
+                        onClick={async (e) => {
+                          e.stopPropagation()
+                          if (confirm(`Are you sure you want to mark "${cup.name}" as completed and archive it?`)) {
+                            const updatedCups = cups.map(c => c.id === cup.id ? { ...c, status: 'completed' } : c)
+                            localStorage.setItem('eliteArrowsCups', JSON.stringify(updatedCups))
+                            try {
+                              await setDoc(doc(db, 'cups', String(cup.id)), { status: 'completed' }, { merge: true })
+                              triggerDataRefresh('cups')
+                            } catch (e) {
+                              console.log('Error updating cup status:', e)
+                            }
+                            setRefreshKey(prev => prev + 1)
+                            showToast?.(`Cup "${cup.name}" finished and archived!`, 'success')
+                          }
+                        }}
+                      >
+                        🏆 Finish Cup
+                      </button>
+                    ) : (
+                      <button
+                        className="btn btn-secondary btn-sm"
+                        onClick={async (e) => {
+                          e.stopPropagation()
+                          const updatedCups = cups.map(c => c.id === cup.id ? { ...c, status: 'active' } : c)
+                          localStorage.setItem('eliteArrowsCups', JSON.stringify(updatedCups))
+                          try {
+                            await setDoc(doc(db, 'cups', String(cup.id)), { status: 'active' }, { merge: true })
+                            triggerDataRefresh('cups')
+                          } catch (e) {}
+                          setRefreshKey(prev => prev + 1)
+                          showToast?.(`Cup "${cup.name}" set back to active.`, 'success')
+                        }}
+                      >
+                        Reopen Cup
+                      </button>
+                    )}
                     <button
                       className="btn btn-secondary btn-sm"
                       onClick={(e) => {
