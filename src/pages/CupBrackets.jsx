@@ -31,6 +31,18 @@ export default function CupBracket() {
   const [playerToAdd, setPlayerToAdd] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [swapUserList, setSwapUserList] = useState([])
+  const [openDuos, setOpenDuos] = useState([])
+
+  useEffect(() => {
+    getDocs(collection(db, 'openLeagueDuos')).then(snap => {
+      setOpenDuos(snap.docs.map(d => ({ id: d.id, ...d.data() })))
+    }).catch(() => {
+      try {
+        const saved = localStorage.getItem('eliteArrowsDoublesTeams')
+        if (saved) setOpenDuos(JSON.parse(saved))
+      } catch {}
+    })
+  }, [])
 
   useEffect(() => {
     if (!showSwapModal) return
@@ -331,18 +343,6 @@ export default function CupBracket() {
     rounds.push(i)
   }
 
-  const [openDuos, setOpenDuos] = useState([])
-  useEffect(() => {
-    getDocs(collection(db, 'openLeagueDuos')).then(snap => {
-      setOpenDuos(snap.docs.map(d => ({ id: d.id, ...d.data() })))
-    }).catch(() => {
-      try {
-        const saved = localStorage.getItem('eliteArrowsDoublesTeams')
-        if (saved) setOpenDuos(JSON.parse(saved))
-      } catch {}
-    })
-  }, [])
-
   const getPlayerName = (id) => {
     if (!id) return null
     if (cup?.isDoubles) {
@@ -356,7 +356,9 @@ export default function CupBracket() {
     }
     const user = allUsers.find(u => String(u.id) === String(id))
     if (user) return user.username
-    return id.length > 20 ? 'Unknown' : id
+    // If not found in allUsers, it might be that id is already a username string
+    // from a fixture/match that was manually updated but not synced with allUsers
+    return id.length > 20 ? 'Unknown' : id // Basic heuristic to distinguish IDs from names
   }
 
   const regenerateGroupMatches = (groupsList, existingMatches) => {
