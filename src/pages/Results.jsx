@@ -159,7 +159,7 @@ export default function Results() {
     const isWinner1 = result.score1 > result.score2
     const isWinner2 = result.score2 > result.score1
     const isMe = result.player1Id === user?.id || result.player2Id === user?.id
-    const festive = true
+    const festive = isFestiveResult(result)
 
     return (
       <div key={result.id} className="card glass animate-fade-in" style={{
