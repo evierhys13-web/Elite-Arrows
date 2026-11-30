@@ -340,7 +340,7 @@ export default function Home() {
       {opponentsToPlay.length > 0 && (
         <div className="card animate-fade-in-up stagger-item" style={{ ...festiveCardStyle,  marginBottom: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-            <h2 className="card-title" style={{ ...festiveCardStyle,  margin: 0, color: 'var(--accent-cyan)' }}>Your Season Schedule</h2>
+            <h2 className="card-title" style={{ margin: 0, color: 'var(--accent-cyan)' }}>Your Season Schedule</h2>
             <Link to="/match-log" style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontWeight: 700, textDecoration: 'none' }}>Full Log ➔</Link>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -384,7 +384,7 @@ export default function Home() {
           <div className="card animate-fade-in-up" style={{ ...festiveCardStyle,  margin: 0, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-                <h2 className="card-title" style={{ ...festiveCardStyle,  margin: 0, color: '#fbbf24', fontSize: '1.2rem' }}>🏆 Hall of Fame</h2>
+                <h2 className="card-title" style={{ margin: 0, color: '#fbbf24', fontSize: '1.2rem' }}>🏆 Hall of Fame</h2>
                 <Link to="/hall-of-fame" style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontWeight: 700, textDecoration: 'none' }}>View All ➔</Link>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: '10px' }}>
@@ -416,7 +416,7 @@ export default function Home() {
         <div className="card animate-fade-in-up" style={{ ...festiveCardStyle,  margin: 0, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-              <h2 className="card-title" style={{ ...festiveCardStyle,  margin: 0, color: 'var(--accent-cyan)', fontSize: '1.2rem' }}>⭐ Player of the Month</h2>
+              <h2 className="card-title" style={{ margin: 0, color: 'var(--accent-cyan)', fontSize: '1.2rem' }}>⭐ Player of the Month</h2>
               <Link to="/player-of-month" style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontWeight: 700, textDecoration: 'none' }}>Vote & View ➔</Link>
             </div>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '16px', lineHeight: 1.5 }}>
@@ -435,7 +435,7 @@ export default function Home() {
       {/* 7. Pro Overview */}
       <div className="card" style={{ ...festiveCardStyle,  marginBottom: '20px', marginTop: '20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-          <h2 className="card-title" style={{ ...festiveCardStyle,  margin: 0 }}>Pro Overview</h2>
+          <h2 className="card-title" style={{ margin: 0 }}>Pro Overview</h2>
           <Link to="/statistics" style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontWeight: 700, textDecoration: 'none' }}>Full Statistics ➔</Link>
         </div>
         <div className="home-stats-grid">
