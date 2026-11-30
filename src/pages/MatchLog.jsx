@@ -416,27 +416,6 @@ export default function MatchLog() {
         }
       `}</style>
 
-      {/* Realistic Glowing Christmas Lights across top */}
-      <div style={{ position: 'relative', background: 'rgba(5, 10, 8, 0.85)', padding: '10px 16px', margin: '0 0 20px 0', borderRadius: '12px', borderBottom: '1px solid rgba(255,255,255,0.15)', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '10px', left: 0, right: 0, height: '2px', background: 'rgba(255,255,255,0.25)' }} />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 2, padding: '0 8px' }}>
-          {['#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899', '#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899', '#ef4444', '#10b981'].map((color, idx) => (
-            <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div style={{ width: '2px', height: '6px', background: 'rgba(255,255,255,0.4)' }} />
-              <div style={{
-                width: '12px',
-                height: '16px',
-                borderRadius: '50% 50% 45% 45%',
-                backgroundColor: color,
-                boxShadow: `0 0 8px ${color}, 0 0 16px ${color}`,
-                animation: `twinkleBulb 1.2s ease-in-out infinite`,
-                animationDelay: `${idx * 0.12}s`
-              }} />
-            </div>
-          ))}
-        </div>
-      </div>
-
       <div className="page-header" style={{ marginBottom: '24px' }}>
         <h1 className="page-title text-gradient">Match Log & Schedule 🎄</h1>
         <p style={{ color: 'var(--text-muted)' }}>Track progress and remaining fixtures for {currentSeasonName}</p>
