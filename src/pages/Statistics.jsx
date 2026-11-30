@@ -70,13 +70,16 @@ function Ring({ value, max, size = 110, stroke = 10, color, label, display }) {
 }
 
 const StatTile = ({ icon, value, label, color, sub }) => (
-  <div className="stat-card glass glass-hover" style={{ padding: '22px 16px', borderRadius: '20px', position: 'relative', overflow: 'hidden', border: `1px solid ${color}33` }}>
-    <div style={{ position: 'absolute', top: '14px', right: '14px', fontSize: '1.4rem', opacity: 0.35 }}>{icon}</div>
-    <div className="stat-value" style={{ color, fontSize: '2rem', marginBottom: '4px' }}>
-      {value}
+  <div className="stat-card glass glass-hover" style={{ ...festiveCardStyle, padding: 0, borderRadius: '20px' }}>
+    <FestiveLights count={5} />
+    <div style={{ padding: '18px 16px', position: 'relative', zIndex: 2 }}>
+      <div style={{ position: 'absolute', top: '10px', right: '12px', fontSize: '1.4rem', opacity: 0.35 }}>{icon}</div>
+      <div className="stat-value" style={{ color, fontSize: '2rem', marginBottom: '4px' }}>
+        {value}
+      </div>
+      <div className="stat-label" style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 800 }}>{label}</div>
+      {sub && <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: '4px' }}>{sub}</div>}
     </div>
-    <div className="stat-label" style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 800 }}>{label}</div>
-    {sub && <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: '4px' }}>{sub}</div>}
   </div>
 )
 
@@ -124,6 +127,46 @@ const buildMonthlyMetrics = (resultRows, pickStats) => {
   }))
 }
 
+const festiveCardStyle = {
+  position: 'relative',
+  overflow: 'hidden',
+  background: 'linear-gradient(135deg, rgba(26, 11, 11, 0.95), rgba(11, 41, 28, 0.95), rgba(26, 11, 11, 0.95))',
+  border: '4px solid',
+  borderImage: 'linear-gradient(90deg, #ef4444, #34d399, #fbbf24, #38bdf8, #ec4899, #ef4444) 1',
+  animation: 'tinselShimmer 3s ease-in-out infinite',
+  boxShadow: '0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(239, 68, 68, 0.3)'
+}
+
+function FestiveLights({ count = 10 }) {
+  return (
+    <div style={{ position: 'relative', background: 'rgba(5, 10, 8, 0.85)', padding: '8px 14px', borderBottom: '1px solid rgba(255,255,255,0.15)', overflow: 'hidden', zIndex: 11 }}>
+      <style>{`@keyframes twinkleBulb{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}@keyframes tinselShimmer{0%{filter:hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,.7))}50%{filter:hue-rotate(25deg) brightness(1.35) drop-shadow(0 0 28px rgba(16,185,129,.9))}100%{filter:hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,.7))}}`}</style>
+      <div style={{ position: 'absolute', top: '8px', left: 0, right: 0, height: '2px', background: 'rgba(255,255,255,0.25)' }} />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 2, padding: '0 6px' }}>
+        {Array.from({ length: count }, (_, idx) => ['#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899'][idx % 5]).map((color, idx) => (
+          <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div style={{ width: '2px', height: '4px', background: 'rgba(255,255,255,0.4)' }} />
+            <div style={{
+              width: '10px', height: '14px', borderRadius: '50% 50% 45% 45%',
+              backgroundColor: color, boxShadow: `0 0 6px ${color}, 0 0 12px ${color}`,
+              animation: 'twinkleBulb 1.2s ease-in-out infinite', animationDelay: `${idx * 0.12}s`
+            }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function FestiveCard({ children, className = '', style = {}, contentStyle = {}, lights = 10 }) {
+  return (
+    <div className={`card glass ${className}`.trim()} style={{ ...festiveCardStyle, padding: 0, borderRadius: '20px', ...style }}>
+      <FestiveLights count={lights} />
+      <div style={{ padding: '22px', position: 'relative', zIndex: 2, ...contentStyle }}>{children}</div>
+    </div>
+  )
+}
+
 function TrendPill({ active, onClick, children }) {
   return (
     <button onClick={onClick} style={{
@@ -137,7 +180,7 @@ function MetricTrendChart({ title, subtitle, data, dataKey, color, unit = '', de
   const [curve, setCurve] = useState(false)
   const hasData = Array.isArray(data) && data.some(d => Number(d[dataKey]) > 0)
   return (
-    <div className="card glass" style={{ padding: '18px', borderRadius: '20px' }}>
+    <FestiveCard contentStyle={{ padding: '18px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
         <div>
           <h3 className="card-title" style={{ margin: 0 }}>{title}</h3>
@@ -165,7 +208,7 @@ function MetricTrendChart({ title, subtitle, data, dataKey, color, unit = '', de
           </div>
         )}
       </div>
-    </div>
+    </FestiveCard>
   )
 }
 
@@ -479,7 +522,7 @@ export default function Statistics() {
     return (
       <div className="page animate-fade-in">
         <Breadcrumbs items={[{ label: 'Home', path: '/home' }, { label: 'Statistics', path: '/statistics' }, { label: 'Player Not Found' }]} />
-        <div className="card glass" style={{ padding: '60px 24px', textAlign: 'center' }}>
+        <div className="card glass" style={{ ...festiveCardStyle, padding: '60px 24px', textAlign: 'center' }}>
           <p style={{ color: 'var(--text-muted)', marginBottom: '16px' }}>Player not found.</p>
           <button className="btn btn-primary" onClick={() => navigate('/statistics')}>Back to Statistics</button>
         </div>
@@ -596,7 +639,7 @@ function Avatar({ user, size = 72 }) {
 
 function PlayerView({ user, personalStats, allTime, seasonal, seasonName, trendMetrics, onBack }) {
   if (!personalStats) return (
-    <div className="card glass" style={{ padding: '60px 24px', textAlign: 'center' }}>
+    <div className="card glass" style={{ ...festiveCardStyle, padding: '60px 24px', textAlign: 'center' }}>
       <p style={{ color: 'var(--text-muted)' }}>No stats available for this player.</p>
     </div>
   )
@@ -627,45 +670,47 @@ function PlayerView({ user, personalStats, allTime, seasonal, seasonName, trendM
   return (
     <div>
       {/* PLAYER HERO */}
-      <div className="card glass" style={{ padding: '28px', marginBottom: '24px', borderRadius: '24px', position: 'relative', overflow: 'hidden', border: '1px solid rgba(129,140,248,0.35)' }}>
-        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: 'linear-gradient(90deg, var(--accent-primary), var(--accent-cyan))' }} />
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', gap: '18px', alignItems: 'center', minWidth: 0 }}>
-            <Avatar user={user} size={84} />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 900, fontSize: '1.6rem', color: 'white', lineHeight: 1.2 }}>{user?.username}</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.72rem', fontWeight: 800, padding: '4px 12px', borderRadius: '99px', color: DIVISION_COLORS[user?.division] || 'var(--text-muted)', background: `${DIVISION_COLORS[user?.division] || '#888'}1f`, border: `1px solid ${DIVISION_COLORS[user?.division] || '#888'}55` }}>
-                  {(user?.division || 'Unassigned').toUpperCase()}
-                </span>
-                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)' }}>
-                  {personalStats.played} matches · {personalStats.points} pts · {personalStats.wins}W {personalStats.losses}L{personalStats.draws ? ` ${personalStats.draws}D` : ''}
-                </span>
-              </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '8px', lineHeight: 1.5 }}>
-                {seasonAvg > 0 && <span style={{ color: 'var(--accent-cyan)', fontWeight: 800 }}>{seasonAvg.toFixed(1)} 3-dart avg</span>}
-                {seasonAvg > 0 && <span> · </span>}
-                <span>Best checkout <strong style={{ color: 'var(--accent-cyan)' }}>{personalStats.highestCheckout || '—'}</strong></span>
-                <span> · {seasonName} <strong style={{ color: '#fbbf24' }}>{personalStats.total180s || 0}</strong> maxes</span>
+      <div className="card glass" style={{ ...festiveCardStyle, padding: 0, marginBottom: '24px', borderRadius: '24px' }}>
+        <FestiveLights count={12} />
+        <div style={{ padding: '28px', position: 'relative', zIndex: 2 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', gap: '18px', alignItems: 'center', minWidth: 0 }}>
+              <Avatar user={user} size={84} />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 900, fontSize: '1.6rem', color: 'white', lineHeight: 1.2 }}>{user?.username}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 800, padding: '4px 12px', borderRadius: '99px', color: DIVISION_COLORS[user?.division] || 'var(--text-muted)', background: `${DIVISION_COLORS[user?.division] || '#888'}1f`, border: `1px solid ${DIVISION_COLORS[user?.division] || '#888'}55` }}>
+                    {(user?.division || 'Unassigned').toUpperCase()}
+                  </span>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)' }}>
+                    {personalStats.played} matches · {personalStats.points} pts · {personalStats.wins}W {personalStats.losses}L{personalStats.draws ? ` ${personalStats.draws}D` : ''}
+                  </span>
+                </div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '8px', lineHeight: 1.5 }}>
+                  {seasonAvg > 0 && <span style={{ color: 'var(--accent-cyan)', fontWeight: 800 }}>{seasonAvg.toFixed(1)} 3-dart avg</span>}
+                  {seasonAvg > 0 && <span> · </span>}
+                  <span>Best checkout <strong style={{ color: 'var(--accent-cyan)' }}>{personalStats.highestCheckout || '—'}</strong></span>
+                  <span> · {seasonName} <strong style={{ color: '#fbbf24' }}>{personalStats.total180s || 0}</strong> maxes</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div style={{ display: 'flex', gap: '20px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-              <div style={{ fontSize: '1.6rem' }}>🎯</div>
-              <Ring value={seasonAvg} max={75} size={104} stroke={10} color={avgColor(seasonAvg)} label="Season Avg" display={seasonAvg > 0 ? seasonAvg.toFixed(1) : '—'} />
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-              <div style={{ fontSize: '1.6rem' }}>🏅</div>
-              <Ring value={winRate} max={100} size={104} stroke={10} color="#10b981" label="Win Rate" display={`${winRate.toFixed(1)}%`} />
+            <div style={{ display: 'flex', gap: '20px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                <div style={{ fontSize: '1.6rem' }}>🎯</div>
+                <Ring value={seasonAvg} max={75} size={104} stroke={10} color={avgColor(seasonAvg)} label="Season Avg" display={seasonAvg > 0 ? seasonAvg.toFixed(1) : '—'} />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                <div style={{ fontSize: '1.6rem' }}>🏅</div>
+                <Ring value={winRate} max={100} size={104} stroke={10} color="#10b981" label="Win Rate" display={`${winRate.toFixed(1)}%`} />
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       {/* PERSONAL SEASON STATS */}
-      <div className="card glass" style={{ padding: '24px', marginBottom: '24px', borderRadius: '22px' }}>
+      <div className="card glass" style={{ ...festiveCardStyle, padding: '24px', marginBottom: '24px', borderRadius: '22px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '18px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -701,7 +746,7 @@ function PlayerView({ user, personalStats, allTime, seasonal, seasonName, trendM
 
       {/* FORM GUIDE */}
       {personalStats.last5Matches.length > 0 && (
-        <div className="card glass" style={{ padding: '20px', marginBottom: '24px', borderRadius: '20px' }}>
+        <div className="card glass" style={{ ...festiveCardStyle, padding: '20px', marginBottom: '24px', borderRadius: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <h3 className="card-title" style={{ margin: 0, fontSize: '1.1rem' }}>📅 Form Guide</h3>
@@ -747,7 +792,7 @@ function PlayerView({ user, personalStats, allTime, seasonal, seasonName, trendM
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '20px' }}>
-        <div className="card glass" style={{ padding: '18px', borderRadius: '20px' }}>
+        <div className="card glass" style={{ ...festiveCardStyle, padding: '18px', borderRadius: '20px' }}>
           <h3 className="card-title">Performance Radar</h3>
           <div style={{ height: '300px', width: '100%' }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -762,7 +807,7 @@ function PlayerView({ user, personalStats, allTime, seasonal, seasonName, trendM
           </div>
         </div>
 
-        <div className="card glass" style={{ padding: '18px', borderRadius: '20px' }}>
+        <div className="card glass" style={{ ...festiveCardStyle, padding: '18px', borderRadius: '20px' }}>
           <h3 className="card-title">Monthly Wins vs Losses</h3>
           <div style={{ height: '300px', width: '100%' }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -778,7 +823,7 @@ function PlayerView({ user, personalStats, allTime, seasonal, seasonName, trendM
           </div>
         </div>
 
-        <div className="card glass" style={{ padding: '18px', borderRadius: '20px' }}>
+        <div className="card glass" style={{ ...festiveCardStyle, padding: '18px', borderRadius: '20px' }}>
           <h3 className="card-title">Legs Comparison</h3>
           <div style={{ height: '300px', width: '100%' }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -805,7 +850,7 @@ function PlayerView({ user, personalStats, allTime, seasonal, seasonName, trendM
         </div>
 
         {personalStats.checkoutTrend.length > 0 && (
-          <div className="card glass" style={{ padding: '18px', borderRadius: '20px' }}>
+          <div className="card glass" style={{ ...festiveCardStyle, padding: '18px', borderRadius: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 className="card-title" style={{ margin: 0 }}>Checkout Success — Linear Trend</h3>
             </div>
@@ -857,7 +902,7 @@ function DivisionOverview({ leagueStats, filteredDiv180s, selectedDivFilter, set
       {/* DIVISION CARDS */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '16px', marginBottom: '30px' }}>
         {leagueStats.length === 0 ? (
-          <div className="card glass" style={{ padding: '30px', textAlign: 'center', gridColumn: '1 / -1' }}>
+          <div className="card glass" style={{ ...festiveCardStyle, padding: '30px', textAlign: 'center', gridColumn: '1 / -1' }}>
             <p style={{ color: 'var(--text-muted)' }}>No match data in this season yet.</p>
           </div>
         ) : leagueStats.map(div => {
@@ -894,7 +939,7 @@ function DivisionOverview({ leagueStats, filteredDiv180s, selectedDivFilter, set
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '20px', marginBottom: '24px' }}>
-        <div className="card glass" style={{ padding: '18px', borderRadius: '20px' }}>
+        <div className="card glass" style={{ ...festiveCardStyle, padding: '18px', borderRadius: '20px' }}>
           <h3 className="card-title">3-Dart Average by Division</h3>
           <div style={{ height: '300px', width: '100%' }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -913,7 +958,7 @@ function DivisionOverview({ leagueStats, filteredDiv180s, selectedDivFilter, set
           </div>
         </div>
 
-        <div className="card glass" style={{ padding: '18px', borderRadius: '20px' }}>
+        <div className="card glass" style={{ ...festiveCardStyle, padding: '18px', borderRadius: '20px' }}>
           <h3 className="card-title">180s Distribution</h3>
           <div style={{ height: '300px', width: '100%' }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -933,7 +978,7 @@ function DivisionOverview({ leagueStats, filteredDiv180s, selectedDivFilter, set
         </div>
       </div>
 
-      <div className="card glass" style={{ padding: '22px', marginBottom: '24px', borderRadius: '20px' }}>
+      <div className="card glass" style={{ ...festiveCardStyle, padding: '22px', marginBottom: '24px', borderRadius: '20px' }}>
         <h3 className="card-title" style={{ margin: 0, marginBottom: '16px', fontSize: '1.1rem' }}>📋 Division Performance Summary</h3>
         <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
           <table style={{ width: '100%', minWidth: '450px', borderCollapse: 'collapse' }}>
@@ -967,7 +1012,7 @@ function DivisionOverview({ leagueStats, filteredDiv180s, selectedDivFilter, set
         </div>
       </div>
 
-      <div className="card glass" style={{ padding: '22px', borderRadius: '20px' }}>
+      <div className="card glass" style={{ ...festiveCardStyle, padding: '22px', borderRadius: '20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
           <h3 className="card-title" style={{ margin: 0, fontSize: '1.1rem' }}>💯 180s by Division</h3>
           <div className="division-tabs" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -1115,7 +1160,7 @@ function SeasonPlayerBrowser({ seasonStatsMap, results, seasonName, divFilter, f
   const playersNoGames = players.filter(p => !p.hasGames)
 
   return (
-    <div className="card glass" style={{ padding: '22px', borderRadius: '20px', marginTop: '24px' }}>
+    <div className="card glass" style={{ ...festiveCardStyle, padding: '22px', borderRadius: '20px', marginTop: '24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
         <div>
           <h3 className="card-title" style={{ margin: 0, fontSize: '1.15rem' }}>🙌 Personal Season Stats & Results</h3>
@@ -1149,7 +1194,7 @@ function SeasonPlayerBrowser({ seasonStatsMap, results, seasonName, divFilter, f
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {playersWithGames.map(p => (
           <div key={p.id}>
-            <div className="card glass glass-hover" style={{ padding: 0, overflow: 'hidden', borderRadius: '16px' }}>
+            <div className="card glass glass-hover" style={{ ...festiveCardStyle, padding: 0, overflow: 'hidden', borderRadius: '16px' }}>
               <div onClick={() => setExpandedId(expandedId === p.id ? null : p.id)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '14px', padding: '12px 16px', flexWrap: 'wrap' }}>
                 <Avatar user={p} size={44} />
                 <div style={{ flex: 1, minWidth: '130px' }}>

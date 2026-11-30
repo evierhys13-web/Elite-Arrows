@@ -13,6 +13,16 @@ import { useToast } from '../context/ToastContext'
 import { ADMIN_EMAILS } from '../config'
 import AdventCalendar from '../components/AdventCalendar'
 
+
+const festiveCardStyle = {
+  position: 'relative',
+  overflow: 'hidden',
+  background: 'linear-gradient(135deg, rgba(26, 11, 11, 0.95), rgba(11, 41, 28, 0.95), rgba(26, 11, 11, 0.95))',
+  border: '4px solid',
+  borderImage: 'linear-gradient(90deg, #ef4444, #34d399, #fbbf24, #38bdf8, #ec4899, #ef4444) 1',
+  animation: 'tinselShimmer 3s ease-in-out infinite',
+  boxShadow: '0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(239, 68, 68, 0.3)'
+}
 export default function Home() {
   const { user, getAllUsers, getFixtures, getResults, loading, adminData, getSeasons, fetchResultsBySeason, fetchUsersByDivision } = useAuth()
   const { showToast } = useToast()
@@ -254,6 +264,7 @@ export default function Home() {
 
   return (
     <div className="page">
+      <style>{`@keyframes twinkleBulb{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}@keyframes tinselShimmer{0%{filter:hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,.7))}50%{filter:hue-rotate(25deg) brightness(1.35) drop-shadow(0 0 28px rgba(16,185,129,.9))}100%{filter:hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,.7))}}`}</style>
       <Breadcrumbs items={[{ label: 'Home', path: '/home' }]} />
 
       {/* 1. Welcome Back (Top Header) */}
@@ -277,7 +288,7 @@ export default function Home() {
       <ShirtBanner />
 
       {/* 1c. Sponsored league pages */}
-      <div className="card animate-fade-in-up" style={{ marginBottom: '20px' }}>
+      <div className="card animate-fade-in-up" style={{ ...festiveCardStyle,  marginBottom: '20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
           <h2 style={{ margin: 0, color: 'var(--accent-cyan)', fontSize: '1.1rem' }}>🤝 Sponsored Leagues</h2>
           <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Public pages · share with sponsors</span>
@@ -302,7 +313,7 @@ export default function Home() {
 
       {/* 2b. Upcoming Tournaments */}
       {tournaments.length > 0 && (
-        <div className="card animate-fade-in-up" style={{ marginBottom: '20px' }}>
+        <div className="card animate-fade-in-up" style={{ ...festiveCardStyle,  marginBottom: '20px' }}>
           <h2 style={{ margin: 0, marginBottom: '15px', color: 'var(--accent-cyan)' }}>🎯 Upcoming Tournaments</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '12px' }}>
             {tournaments.sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0)).map(t => (
@@ -327,9 +338,9 @@ export default function Home() {
 
       {/* 3. Season Schedule (Standard League ONLY) */}
       {opponentsToPlay.length > 0 && (
-        <div className="card animate-fade-in-up stagger-item" style={{ marginBottom: '20px' }}>
+        <div className="card animate-fade-in-up stagger-item" style={{ ...festiveCardStyle,  marginBottom: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-            <h2 className="card-title" style={{ margin: 0, color: 'var(--accent-cyan)' }}>Your Season Schedule</h2>
+            <h2 className="card-title" style={{ ...festiveCardStyle,  margin: 0, color: 'var(--accent-cyan)' }}>Your Season Schedule</h2>
             <Link to="/match-log" style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontWeight: 700, textDecoration: 'none' }}>Full Log ➔</Link>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -370,10 +381,10 @@ export default function Home() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', marginBottom: '20px' }}>
         {/* Hall of Fame */}
         {hallOfFame.length > 0 && (
-          <div className="card animate-fade-in-up" style={{ margin: 0, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <div className="card animate-fade-in-up" style={{ ...festiveCardStyle,  margin: 0, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-                <h2 className="card-title" style={{ margin: 0, color: '#fbbf24', fontSize: '1.2rem' }}>🏆 Hall of Fame</h2>
+                <h2 className="card-title" style={{ ...festiveCardStyle,  margin: 0, color: '#fbbf24', fontSize: '1.2rem' }}>🏆 Hall of Fame</h2>
                 <Link to="/hall-of-fame" style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontWeight: 700, textDecoration: 'none' }}>View All ➔</Link>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: '10px' }}>
@@ -402,10 +413,10 @@ export default function Home() {
         )}
 
         {/* Player of the Month Widget */}
-        <div className="card animate-fade-in-up" style={{ margin: 0, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="card animate-fade-in-up" style={{ ...festiveCardStyle,  margin: 0, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-              <h2 className="card-title" style={{ margin: 0, color: 'var(--accent-cyan)', fontSize: '1.2rem' }}>⭐ Player of the Month</h2>
+              <h2 className="card-title" style={{ ...festiveCardStyle,  margin: 0, color: 'var(--accent-cyan)', fontSize: '1.2rem' }}>⭐ Player of the Month</h2>
               <Link to="/player-of-month" style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontWeight: 700, textDecoration: 'none' }}>Vote & View ➔</Link>
             </div>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '16px', lineHeight: 1.5 }}>
@@ -422,9 +433,9 @@ export default function Home() {
       <NewsFeed showViewAll={true} limit={3} />
 
       {/* 7. Pro Overview */}
-      <div className="card" style={{ marginBottom: '20px', marginTop: '20px' }}>
+      <div className="card" style={{ ...festiveCardStyle,  marginBottom: '20px', marginTop: '20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-          <h2 className="card-title" style={{ margin: 0 }}>Pro Overview</h2>
+          <h2 className="card-title" style={{ ...festiveCardStyle,  margin: 0 }}>Pro Overview</h2>
           <Link to="/statistics" style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontWeight: 700, textDecoration: 'none' }}>Full Statistics ➔</Link>
         </div>
         <div className="home-stats-grid">
@@ -476,7 +487,7 @@ export default function Home() {
       {(() => {
         const surveys = (adminData?.surveys || []).filter(s => s.active && (s.targetType === 'all' || (s.targetUserIds || []).includes(user.id)) && !(s.responses || []).find(r => r.userId === user.id))
         return surveys.map(s => (
-          <div key={s.id} className="card" style={{ marginTop: '20px', border: '1px solid var(--accent-primary)' }}>
+          <div key={s.id} className="card" style={{ ...festiveCardStyle,  marginTop: '20px', border: '1px solid var(--accent-primary)' }}>
             <h3 style={{ color: 'var(--accent-primary)' }}>📋 {s.title}</h3>
             <button className="btn btn-primary btn-block" onClick={() => navigate('/settings')}>Open Surveys in Settings</button>
           </div>
@@ -551,7 +562,7 @@ function SeasonCountdownCard({ season }) {
   const seasonTimerTitle = `${season.label || 'Season'} ${seasonPhase === 'active' ? 'Ends In:' : seasonPhase === 'ended' ? 'Ended' : 'Starts In'}`
 
   return (
-    <div className="card animate-fade-in-up" style={{ marginBottom: '20px', border: '2px solid var(--accent-cyan)' }}>
+    <div className="card animate-fade-in-up" style={{ ...festiveCardStyle,  marginBottom: '20px', border: '2px solid var(--accent-cyan)' }}>
       <div style={{ textAlign: 'center' }}>
         <h2 style={{ color: 'var(--accent-cyan)', marginBottom: '10px' }}>{seasonTimerTitle}</h2>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '20px' }}>
