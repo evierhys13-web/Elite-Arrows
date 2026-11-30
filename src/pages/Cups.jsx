@@ -705,45 +705,7 @@ export default function CupTournaments() {
     )
   }
 
-  const saveCupInRegistrationMode = async () => {
-    if (!formData.name) return alert('Enter cup name')
 
-    const newCup = {
-      id: Date.now(),
-      ...formData,
-      players: [],
-      matches: [],
-      groups: [],
-      roundFormats: {},
-      createdAt: new Date().toISOString(),
-      status: 'registration',
-      currentRound: 0,
-      deadlines: {}
-    }
-
-    try {
-      await setDoc(doc(db, 'cups', String(newCup.id)), newCup)
-      const existingCups = getCups()
-      localStorage.setItem('eliteArrowsCups', JSON.stringify([...existingCups, newCup]))
-      triggerDataRefresh('cups')
-      alert('Cup created in Pre-Registration mode successfully! Players can now sign up.')
-      setShowCreate(false)
-      setFormData({
-        name: '',
-        type: 'knockout',
-        maxPlayers: 16,
-        entryFee: 0,
-        playersPerGroup: 4,
-        advancePerGroup: 2,
-        allowBestThird: true,
-        targetDurationDays: 14,
-        seasonIterations: 1,
-        finalsDate: ''
-      })
-    } catch (e) {
-      alert('Error creating pre-registration cup: ' + e.message)
-    }
-  }
 
   const saveCup = async () => {
     if (!formData.name) return alert('Enter cup name')
@@ -865,83 +827,16 @@ export default function CupTournaments() {
             </select>
           </div>
 
-          <div className="glass" style={{ padding: '20px', borderRadius: '16px', marginBottom: '24px', border: '1px solid var(--accent-cyan)', background: 'rgba(56, 189, 248, 0.05)' }}>
-            <h4 style={{ color: 'var(--accent-cyan)', marginBottom: '8px' }}>🚀 Open for Pre-Registration Mode</h4>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '14px' }}>
-              Want to let players sign up freely before generating brackets? Create this cup in pre-registration mode instantly without picking players upfront!
-            </p>
-            <div className="form-group" style={{ marginBottom: '12px' }}>
-              <label>Cup Name</label>
-              <input
-                type="text"
-                value={formData.name}
-                onChange={(e) => setFormData({...formData, name: e.target.value})}
-                placeholder="e.g., Winter Cup 2024"
-                className="glass"
-              />
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label>Entry Fee (£)</label>
-                <input
-                  type="number"
-                  value={formData.entryFee}
-                  onChange={(e) => setFormData({...formData, entryFee: parseFloat(e.target.value) || 0})}
-                  className="glass"
-                />
-              </div>
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label>Max Players</label>
-                <input
-                  type="number"
-                  value={formData.maxPlayers}
-                  onChange={(e) => setFormData({...formData, maxPlayers: parseInt(e.target.value) || 32})}
-                  className="glass"
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label>Tournament Style</label>
-                <select
-                  value={formData.type}
-                  onChange={(e) => setFormData({...formData, type: e.target.value})}
-                  className="glass"
-                  style={{ width: '100%', padding: '12px', borderRadius: '10px' }}
-                >
-                  <option value="knockout">🎯 Knockout</option>
-                  <option value="groups">📋 Groups</option>
-                  <option value="group_knockout">📋 Groups → KO</option>
-                  <option value="world_cup">🏆 World Cup</option>
-                  <option value="season">📅 Season Cup</option>
-                </select>
-              </div>
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label>Target Duration (Days)</label>
-                <input
-                  type="number"
-                  value={formData.targetDurationDays}
-                  onChange={(e) => setFormData({...formData, targetDurationDays: parseInt(e.target.value) || 14})}
-                  className="glass"
-                />
-              </div>
-            </div>
-
-            <button className="btn btn-primary btn-block" onClick={saveCupInRegistrationMode} style={{ background: 'linear-gradient(135deg, var(--accent-primary) 0%, #6344ef 100%)' }}>
-              🚀 Open Cup for Pre-Registration Now
-            </button>
-          </div>
-
-          <div style={{ textAlign: 'center', margin: '20px 0', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-            — OR CREATE WITH PRE-GENERATED BRACKET BELOW —
-          </div>
-
           <div className="form-group">
             <label>Cup Name</label>
             <input 
               type="text" 
-              value={formData.name} 
+              value={formData.name}
+              onChange={(e) => setFormData({...formData, name: e.target.value})}
+              placeholder="e.g., Winter Cup 2024"
+            />
+          </div>
+              value={formData.name}
               onChange={(e) => setFormData({...formData, name: e.target.value})}
               placeholder="e.g., Winter Cup 2024"
             />
