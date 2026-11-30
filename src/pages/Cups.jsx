@@ -836,11 +836,6 @@ export default function CupTournaments() {
               placeholder="e.g., Winter Cup 2024"
             />
           </div>
-              value={formData.name}
-              onChange={(e) => setFormData({...formData, name: e.target.value})}
-              placeholder="e.g., Winter Cup 2024"
-            />
-          </div>
           <div className="form-group">
             <label>Tournament Style</label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '10px', marginTop: '5px' }}>
