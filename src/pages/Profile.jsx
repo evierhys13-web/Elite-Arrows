@@ -323,6 +323,43 @@ export default function Profile() {
         </div>
       </div>
 
+      {/* Christmas Gift Surprise Card */}
+      <div className="card glass animate-fade-in" style={{
+        marginBottom: '28px',
+        padding: '24px',
+        borderRadius: '20px',
+        background: 'linear-gradient(135deg, rgba(26, 11, 11, 0.95), rgba(11, 41, 28, 0.95), rgba(26, 11, 11, 0.95))',
+        border: '3px solid #ef4444',
+        boxShadow: '0 15px 50px rgba(0,0,0,0.6), 0 0 35px rgba(239, 68, 68, 0.4), inset 0 0 30px rgba(16, 185, 129, 0.2)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '20px',
+        position: 'relative',
+        overflow: 'hidden'
+      }}>
+        <div style={{ position: 'absolute', right: '20px', bottom: '10px', fontSize: '7rem', opacity: 0.05, pointerEvents: 'none' }}>🎁</div>
+        <div style={{ position: 'absolute', left: '20px', top: '10px', fontSize: '6rem', opacity: 0.05, pointerEvents: 'none' }}>🎄</div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', position: 'relative', zIndex: 1 }}>
+          <span style={{ fontSize: '3rem' }}>🎁</span>
+          <div>
+            <h4 style={{ color: '#fbbf24', margin: '0 0 4px', fontSize: '1.2rem', fontWeight: 900 }}>🎄 Secret Season 8 Holiday Gift Box</h4>
+            <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.88rem' }}>Tap to unwrap your festive profile reward, golden crown flair, and holiday bonus!</p>
+          </div>
+        </div>
+        <button
+          className="btn btn-primary"
+          onClick={() => {
+            showToast?.('🎉 SURPRISE! You unlocked the Festive Season 8 Gold Crown & Snow Globe Avatar Frame!', 'success')
+          }}
+          style={{ fontWeight: 900, background: 'linear-gradient(135deg, #10b981, #047857)', padding: '12px 24px', position: 'relative', zIndex: 1 }}
+        >
+          Unwrap Gift 🎄
+        </button>
+      </div>
+
       {/* Profile Tabs */}
       <div className="division-tabs" style={{ marginBottom: '32px' }}>
         <button className={`division-tab ${activeTab === 'stats' ? 'active' : ''}`} onClick={() => setActiveTab('stats')}>

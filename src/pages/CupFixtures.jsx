@@ -15,14 +15,8 @@ export default function CupFixtures() {
   const [scheduleTime, setScheduleTime] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
   const allUsers = getAllUsers()
-
-  useEffect(() => {
-    const allFixtures = getFixtures()
-    const cupFixtures = allFixtures.filter(f => f.cupId)
-    setFixtures(cupFixtures)
-  }, [refreshKey, dataRefreshTrigger])
-
   const [openDuos, setOpenDuos] = useState([])
+
   useEffect(() => {
     getDocs(collection(db, 'openLeagueDuos')).then(snap => {
       setOpenDuos(snap.docs.map(d => ({ id: d.id, ...d.data() })))
@@ -33,6 +27,12 @@ export default function CupFixtures() {
       } catch {}
     })
   }, [])
+
+  useEffect(() => {
+    const allFixtures = getFixtures()
+    const cupFixtures = allFixtures.filter(f => f.cupId)
+    setFixtures(cupFixtures)
+  }, [refreshKey, dataRefreshTrigger])
 
   const getPlayerName = (id, fixture = null) => {
     if (!id) return 'Unknown'

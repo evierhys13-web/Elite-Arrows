@@ -557,6 +557,24 @@ function AppLayout({ children }) {
 
   return (
     <div className="app-layout">
+      {/* App-Wide Glowing Christmas String Lights Frame */}
+      <div style={{ position: 'fixed', top: 0, left: 0, right: 0, display: 'flex', justifyContent: 'space-around', background: 'rgba(5, 10, 8, 0.85)', padding: '6px 10px', borderBottom: '1px solid rgba(255,255,255,0.15)', zIndex: 1000, overflow: 'hidden', pointerEvents: 'none' }}>
+        {['#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899', '#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899', '#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899', '#ef4444', '#10b981', '#38bdf8'].map((color, idx) => (
+          <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div style={{ width: '2px', height: '4px', background: 'rgba(255,255,255,0.4)' }} />
+            <div style={{
+              width: '10px',
+              height: '14px',
+              borderRadius: '50% 50% 45% 45%',
+              backgroundColor: color,
+              boxShadow: `0 0 8px ${color}, 0 0 16px ${color}`,
+              animation: `twinkleBulb 1.2s ease-in-out infinite`,
+              animationDelay: `${idx * 0.1}s`
+            }} />
+          </div>
+        ))}
+      </div>
+
       {user && !user.isGuest && !user.phoneNumber && <PhonePromptModal user={user} />}
       <Sidebar />
       <main id="main-content" className="main-content" tabIndex={-1}>
