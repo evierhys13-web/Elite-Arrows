@@ -50,6 +50,8 @@ export default function CupTournaments() {
   const [cupPaymentModal, setCupPaymentModal] = useState(null)
   const [activeTab, setActiveTab] = useState('active')
   const [openDuos, setOpenDuos] = useState([])
+  const [customCupTeams, setCustomCupTeams] = useState([])
+  const [teamForm, setTeamForm] = useState({ teamName: '', p1Id: '', p2Id: '' })
 
   useEffect(() => {
     getDocs(collection(db, 'openLeagueDuos')).then(snap => {
@@ -62,9 +64,53 @@ export default function CupTournaments() {
     })
   }, [])
 
+  const handleAddCustomTeam = () => {
+    if (!teamForm.p1Id || !teamForm.p2Id) {
+      showToast?.('Please select both Player 1 and Player 2 for the doubles team.', 'error')
+      return
+    }
+    if (teamForm.p1Id === teamForm.p2Id) {
+      showToast?.('Player 1 and Player 2 cannot be the same person.', 'error')
+      return
+    }
+    const p1 = allUsers.find(u => String(u.id) === String(teamForm.p1Id))
+    const p2 = allUsers.find(u => String(u.id) === String(teamForm.p2Id))
+    const defaultName = teamForm.teamName.trim() || `${p1?.username || 'P1'} & ${p2?.username || 'P2'}`
+
+    const newTeam = {
+      id: `team_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+      teamName: defaultName,
+      p1Id: teamForm.p1Id,
+      p2Id: teamForm.p2Id
+    }
+
+    if (selectedPlayers.length >= formData.maxPlayers) {
+      showToast?.(`Maximum ${formData.maxPlayers} teams allowed.`, 'warning')
+      return
+    }
+
+    setCustomCupTeams([...customCupTeams, newTeam])
+    setSelectedPlayers([...selectedPlayers, newTeam.id])
+    setTeamForm({ teamName: '', p1Id: '', p2Id: '' })
+    setMatches([])
+    showToast?.(`Added team "${defaultName}" to cup!`, 'success')
+  }
+
+  const handleRemoveCustomTeam = (teamId) => {
+    setCustomCupTeams(customCupTeams.filter(t => t.id !== teamId))
+    setSelectedPlayers(selectedPlayers.filter(id => id !== teamId))
+    setMatches([])
+  }
+
   const getCompetitorName = (id, cup) => {
     if (!id) return 'TBD'
     if (cup?.isDoubles) {
+      const customTeam = (cup.customTeams || []).find(t => String(t.id) === String(id))
+      if (customTeam) {
+        const u1 = allUsers.find(u => String(u.id) === String(customTeam.p1Id))
+        const u2 = allUsers.find(u => String(u.id) === String(customTeam.p2Id))
+        return customTeam.teamName || `${u1?.username || 'P1'} & ${u2?.username || 'P2'}`
+      }
       const duo = openDuos.find(d => String(d.id) === String(id))
       if (duo) {
         if (duo.teamName) return duo.teamName
@@ -714,6 +760,8 @@ export default function CupTournaments() {
     const newCup = {
       id: Date.now(),
       ...formData,
+      isDoubles: Boolean(formData.isDoubles),
+      customTeams: customCupTeams,
       players: selectedPlayers,
       matches,
       groups,
@@ -1046,60 +1094,102 @@ export default function CupTournaments() {
           )}
 
           <h4 style={{ marginTop: '20px', marginBottom: '10px' }}>
-            Select {formData.isDoubles ? 'Doubles Teams' : 'Players'} ({selectedPlayers.length}/{formData.maxPlayers})
+            {formData.isDoubles ? 'Create Custom Doubles Teams' : 'Select Players'} ({selectedPlayers.length}/{formData.maxPlayers})
           </h4>
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '12px' }}>
-            Tap any player or team below to instantly add or remove them from the cup (no typing required).
-          </p>
 
-          <div style={{
-            maxHeight: '260px',
-            overflowY: 'auto',
-            background: 'var(--bg-secondary)',
-            border: '1px solid var(--border)',
-            borderRadius: '12px',
-            padding: '10px',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-            gap: '8px',
-            marginBottom: '16px'
-          }}>
-            {(formData.isDoubles ? openDuos : allUsers).map(item => {
-              const id = item.id
-              const isSelected = selectedPlayers.includes(id)
-              const name = formData.isDoubles
-                ? (item.teamName || `${allUsers.find(u => String(u.id) === String(item.p1Id))?.username || 'P1'} & ${allUsers.find(u => String(u.id) === String(item.p2Id))?.username || 'P2'}`)
-                : (item.username || item.name || 'Player')
-
-              return (
-                <div
-                  key={id}
-                  onClick={() => handlePlayerSelect(id)}
-                  style={{
-                    padding: '10px 14px',
-                    background: isSelected ? 'rgba(0, 212, 255, 0.15)' : 'rgba(255,255,255,0.03)',
-                    border: `1px solid ${isSelected ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)'}`,
-                    borderRadius: '10px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    transition: 'all 0.2s ease',
-                    fontWeight: isSelected ? 800 : 600,
-                    color: isSelected ? 'var(--accent-cyan)' : '#fff'
-                  }}
-                  className="glass-hover"
-                >
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.85rem' }}>
-                    {name}
-                  </span>
-                  <span style={{ fontSize: '0.8rem', fontWeight: 900 }}>
-                    {isSelected ? '✓ Added' : '+ Add'}
-                  </span>
+          {formData.isDoubles ? (
+            <div style={{ background: 'rgba(56, 189, 248, 0.05)', border: '1px solid var(--accent-cyan)', padding: '16px', borderRadius: '14px', marginBottom: '20px' }}>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                Create custom 2-player teams for this cup by giving them a team name and picking 2 players from the roster.
+              </p>
+              <div style={{ display: 'grid', gap: '10px', marginBottom: '12px' }}>
+                <input
+                  type="text"
+                  placeholder="Team Name (e.g. Christmas Sledge Darts)"
+                  value={teamForm.teamName}
+                  onChange={e => setTeamForm({...teamForm, teamName: e.target.value})}
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--bg-primary)', border: '1px solid var(--border)', color: '#fff' }}
+                />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <UserSearchSelect users={allUsers} selectedId={teamForm.p1Id} onSelect={id => setTeamForm({...teamForm, p1Id: id})} label="Player 1" onQueryChange={searchUsers} />
+                  <UserSearchSelect users={allUsers} selectedId={teamForm.p2Id} onSelect={id => setTeamForm({...teamForm, p2Id: id})} label="Player 2" onQueryChange={searchUsers} />
                 </div>
-              )
-            })}
-          </div>
+                <button type="button" className="btn btn-primary" onClick={handleAddCustomTeam} style={{ fontWeight: 800 }}>
+                  + Add Doubles Team to Cup
+                </button>
+              </div>
+
+              {customCupTeams.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' }}>
+                  {customCupTeams.map((team, idx) => {
+                    const u1 = allUsers.find(u => String(u.id) === String(team.p1Id))
+                    const u2 = allUsers.find(u => String(u.id) === String(team.p2Id))
+                    return (
+                      <div key={team.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--bg-secondary)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                        <div>
+                          <div style={{ fontWeight: 800, color: 'var(--accent-cyan)' }}>{idx + 1}. {team.teamName}</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{u1?.username || 'P1'} & {u2?.username || 'P2'}</div>
+                        </div>
+                        <button className="btn btn-danger btn-sm" onClick={() => handleRemoveCustomTeam(team.id)}>Remove</button>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                Tap any player below to instantly add or remove them from the cup (no typing required).
+              </p>
+              <div style={{
+                maxHeight: '260px',
+                overflowY: 'auto',
+                background: 'var(--bg-secondary)',
+                border: '1px solid var(--border)',
+                borderRadius: '12px',
+                padding: '10px',
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                gap: '8px',
+                marginBottom: '16px'
+              }}>
+                {allUsers.map(item => {
+                  const id = item.id
+                  const isSelected = selectedPlayers.includes(id)
+                  const name = item.username || item.name || 'Player'
+
+                  return (
+                    <div
+                      key={id}
+                      onClick={() => handlePlayerSelect(id)}
+                      style={{
+                        padding: '10px 14px',
+                        background: isSelected ? 'rgba(0, 212, 255, 0.15)' : 'rgba(255,255,255,0.03)',
+                        border: `1px solid ${isSelected ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)'}`,
+                        borderRadius: '10px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        transition: 'all 0.2s ease',
+                        fontWeight: isSelected ? 800 : 600,
+                        color: isSelected ? 'var(--accent-cyan)' : '#fff'
+                      }}
+                      className="glass-hover"
+                    >
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.85rem' }}>
+                        {name}
+                      </span>
+                      <span style={{ fontSize: '0.8rem', fontWeight: 900 }}>
+                        {isSelected ? '✓ Added' : '+ Add'}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            </>
+          )}
 
           {selectedPlayers.length < 2 && (
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '10px' }}>
