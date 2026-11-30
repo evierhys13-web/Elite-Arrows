@@ -107,6 +107,16 @@ export default function Home() {
   }, [])
 
   const activeSeason = useMemo(() => {
+    const now = new Date()
+    const dec1 = new Date('2026-12-01T00:00:00')
+    if (now >= dec1) {
+      return {
+        name: 'Elite Arrows Season 8',
+        label: 'Season 8',
+        startDate: '2026-12-01T00:00:00',
+        endDate: '2026-12-29T18:00:00'
+      }
+    }
     return {
       name: 'Elite Arrows Season 7',
       label: 'Season 7',
