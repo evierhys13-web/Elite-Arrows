@@ -849,20 +849,23 @@ export default function CupTournaments() {
         <div className="card" style={{ marginBottom: '20px' }}>
           <h3 className="card-title">Create Cup Tournament</h3>
 
+          {/* Cup Category Selector at the Top */}
+          <div style={{ background: 'rgba(0, 212, 255, 0.08)', border: '2px solid var(--accent-cyan)', padding: '16px', borderRadius: '14px', marginBottom: '20px' }}>
+            <label style={{ fontWeight: 900, color: 'var(--accent-cyan)', display: 'block', marginBottom: '8px', fontSize: '0.95rem' }}>
+              🎯 Select Cup Category
+            </label>
+            <select
+              value={formData.isDoubles ? 'doubles' : 'singles'}
+              onChange={(e) => setFormData({...formData, isDoubles: e.target.value === 'doubles'})}
+              className="glass"
+              style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'var(--bg-primary)', color: '#fff', fontWeight: 900, fontSize: '1rem' }}
+            >
+              <option value="singles">👤 Singles Cup (1 vs 1)</option>
+              <option value="doubles">👥 Doubles Cup (2 vs 2 Team)</option>
+            </select>
+          </div>
+
           <div className="glass" style={{ padding: '20px', borderRadius: '16px', marginBottom: '24px', border: '1px solid var(--accent-cyan)', background: 'rgba(56, 189, 248, 0.05)' }}>
-            <h4 style={{ color: 'var(--accent-cyan)', marginBottom: '8px' }}>🚀 Open for Pre-Registration Mode</h4>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '14px' }}>
-              Want to let players sign up freely before generating brackets? Create this cup in pre-registration mode instantly without picking players upfront!
-            </p>
-            <div className="form-group" style={{ marginBottom: '16px' }}>
-              <label style={{ fontWeight: 800, color: 'var(--accent-cyan)' }}>Cup Category / Format</label>
-              <select
-                value={formData.isDoubles ? 'doubles' : 'singles'}
-                onChange={(e) => setFormData({...formData, isDoubles: e.target.value === 'doubles'})}
-                className="glass"
-                style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'var(--bg-primary)', color: '#fff', fontWeight: 800 }}
-              >
-                <option value="singles">👤 Singles Cup (1 vs 1)</option>
                 <option value="doubles">👥 Doubles Cup (2 vs 2 Team)</option>
               </select>
             </div>
