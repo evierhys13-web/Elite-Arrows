@@ -129,6 +129,38 @@ export default function Leaderboards() {
       ? `${p.average > 0 ? p.average.toFixed(1) : '—'} avg · ${p.played} games`
       : `${p['180s']} x 180s · ${p.played} games`
 
+  const festiveCardStyle = {
+    position: 'relative',
+    overflow: 'hidden',
+    background: 'linear-gradient(135deg, rgba(26, 11, 11, 0.95), rgba(11, 41, 28, 0.95), rgba(26, 11, 11, 0.95))',
+    border: '4px solid',
+    borderImage: 'linear-gradient(90deg, #ef4444, #34d399, #fbbf24, #38bdf8, #ec4899, #ef4444) 1',
+    animation: 'tinselShimmer 3s ease-in-out infinite',
+    boxShadow: '0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(239, 68, 68, 0.3)'
+  }
+
+  const FestiveLights = ({ count = 10 }) => (
+    <div style={{ position: 'relative', background: 'rgba(5, 10, 8, 0.85)', padding: '8px 14px', borderBottom: '1px solid rgba(255,255,255,0.15)', overflow: 'hidden', zIndex: 11 }}>
+      <div style={{ position: 'absolute', top: '8px', left: 0, right: 0, height: '2px', background: 'rgba(255,255,255,0.25)' }} />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 2, padding: '0 6px' }}>
+        {Array.from({ length: count }, (_, idx) => ['#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899'][idx % 5]).map((color, idx) => (
+          <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div style={{ width: '2px', height: '4px', background: 'rgba(255,255,255,0.4)' }} />
+            <div style={{
+              width: '10px',
+              height: '14px',
+              borderRadius: '50% 50% 45% 45%',
+              backgroundColor: color,
+              boxShadow: `0 0 6px ${color}, 0 0 12px ${color}`,
+              animation: 'twinkleBulb 1.2s ease-in-out infinite',
+              animationDelay: `${idx * 0.12}s`
+            }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+
   const renderAvatar = (player, size = 36, ring) => (
     <div style={{
       width: size, height: size, borderRadius: '50%', flexShrink: 0, overflow: 'hidden',
@@ -184,26 +216,24 @@ export default function Leaderboards() {
                 className="card glass"
                 onClick={() => navigate(`/statistics/${p.id}`)}
                 style={{
-                  width: '100%', maxWidth: 250, padding: first ? '34px 20px 28px' : '24px 18px', textAlign: 'center',
+                  ...festiveCardStyle,
+                  width: '100%', maxWidth: 250, padding: 0, textAlign: 'center',
                   borderRadius: '22px', cursor: 'pointer',
-                  border: `1px solid ${MEDAL_COLORS[i]}${first ? '99' : '44'}`,
-                  background: first
-                    ? 'linear-gradient(180deg, rgba(251,191,36,0.16), rgba(15,23,42,0.55))'
-                    : 'linear-gradient(180deg, rgba(255,255,255,0.05), rgba(15,23,42,0.5))',
                   transform: first ? 'translateY(-16px)' : undefined,
-                  boxShadow: first ? '0 20px 45px -14px rgba(251,191,36,0.45)' : '0 10px 28px -12px rgba(0,0,0,0.6)',
-                  position: 'relative'
                 }}
               >
-                <div style={{ fontSize: '1.6rem', marginBottom: '6px' }}>{MEDAL_EMOJIS[i]}</div>
-                <div style={{ margin: '0 auto 12px' }}>{renderAvatar(p, first ? 84 : 68)}</div>
-                <div style={{ fontWeight: 800, fontSize: first ? '1.1rem' : '0.95rem', color: 'white', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.username}</div>
-                <div style={{ fontSize: '0.66rem', fontWeight: 800, color: divColor(p.division), textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: '2px' }}>{p.division} Division</div>
-                <div style={{ fontSize: first ? '2rem' : '1.55rem', fontWeight: 900, color: MEDAL_COLORS[i], marginTop: '10px', lineHeight: 1 }}>{podiumValue(p)}</div>
-                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {activeTab === 'league' ? 'Points' : activeTab === '180s' ? 'Maxes' : 'Checkout'}
+                <FestiveLights count={6} />
+                <div style={{ padding: first ? '28px 20px 28px' : '20px 18px 24px', position: 'relative', zIndex: 2 }}>
+                  <div style={{ fontSize: '1.6rem', marginBottom: '6px' }}>{MEDAL_EMOJIS[i]}</div>
+                  <div style={{ margin: '0 auto 12px' }}>{renderAvatar(p, first ? 84 : 68)}</div>
+                  <div style={{ fontWeight: 800, fontSize: first ? '1.1rem' : '0.95rem', color: 'white', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.username}</div>
+                  <div style={{ fontSize: '0.66rem', fontWeight: 800, color: divColor(p.division), textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: '2px' }}>{p.division} Division</div>
+                  <div style={{ fontSize: first ? '2rem' : '1.55rem', fontWeight: 900, color: MEDAL_COLORS[i], marginTop: '10px', lineHeight: 1 }}>{podiumValue(p)}</div>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    {activeTab === 'league' ? 'Points' : activeTab === '180s' ? 'Maxes' : 'Checkout'}
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '8px' }}>{podiumSub(p)}</div>
                 </div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '8px' }}>{podiumSub(p)}</div>
               </div>
             </div>
           )
@@ -213,15 +243,15 @@ export default function Leaderboards() {
   }
 
   const spotCard = ({ icon, title, name, value, unit, color, sub }) => (
-    <div className="card glass" style={{
-      padding: '24px', textAlign: 'center', position: 'relative', overflow: 'hidden', borderRadius: '20px',
-      border: `1px solid ${color}44`, background: `linear-gradient(160deg, ${color}1c, rgba(15,23,42,0.5))`
-    }}>
-      <div style={{ position: 'absolute', top: '14px', left: '16px', fontSize: '0.62rem', fontWeight: 800, color, textTransform: 'uppercase', letterSpacing: '0.12em' }}>{title}</div>
-      <div style={{ fontSize: '2.6rem', margin: '18px 0 8px' }}>{icon}</div>
-      <div style={{ fontWeight: 800, fontSize: '1.25rem', color: 'white', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name || 'TBD'}</div>
-      <div style={{ fontSize: '1.7rem', fontWeight: 900, color, marginTop: '2px', lineHeight: 1.2 }}>{value ?? 0} <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>{unit}</span></div>
-      <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: '4px' }}>{sub}</div>
+    <div className="card glass" style={{ ...festiveCardStyle, padding: 0, borderRadius: '20px', textAlign: 'center' }}>
+      <FestiveLights count={8} />
+      <div style={{ padding: '24px', position: 'relative', zIndex: 2 }}>
+        <div style={{ fontSize: '0.62rem', fontWeight: 800, color, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '8px' }}>{title}</div>
+        <div style={{ fontSize: '2.6rem', margin: '8px 0 8px' }}>{icon}</div>
+        <div style={{ fontWeight: 800, fontSize: '1.25rem', color: 'white', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name || 'TBD'}</div>
+        <div style={{ fontSize: '1.7rem', fontWeight: 900, color, marginTop: '2px', lineHeight: 1.2 }}>{value ?? 0} <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>{unit}</span></div>
+        <div style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: '4px' }}>{sub}</div>
+      </div>
     </div>
   )
 
@@ -454,46 +484,55 @@ export default function Leaderboards() {
 
       <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: '32px', alignItems: 'start' }} className="leaderboard-grid">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          <div className="card glass" style={{ padding: '24px', borderRadius: '22px' }}>
-            {activeTab === 'league' && renderLeagueTable()}
-            {activeTab === '180s' && render180sTable()}
-            {activeTab === 'checkouts' && renderCheckoutsTable()}
+          <div className="card glass" style={{ ...festiveCardStyle, padding: 0, borderRadius: '22px' }}>
+            <FestiveLights count={12} />
+            <div style={{ padding: '24px', position: 'relative', zIndex: 2 }}>
+              {activeTab === 'league' && renderLeagueTable()}
+              {activeTab === '180s' && render180sTable()}
+              {activeTab === 'checkouts' && renderCheckoutsTable()}
+            </div>
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          <div className="card glass" style={{ padding: '24px', borderRadius: '22px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <h3 className="card-title" style={{ margin: 0, fontSize: '1.15rem' }}>🏅 Hall of Fame</h3>
-              <button className="btn btn-secondary btn-sm" style={{ fontSize: '0.7rem', padding: '5px 12px' }} onClick={() => navigate('/hall-of-fame')}>Full Page</button>
-            </div>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '20px' }}>Historical league and cup winners</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {honoursList.length > 0 ? honoursList.map((honour, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '14px', background: 'rgba(255,255,255,0.04)', borderRadius: '14px', border: '1px solid var(--border)' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', background: 'linear-gradient(135deg, rgba(251,191,36,0.25), rgba(251,191,36,0.05))', border: '1px solid rgba(251,191,36,0.4)' }}>
-                    {honour.icon || '🏆'}
+          <div className="card glass" style={{ ...festiveCardStyle, padding: 0, borderRadius: '22px' }}>
+            <FestiveLights count={10} />
+            <div style={{ padding: '24px', position: 'relative', zIndex: 2 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <h3 className="card-title" style={{ margin: 0, fontSize: '1.15rem' }}>🏅 Hall of Fame</h3>
+                <button className="btn btn-secondary btn-sm" style={{ fontSize: '0.7rem', padding: '5px 12px' }} onClick={() => navigate('/hall-of-fame')}>Full Page</button>
+              </div>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '20px' }}>Historical league and cup winners</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                {honoursList.length > 0 ? honoursList.map((honour, i) => (
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '14px', background: 'rgba(255,255,255,0.04)', borderRadius: '14px', border: '1px solid var(--border)' }}>
+                    <div style={{ width: '44px', height: '44px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', background: 'linear-gradient(135deg, rgba(251,191,36,0.25), rgba(251,191,36,0.05))', border: '1px solid rgba(251,191,36,0.4)' }}>
+                      {honour.icon || '🏆'}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'white', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{honour.name}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--accent-cyan)', fontWeight: 700 }}>{honour.username}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>{honour.season}</div>
+                    </div>
                   </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'white', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{honour.name}</div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--accent-cyan)', fontWeight: 700 }}>{honour.username}</div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>{honour.season}</div>
+                )) : (
+                  <div style={{ textAlign: 'center', padding: '30px', border: '1px dashed var(--border)', borderRadius: '12px' }}>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No honours recorded yet.</p>
                   </div>
-                </div>
-              )) : (
-                <div style={{ textAlign: 'center', padding: '30px', border: '1px dashed var(--border)', borderRadius: '12px' }}>
-                  <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No honours recorded yet.</p>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="card glass" style={{ padding: '26px', borderRadius: '22px', background: 'linear-gradient(150deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.1))', border: '1px solid rgba(129,140,248,0.3)' }}>
-            <h3 className="card-title" style={{ fontSize: '1.1rem', marginTop: 0 }}>✨ Earn Your Spot</h3>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
-              Win your division league or any official cup tournament to have your name permanently etched in the Elite Arrows Hall of Fame.
-            </p>
-            <button className="btn btn-primary btn-sm btn-block" style={{ marginTop: '16px' }} onClick={() => navigate('/cups')}>View Active Cups</button>
+          <div className="card glass" style={{ ...festiveCardStyle, padding: 0, borderRadius: '22px' }}>
+            <FestiveLights count={8} />
+            <div style={{ padding: '26px', position: 'relative', zIndex: 2 }}>
+              <h3 className="card-title" style={{ fontSize: '1.1rem', marginTop: 0 }}>✨ Earn Your Spot</h3>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+                Win your division league or any official cup tournament to have your name permanently etched in the Elite Arrows Hall of Fame.
+              </p>
+              <button className="btn btn-primary btn-sm btn-block" style={{ marginTop: '16px' }} onClick={() => navigate('/cups')}>View Active Cups</button>
+            </div>
           </div>
         </div>
       </div>
@@ -501,6 +540,15 @@ export default function Leaderboards() {
       <style>{`
         .leaderboard-grid > div { min-width: 0; }
         .leaderboard-grid .card { min-width: 0; max-width: 100%; }
+        @keyframes twinkleBulb {
+          0%, 100% { opacity: 0.35; transform: scale(0.9); box-shadow: 0 0 3px currentColor; }
+          50% { opacity: 1; transform: scale(1.15); box-shadow: 0 0 12px currentColor, 0 0 24px currentColor; }
+        }
+        @keyframes tinselShimmer {
+          0% { filter: hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,0.7)); }
+          50% { filter: hue-rotate(25deg) brightness(1.35) drop-shadow(0 0 28px rgba(16,185,129,0.9)); }
+          100% { filter: hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,0.7)); }
+        }
         @media (max-width: 900px) {
           .leaderboard-grid { grid-template-columns: 1fr !important; }
         }
