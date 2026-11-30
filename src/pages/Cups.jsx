@@ -1282,11 +1282,8 @@ export default function CupTournaments() {
                 ))}
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
-                <button className="btn btn-primary" style={{ flex: 1, background: 'linear-gradient(135deg, var(--accent-primary) 0%, #6344ef 100%)' }} onClick={saveCupInRegistrationMode}>
-                  🚀 Open for Pre-Registration
-                </button>
-                <button className="btn btn-secondary" style={{ flex: 1 }} onClick={saveCup}>
+              <div style={{ marginTop: '20px' }}>
+                <button className="btn btn-primary btn-block" style={{ background: 'linear-gradient(135deg, var(--accent-primary) 0%, #6344ef 100%)', padding: '14px', fontWeight: 800 }} onClick={saveCup}>
                   Create Active Cup Now
                 </button>
               </div>
