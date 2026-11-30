@@ -1045,57 +1045,65 @@ export default function CupTournaments() {
             </div>
           )}
 
-          <h4 style={{ marginTop: '20px', marginBottom: '10px' }}>Select Players ({selectedPlayers.length}/{formData.maxPlayers})</h4>
-          {selectedPlayers.length < formData.maxPlayers ? (
-            <UserSearchSelect
-              users={selectablePlayers}
-              selectedId={null}
-              onSelect={handlePlayerSelect}
-              placeholder="Search by name, nickname, or DartCounter..."
-              label=""
-              maxResults={50}
-              onQueryChange={searchUsers}
-            />
-          ) : (
-            <div style={{ padding: '12px', background: 'var(--bg-secondary)', borderRadius: '8px', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-              Maximum players selected. Remove someone below to add another player.
-            </div>
-          )}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '8px', marginTop: '15px' }}>
-            {selectedPlayers.map((playerId, index) => {
-              const player = allUsers.find(u => u.id === playerId)
-              if (!player) return null
+          <h4 style={{ marginTop: '20px', marginBottom: '10px' }}>
+            Select {formData.isDoubles ? 'Doubles Teams' : 'Players'} ({selectedPlayers.length}/{formData.maxPlayers})
+          </h4>
+          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '12px' }}>
+            Tap any player or team below to instantly add or remove them from the cup (no typing required).
+          </p>
+
+          <div style={{
+            maxHeight: '260px',
+            overflowY: 'auto',
+            background: 'var(--bg-secondary)',
+            border: '1px solid var(--border)',
+            borderRadius: '12px',
+            padding: '10px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+            gap: '8px',
+            marginBottom: '16px'
+          }}>
+            {(formData.isDoubles ? openDuos : allUsers).map(item => {
+              const id = item.id
+              const isSelected = selectedPlayers.includes(id)
+              const name = formData.isDoubles
+                ? (item.teamName || `${allUsers.find(u => String(u.id) === String(item.p1Id))?.username || 'P1'} & ${allUsers.find(u => String(u.id) === String(item.p2Id))?.username || 'P2'}`)
+                : (item.username || item.name || 'Player')
+
               return (
                 <div
-                  key={player.id}
+                  key={id}
+                  onClick={() => handlePlayerSelect(id)}
                   style={{
+                    padding: '10px 14px',
+                    background: isSelected ? 'rgba(0, 212, 255, 0.15)' : 'rgba(255,255,255,0.03)',
+                    border: `1px solid ${isSelected ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)'}`,
+                    borderRadius: '10px',
+                    cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: '8px',
-                    padding: '8px 10px',
-                    background: 'var(--bg-secondary)',
-                    border: '1px solid var(--border)',
-                    borderRadius: '8px'
+                    transition: 'all 0.2s ease',
+                    fontWeight: isSelected ? 800 : 600,
+                    color: isSelected ? 'var(--accent-cyan)' : '#fff'
                   }}
+                  className="glass-hover"
                 >
-                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {index + 1}. {player.username}
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.85rem' }}>
+                    {name}
                   </span>
-                  <button
-                    className="btn btn-danger btn-sm"
-                    onClick={() => handlePlayerSelect(player.id)}
-                    style={{ padding: '4px 8px', flexShrink: 0 }}
-                  >
-                    Remove
-                  </button>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 900 }}>
+                    {isSelected ? '✓ Added' : '+ Add'}
+                  </span>
                 </div>
               )
             })}
           </div>
+
           {selectedPlayers.length < 2 && (
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '10px' }}>
-              Search and add at least 2 players to create a cup
+              Select at least 2 {formData.isDoubles ? 'teams' : 'players'} to create a cup
             </p>
           )}
 
