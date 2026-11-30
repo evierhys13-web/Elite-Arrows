@@ -33,6 +33,19 @@ export default function CupBracket() {
   const [swapUserList, setSwapUserList] = useState([])
   const [openDuos, setOpenDuos] = useState([])
 
+  // Manual participant entry: groups accept a player, a doubles team, or a BYE.
+  const [showAddPlayerModal, setShowAddPlayerModal] = useState(false)
+  const [addPlayerGroupId, setAddPlayerGroupId] = useState('')
+  const [addMode, setAddMode] = useState('player')
+  const [addPlayerName, setAddPlayerName] = useState('')
+  const [addTeamP1Id, setAddTeamP1Id] = useState('')
+  const [addTeamP2Id, setAddTeamP2Id] = useState('')
+
+  // Match participant modal: player (search/manual), doubles team, or BYE.
+  const [participantType, setParticipantType] = useState('player')
+  const [matchTeamP1Id, setMatchTeamP1Id] = useState('')
+  const [matchTeamP2Id, setMatchTeamP2Id] = useState('')
+
   useEffect(() => {
     getDocs(collection(db, 'openLeagueDuos')).then(snap => {
       setOpenDuos(snap.docs.map(d => ({ id: d.id, ...d.data() })))
@@ -343,22 +356,56 @@ export default function CupBracket() {
     rounds.push(i)
   }
 
+  const canSaveMatchParticipant = participantType === 'bye' ||
+    (participantType === 'team'
+      ? Boolean(matchTeamP1Id && matchTeamP2Id && String(matchTeamP1Id) !== String(matchTeamP2Id))
+      : Boolean(isManualInput ? String(manualPlayerName).trim() : playerToSet))
+
+  const resolveManualParticipant = (value) => {
+    const trimmed = String(value || '').trim()
+    if (!trimmed) return ''
+    const matchedUser = allUsers.find(u =>
+      String(u.id) === trimmed || String(u.username || '').toLowerCase() === trimmed.toLowerCase()
+    )
+    return matchedUser ? matchedUser.id : trimmed
+  }
+
+  const buildCupTeam = (p1Id, p2Id) => {
+    const p1 = allUsers.find(u => String(u.id) === String(p1Id))
+    const p2 = allUsers.find(u => String(u.id) === String(p2Id))
+    return {
+      id: `team_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+      teamName: `${p1?.username || 'Player 1'} & ${p2?.username || 'Player 2'}`,
+      p1Id,
+      p2Id
+    }
+  }
+
   const getPlayerName = (id) => {
     if (!id) return null
-    if (cup?.isDoubles) {
-      const duo = openDuos.find(d => String(d.id) === String(id))
-      if (duo) {
-        if (duo.teamName) return duo.teamName
-        const u1 = allUsers.find(u => String(u.id) === String(duo.p1Id))
-        const u2 = allUsers.find(u => String(u.id) === String(duo.p2Id))
-        if (u1 && u2) return `${u1.username} & ${u2.username}`
-      }
+    if (String(id) === 'BYE') return 'BYE'
+
+    const customTeam = (cup?.customTeams || []).find(t => String(t.id) === String(id))
+    if (customTeam) {
+      if (customTeam.teamName) return customTeam.teamName
+      const t1 = allUsers.find(u => String(u.id) === String(customTeam.p1Id))
+      const t2 = allUsers.find(u => String(u.id) === String(customTeam.p2Id))
+      return `${t1?.username || 'Player 1'} & ${t2?.username || 'Player 2'}`
     }
+
+    const duo = openDuos.find(d => String(d.id) === String(id))
+    if (duo) {
+      if (duo.teamName) return duo.teamName
+      const u1 = allUsers.find(u => String(u.id) === String(duo.p1Id))
+      const u2 = allUsers.find(u => String(u.id) === String(duo.p2Id))
+      if (u1 && u2) return `${u1.username} & ${u2.username}`
+    }
+
     const user = allUsers.find(u => String(u.id) === String(id))
     if (user) return user.username
     // If not found in allUsers, it might be that id is already a username string
     // from a fixture/match that was manually updated but not synced with allUsers
-    return id.length > 20 ? 'Unknown' : id // Basic heuristic to distinguish IDs from names
+    return String(id).length > 20 ? 'Unknown' : id // Basic heuristic to distinguish IDs from names
   }
 
   const regenerateGroupMatches = (groupsList, existingMatches) => {
@@ -401,7 +448,7 @@ export default function CupBracket() {
     return [...knockoutMatches, ...newGroupMatches]
   }
 
-  const handleUpdateCupGroups = async (newGroups, newPlayers) => {
+  const handleUpdateCupGroups = async (newGroups, newPlayers, customTeams = cup.customTeams || []) => {
     try {
       const updatedMatches = regenerateGroupMatches(newGroups, cup.matches || [])
       const cupRef = doc(db, 'cups', String(cup.id))
@@ -409,7 +456,8 @@ export default function CupBracket() {
         ...cup,
         groups: newGroups,
         players: newPlayers,
-        matches: updatedMatches
+        matches: updatedMatches,
+        customTeams
       }
       await setDoc(cupRef, updatedCup, { merge: true })
       setCup(updatedCup)
@@ -458,23 +506,51 @@ export default function CupBracket() {
     handleUpdateCupGroups(newGroups, cup.players || [])
   }
 
-  const handleAddPlayerToGroupModal = (gId) => {
-    const chosenId = prompt(`Enter User ID or username to add to Group ${gId}:`)
-    if (!chosenId) return
-    const targetUser = allUsers.find(u => String(u.id) === String(chosenId) || String(u.username).toLowerCase() === String(chosenId).toLowerCase())
-    const finalId = targetUser ? targetUser.id : chosenId
+  const handleOpenAddPlayerModal = (gId) => {
+    setAddPlayerGroupId(gId)
+    setAddMode('player')
+    setAddPlayerName('')
+    setAddTeamP1Id('')
+    setAddTeamP2Id('')
+    setShowAddPlayerModal(true)
+  }
+
+  const handleAddParticipantToGroup = async () => {
+    let finalId = ''
+    let customTeams = cup.customTeams || []
+
+    if (addMode === 'bye') {
+      finalId = 'BYE'
+    } else if (addMode === 'team') {
+      if (!addTeamP1Id || !addTeamP2Id) {
+        showToast?.('Select both players for the doubles team.', 'error')
+        return
+      }
+      if (String(addTeamP1Id) === String(addTeamP2Id)) {
+        showToast?.('Player 1 and Player 2 cannot be the same person.', 'error')
+        return
+      }
+      const newTeam = buildCupTeam(addTeamP1Id, addTeamP2Id)
+      customTeams = [...customTeams, newTeam]
+      finalId = newTeam.id
+    } else {
+      finalId = resolveManualParticipant(addPlayerName)
+      if (!finalId) {
+        showToast?.('Enter a player ID or username.', 'error')
+        return
+      }
+    }
 
     const newGroups = (cup.groups || []).map(g => {
-      if (g.id === gId) {
-        const existing = g.players || []
-        if (!existing.includes(finalId)) {
-          return { ...g, players: [...existing, finalId] }
-        }
-      }
-      return g
+      if (String(g.id) !== String(addPlayerGroupId)) return g
+      const existing = g.players || []
+      if (existing.some(pid => String(pid) === String(finalId))) return g
+      return { ...g, players: [...existing, finalId] }
     })
     const newPlayers = Array.from(new Set([...(cup.players || []), finalId]))
-    handleUpdateCupGroups(newGroups, newPlayers)
+
+    setShowAddPlayerModal(false)
+    await handleUpdateCupGroups(newGroups, newPlayers, customTeams)
   }
 
   const handleAddGroup = () => {
@@ -625,8 +701,27 @@ export default function CupBracket() {
   }
 
   const handleSetMatchPlayer = async () => {
-    const finalPlayerId = isManualInput ? manualPlayerName : playerToSet
-    if (!cup || !targetMatch || !finalPlayerId) return showToast?.('Please select a player or enter a name', 'error')
+    let finalPlayerId = ''
+    let newTeam = null
+
+    if (participantType === 'bye') {
+      finalPlayerId = 'BYE'
+    } else if (participantType === 'team') {
+      if (!matchTeamP1Id || !matchTeamP2Id) {
+        showToast?.('Select both players for the doubles team.', 'error')
+        return
+      }
+      if (String(matchTeamP1Id) === String(matchTeamP2Id)) {
+        showToast?.('Player 1 and Player 2 cannot be the same person.', 'error')
+        return
+      }
+      newTeam = buildCupTeam(matchTeamP1Id, matchTeamP2Id)
+      finalPlayerId = newTeam.id
+    } else {
+      finalPlayerId = isManualInput ? String(manualPlayerName).trim() : playerToSet
+    }
+
+    if (!cup || !targetMatch || !finalPlayerId) return showToast?.('Please select a participant', 'error')
 
     setIsSubmitting(true)
     try {
@@ -636,9 +731,9 @@ export default function CupBracket() {
 
       const cupData = cupSnap.data()
 
-      // If using UserSearchSelect, verify player exists. If manual, use as-is.
-      if (!isManualInput) {
-        const newPlayer = allUsers.find(u => u.id === finalPlayerId)
+      // If using UserSearchSelect, verify player exists. Manual names, teams and BYE are used as-is.
+      if (participantType === 'player' && !isManualInput) {
+        const newPlayer = allUsers.find(u => String(u.id) === String(finalPlayerId))
         if (!newPlayer) throw new Error('Player not found in database')
       }
 
@@ -653,16 +748,17 @@ export default function CupBracket() {
         return m
       })
 
-      // 2. Ensure player is in cup.players list (only if it's a real user ID)
+      // 2. Ensure the participant is in cup.players list (not for free-typed names)
       const updatedPlayers = [...(cupData.players || [])]
-      if (!isManualInput && !updatedPlayers.includes(finalPlayerId)) {
+      if ((participantType !== 'player' || !isManualInput) && !updatedPlayers.includes(finalPlayerId)) {
         updatedPlayers.push(finalPlayerId)
       }
 
-      const nextCupData = { ...cupData, players: updatedPlayers, matches: updatedMatches }
+      const customTeams = newTeam ? [...(cupData.customTeams || []), newTeam] : (cupData.customTeams || [])
+      const nextCupData = { ...cupData, players: updatedPlayers, matches: updatedMatches, customTeams }
       await setDoc(cupRef, nextCupData, { merge: true })
 
-      // 3. Create fixture if both players now exist
+      // 3. Create fixture if both participants now exist
       const updatedMatch = updatedMatches.find(m => String(m.id) === String(targetMatch.id))
       if (updatedMatch.player1 && updatedMatch.player2) {
         const existingFixture = (fixtures || []).find(f => String(f.matchId) === String(updatedMatch.id))
@@ -670,8 +766,12 @@ export default function CupBracket() {
           const roundFormat = cupData.roundFormats?.[updatedMatch.round || 0] || { startScore: 501, bestOf: 3, firstTo: 2 }
           const fixtureId = `cup_${cup.id}_match_${updatedMatch.id}`
 
-          const p1 = allUsers.find(u => String(u.id) === String(updatedMatch.player1))
-          const p2 = allUsers.find(u => String(u.id) === String(updatedMatch.player2))
+          const labelFor = (id) => {
+            if (String(id) === 'BYE') return 'BYE'
+            const team = customTeams.find(t => String(t.id) === String(id))
+            if (team) return team.teamName
+            return allUsers.find(u => String(u.id) === String(id))?.username || id
+          }
 
           const newFixture = {
             id: fixtureId,
@@ -680,9 +780,9 @@ export default function CupBracket() {
             startScore: roundFormat.startScore,
             bestOf: roundFormat.bestOf,
             firstTo: roundFormat.firstTo || Math.ceil(roundFormat.bestOf / 2),
-            player1: p1?.username || updatedMatch.player1,
+            player1: labelFor(updatedMatch.player1),
             player1Id: updatedMatch.player1,
-            player2: p2?.username || updatedMatch.player2,
+            player2: labelFor(updatedMatch.player2),
             player2Id: updatedMatch.player2,
             matchId: updatedMatch.id,
             round: updatedMatch.round || 0,
@@ -696,12 +796,15 @@ export default function CupBracket() {
         }
       }
 
-      showToast?.(`Set player for match.`, 'success')
+      showToast?.('Set participant for match.', 'success')
       setCup(nextCupData)
       setShowSetPlayerModal(false)
       setTargetMatch(null)
+      setParticipantType('player')
       setPlayerToSet('')
       setManualPlayerName('')
+      setMatchTeamP1Id('')
+      setMatchTeamP2Id('')
       setIsManualInput(false)
       triggerDataRefresh('all')
       setRefreshKey(prev => prev + 1)
@@ -1115,10 +1218,10 @@ export default function CupBracket() {
                   </div>
                   <button
                     className="btn btn-secondary btn-sm btn-block"
-                    onClick={() => handleAddPlayerToGroupModal(gId)}
+                    onClick={() => handleOpenAddPlayerModal(gId)}
                     style={{ fontSize: '0.75rem' }}
                   >
-                    + Add Player to Group {gId}
+                    + Add Player / Team / BYE to Group {gId}
                   </button>
                 </div>
               )}
@@ -1505,60 +1608,210 @@ export default function CupBracket() {
           <div className="modal-content glass" style={{ maxWidth: '400px' }}>
             <h3 style={{ marginBottom: '20px' }}>Set Match Participant</h3>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '20px' }}>
-              Assign a player to <strong>Position {targetPosition}</strong> in this match.
+              Assign a participant to <strong>Position {targetPosition}</strong> in this match.
             </p>
 
-            <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', background: 'rgba(0,0,0,0.2)', padding: '4px', borderRadius: '12px' }}>
-              <button
-                className={`btn btn-sm ${!isManualInput ? 'btn-primary' : ''}`}
-                style={{ flex: 1, borderRadius: '8px', background: !isManualInput ? '' : 'transparent', border: 'none' }}
-                onClick={() => setIsManualInput(false)}
-              >
-                Search Users
-              </button>
-              <button
-                className={`btn btn-sm ${isManualInput ? 'btn-primary' : ''}`}
-                style={{ flex: 1, borderRadius: '8px', background: isManualInput ? '' : 'transparent', border: 'none' }}
-                onClick={() => setIsManualInput(true)}
-              >
-                Manual Entry
-              </button>
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', background: 'rgba(0,0,0,0.2)', padding: '4px', borderRadius: '12px', flexWrap: 'wrap' }}>
+              {[
+                { id: 'player', label: 'Player' },
+                { id: 'team', label: 'Doubles Team' },
+                { id: 'bye', label: 'BYE' }
+              ].map(option => (
+                <button
+                  key={option.id}
+                  className={`btn btn-sm ${participantType === option.id ? 'btn-primary' : ''}`}
+                  style={{ flex: 1, borderRadius: '8px', background: participantType === option.id ? '' : 'transparent', border: 'none', whiteSpace: 'nowrap' }}
+                  onClick={() => setParticipantType(option.id)}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
 
-            {isManualInput ? (
-              <div className="form-group">
-                <label>Enter Name</label>
-                <input
-                  type="text"
-                  className="glass"
-                  value={manualPlayerName}
-                  onChange={e => setManualPlayerName(e.target.value)}
-                  placeholder="Type player name..."
-                  autoFocus
-                />
-              </div>
-            ) : (
-              <div className="form-group">
-                <label>Select Player</label>
-                <UserSearchSelect
-                  users={allUsers}
-                  selectedId={playerToSet}
-                  onSelect={setPlayerToSet}
-                  label=""
-                  placeholder="Search for player..."
-                  onQueryChange={searchUsers}
-                />
+            {participantType === 'player' && (
+              <>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', background: 'rgba(0,0,0,0.2)', padding: '4px', borderRadius: '12px' }}>
+                  <button
+                    className={`btn btn-sm ${!isManualInput ? 'btn-primary' : ''}`}
+                    style={{ flex: 1, borderRadius: '8px', background: !isManualInput ? '' : 'transparent', border: 'none' }}
+                    onClick={() => setIsManualInput(false)}
+                  >
+                    Search Users
+                  </button>
+                  <button
+                    className={`btn btn-sm ${isManualInput ? 'btn-primary' : ''}`}
+                    style={{ flex: 1, borderRadius: '8px', background: isManualInput ? '' : 'transparent', border: 'none' }}
+                    onClick={() => setIsManualInput(true)}
+                  >
+                    Manual Entry
+                  </button>
+                </div>
+
+                {isManualInput ? (
+                  <div className="form-group">
+                    <label>Enter Name</label>
+                    <input
+                      type="text"
+                      className="glass"
+                      value={manualPlayerName}
+                      onChange={e => setManualPlayerName(e.target.value)}
+                      placeholder="Type player name..."
+                      autoFocus
+                    />
+                  </div>
+                ) : (
+                  <div className="form-group">
+                    <label>Select Player</label>
+                    <UserSearchSelect
+                      users={allUsers}
+                      selectedId={playerToSet}
+                      onSelect={setPlayerToSet}
+                      label=""
+                      placeholder="Search for player..."
+                      onQueryChange={searchUsers}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+
+            {participantType === 'team' && (
+              <>
+                <div className="form-group">
+                  <label>Player 1</label>
+                  <UserSearchSelect
+                    users={allUsers}
+                    selectedId={matchTeamP1Id}
+                    onSelect={setMatchTeamP1Id}
+                    label=""
+                    placeholder="Search for player 1..."
+                    onQueryChange={searchUsers}
+                  />
+                </div>
+                <div className="form-group" style={{ marginTop: '12px' }}>
+                  <label>Player 2</label>
+                  <UserSearchSelect
+                    users={allUsers}
+                    selectedId={matchTeamP2Id}
+                    onSelect={setMatchTeamP2Id}
+                    label=""
+                    placeholder="Search for player 2..."
+                    onQueryChange={searchUsers}
+                  />
+                </div>
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '12px' }}>
+                  Both players will be added as one team participant.
+                </p>
+              </>
+            )}
+
+            {participantType === 'bye' && (
+              <div style={{ padding: '16px', background: 'rgba(255,255,255,0.05)', borderRadius: '12px', textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                This match slot will be set to <strong style={{ color: 'white' }}>BYE</strong>.
               </div>
             )}
 
             <div style={{ display: 'flex', gap: '10px', marginTop: '30px' }}>
-              <button className="btn btn-secondary btn-block" onClick={() => { setShowSetPlayerModal(false); setTargetMatch(null); setManualPlayerName(''); setIsManualInput(false); }}>Cancel</button>
+              <button className="btn btn-secondary btn-block" onClick={() => { setShowSetPlayerModal(false); setTargetMatch(null); setParticipantType('player'); setPlayerToSet(''); setManualPlayerName(''); setMatchTeamP1Id(''); setMatchTeamP2Id(''); setIsManualInput(false); }}>Cancel</button>
               <button
                 className="btn btn-primary btn-block"
                 onClick={handleSetMatchPlayer}
-                disabled={isSubmitting || (isManualInput ? !manualPlayerName : !playerToSet)}
+                disabled={isSubmitting || !canSaveMatchParticipant}
               >
-                {isSubmitting ? 'Saving...' : 'Confirm Player'}
+                {isSubmitting ? 'Saving...' : 'Confirm Participant'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showAddPlayerModal && (
+        <div className="modal-overlay">
+          <div className="modal-content glass" style={{ maxWidth: '440px' }}>
+            <h3 style={{ marginBottom: '10px' }} className="text-gradient">Add to Group {addPlayerGroupId}</h3>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '20px' }}>
+              Add a single player, a doubles team, or a BYE to this group.
+            </p>
+
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', background: 'rgba(0,0,0,0.2)', padding: '4px', borderRadius: '12px', flexWrap: 'wrap' }}>
+              {[
+                { id: 'player', label: 'Player' },
+                { id: 'team', label: 'Doubles Team' },
+                { id: 'bye', label: 'BYE' }
+              ].map(option => (
+                <button
+                  key={option.id}
+                  className={`btn btn-sm ${addMode === option.id ? 'btn-primary' : ''}`}
+                  style={{ flex: 1, borderRadius: '8px', background: addMode === option.id ? '' : 'transparent', border: 'none', whiteSpace: 'nowrap' }}
+                  onClick={() => setAddMode(option.id)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+
+            {addMode === 'player' && (
+              <div className="form-group">
+                <label>Player ID or Username</label>
+                <input
+                  type="text"
+                  className="glass"
+                  value={addPlayerName}
+                  onChange={e => setAddPlayerName(e.target.value)}
+                  placeholder="e.g. RhysHowe2023 or user ID"
+                  autoFocus
+                />
+              </div>
+            )}
+
+            {addMode === 'team' && (
+              <>
+                <div className="form-group">
+                  <label>Player 1</label>
+                  <UserSearchSelect
+                    users={allUsers}
+                    selectedId={addTeamP1Id}
+                    onSelect={setAddTeamP1Id}
+                    label=""
+                    placeholder="Search for player 1..."
+                    onQueryChange={searchUsers}
+                  />
+                </div>
+                <div className="form-group" style={{ marginTop: '12px' }}>
+                  <label>Player 2</label>
+                  <UserSearchSelect
+                    users={allUsers}
+                    selectedId={addTeamP2Id}
+                    onSelect={setAddTeamP2Id}
+                    label=""
+                    placeholder="Search for player 2..."
+                    onQueryChange={searchUsers}
+                  />
+                </div>
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '12px' }}>
+                  Both players will be added as one team participant.
+                </p>
+              </>
+            )}
+
+            {addMode === 'bye' && (
+              <div style={{ padding: '16px', background: 'rgba(255,255,255,0.05)', borderRadius: '12px', textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                A <strong style={{ color: 'white' }}>BYE</strong> will be added as a participant in this group.
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: '10px', marginTop: '30px' }}>
+              <button className="btn btn-secondary btn-block" onClick={() => setShowAddPlayerModal(false)}>Cancel</button>
+              <button
+                className="btn btn-primary btn-block"
+                onClick={handleAddParticipantToGroup}
+                disabled={
+                  addMode === 'player' ? !String(addPlayerName).trim() :
+                  addMode === 'team' ? (!addTeamP1Id || !addTeamP2Id || String(addTeamP1Id) === String(addTeamP2Id)) :
+                  false
+                }
+              >
+                Add to Group
               </button>
             </div>
           </div>

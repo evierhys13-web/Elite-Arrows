@@ -516,6 +516,16 @@ function CupManagement() {
 
   const getPlayerName = (id, cup = null) => {
     if (!id) return 'TBD'
+    if (String(id) === 'BYE') return 'BYE'
+
+    const customTeam = (cup?.customTeams || []).find(t => String(t.id) === String(id))
+    if (customTeam) {
+      if (customTeam.teamName) return customTeam.teamName
+      const t1 = allUsers.find(u => String(u.id) === String(customTeam.p1Id))
+      const t2 = allUsers.find(u => String(u.id) === String(customTeam.p2Id))
+      return `${t1?.username || 'Player 1'} & ${t2?.username || 'Player 2'}`
+    }
+
     if (cup?.isDoubles) {
       const duo = openDuos.find(d => String(d.id) === String(id))
       if (duo) {
@@ -526,7 +536,7 @@ function CupManagement() {
       }
     }
     const userProfile = allUsers.find(u => String(u.id) === String(id))
-    return userProfile?.username || (id.length > 20 ? 'Team/Player' : id)
+    return userProfile?.username || (String(id).length > 20 ? 'Team/Player' : id)
   }
 
   const getRoundName = (round, totalRoundsCount) => {
