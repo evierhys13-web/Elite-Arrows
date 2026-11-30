@@ -300,68 +300,6 @@ export default function Home() {
       {/* 12 Days of Christmas Darts Advent Calendar */}
       <AdventCalendar user={user} results={allResults} />
 
-      {/* Festive Season 8 Singles Participation Poll */}
-      <div className="card glass animate-fade-in-up" style={{ marginBottom: '20px', border: '2px solid rgba(239, 68, 68, 0.4)', background: 'linear-gradient(135deg, rgba(26, 11, 11, 0.85), rgba(11, 41, 28, 0.85))', boxShadow: '0 10px 40px rgba(0,0,0,0.5), 0 0 30px rgba(239, 68, 68, 0.2)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-          <h2 style={{ margin: 0, color: '#f87171', fontSize: '1.15rem', fontWeight: 900, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>🎄</span> Festive Season 8 Singles Poll <span>🎯</span>
-          </h2>
-          <span style={{ fontSize: '0.75rem', background: 'rgba(52, 211, 153, 0.15)', color: '#34d399', padding: '3px 10px', borderRadius: '999px', fontWeight: 800 }}>
-            {totalVotes} Responses
-          </span>
-        </div>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '16px' }}>
-          Will you be playing in the upcoming Elite Arrows Festive Season 8 Singles? Let admins know your participation plans!
-        </p>
-
-        <div style={{ display: 'flex', gap: '12px', marginBottom: '16px', flexWrap: 'wrap' }}>
-          <button
-            className={`btn ${myPollVote === 'yes' ? 'btn-primary' : 'btn-secondary'}`}
-            style={{ flex: 1, minWidth: '140px', fontWeight: 800, background: myPollVote === 'yes' ? 'linear-gradient(135deg, #10b981, #047857)' : undefined }}
-            onClick={() => handleVote('yes')}
-            disabled={submittingPoll}
-          >
-            🚀 Yes, count me in! ({yesCount})
-          </button>
-          <button
-            className={`btn ${myPollVote === 'no' ? 'btn-danger' : 'btn-secondary'}`}
-            style={{ flex: 1, minWidth: '140px', fontWeight: 800, background: myPollVote === 'no' ? 'linear-gradient(135deg, #ef4444, #b91c1c)' : undefined }}
-            onClick={() => handleVote('no')}
-            disabled={submittingPoll}
-          >
-            🏖️ No, sitting out ({noCount})
-          </button>
-        </div>
-
-        {totalVotes > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', background: 'rgba(0,0,0,0.3)', padding: '12px', borderRadius: '12px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 800 }}>
-              <span style={{ color: '#34d399' }}>Yes ({yesCount} - {yesPercent}%)</span>
-              <span style={{ color: '#f87171' }}>No ({noCount} - {noPercent}%)</span>
-            </div>
-            <div style={{ width: '100%', height: '8px', background: 'rgba(239,68,68,0.3)', borderRadius: '999px', overflow: 'hidden', display: 'flex' }}>
-              <div style={{ width: `${yesPercent}%`, background: '#10b981', transition: 'width 0.4s ease' }} />
-              <div style={{ width: `${noPercent}%`, background: '#ef4444', transition: 'width 0.4s ease' }} />
-            </div>
-          </div>
-        )}
-
-        {isAdmin && (
-          <div style={{ marginTop: '16px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '12px' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--accent-cyan)', marginBottom: '6px' }}>
-              📊 Admin Count Breakdown:
-            </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-              {pollVotes.map(v => (
-                <span key={v.userId} className="glass" style={{ padding: '2px 8px', borderRadius: '6px', color: v.vote === 'yes' ? '#34d399' : '#f87171' }}>
-                  {v.username}: <strong>{v.vote.toUpperCase()}</strong>
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
       {/* 2b. Upcoming Tournaments */}
       {tournaments.length > 0 && (
         <div className="card animate-fade-in-up" style={{ marginBottom: '20px' }}>
