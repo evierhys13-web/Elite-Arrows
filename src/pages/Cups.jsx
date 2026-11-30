@@ -51,7 +51,7 @@ export default function CupTournaments() {
   const [activeTab, setActiveTab] = useState('active')
   const [openDuos, setOpenDuos] = useState([])
   const [customCupTeams, setCustomCupTeams] = useState([])
-  const [teamForm, setTeamForm] = useState({ teamName: '', p1Id: '', p2Id: '' })
+  const [teamForm, setTeamForm] = useState({ p1Id: '', p2Id: '' })
 
   useEffect(() => {
     getDocs(collection(db, 'openLeagueDuos')).then(snap => {
@@ -75,11 +75,11 @@ export default function CupTournaments() {
     }
     const p1 = allUsers.find(u => String(u.id) === String(teamForm.p1Id))
     const p2 = allUsers.find(u => String(u.id) === String(teamForm.p2Id))
-    const defaultName = teamForm.teamName.trim() || `${p1?.username || 'P1'} & ${p2?.username || 'P2'}`
+    const autoTeamName = `${p1?.username || 'Player 1'} & ${p2?.username || 'Player 2'}`
 
     const newTeam = {
       id: `team_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
-      teamName: defaultName,
+      teamName: autoTeamName,
       p1Id: teamForm.p1Id,
       p2Id: teamForm.p2Id
     }
@@ -91,9 +91,9 @@ export default function CupTournaments() {
 
     setCustomCupTeams([...customCupTeams, newTeam])
     setSelectedPlayers([...selectedPlayers, newTeam.id])
-    setTeamForm({ teamName: '', p1Id: '', p2Id: '' })
+    setTeamForm({ p1Id: '', p2Id: '' })
     setMatches([])
-    showToast?.(`Added team "${defaultName}" to cup!`, 'success')
+    showToast?.(`Added team "${autoTeamName}" to cup!`, 'success')
   }
 
   const handleRemoveCustomTeam = (teamId) => {
@@ -1100,16 +1100,9 @@ export default function CupTournaments() {
           {formData.isDoubles ? (
             <div style={{ background: 'rgba(56, 189, 248, 0.05)', border: '1px solid var(--accent-cyan)', padding: '16px', borderRadius: '14px', marginBottom: '20px' }}>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                Create custom 2-player teams for this cup by giving them a team name and picking 2 players from the roster.
+                Create custom 2-player teams for this cup by selecting Player 1 and Player 2 (team name is automatically generated).
               </p>
               <div style={{ display: 'grid', gap: '10px', marginBottom: '12px' }}>
-                <input
-                  type="text"
-                  placeholder="Team Name (e.g. Christmas Sledge Darts)"
-                  value={teamForm.teamName}
-                  onChange={e => setTeamForm({...teamForm, teamName: e.target.value})}
-                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'var(--bg-primary)', border: '1px solid var(--border)', color: '#fff' }}
-                />
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                   <UserSearchSelect users={allUsers} selectedId={teamForm.p1Id} onSelect={id => setTeamForm({...teamForm, p1Id: id})} label="Player 1" onQueryChange={searchUsers} />
                   <UserSearchSelect users={allUsers} selectedId={teamForm.p2Id} onSelect={id => setTeamForm({...teamForm, p2Id: id})} label="Player 2" onQueryChange={searchUsers} />
