@@ -68,33 +68,42 @@ export default function MatchLog() {
 
   const getCompetitorDisplayName = (id, cup) => {
     if (!id) return 'Unknown'
-    if (cup?.isDoubles || cup?.customTeams) {
-      const customTeam = (cup.customTeams || []).find(t => String(t.id) === String(id))
-      if (customTeam) {
-        if (customTeam.teamName) return customTeam.teamName
-        const u1 = allUsers.find(u => String(u.id) === String(customTeam.p1Id))
-        const u2 = allUsers.find(u => String(u.id) === String(customTeam.p2Id))
-        if (u1 && u2) return `${u1.username} & ${u2.username}`
-      }
-      for (const c of cups) {
-        const t = (c.customTeams || []).find(team => String(team.id) === String(id))
-        if (t) {
-          if (t.teamName) return t.teamName
-          const u1 = allUsers.find(u => String(u.id) === String(t.p1Id))
-          const u2 = allUsers.find(u => String(u.id) === String(t.p2Id))
-          if (u1 && u2) return `${u1.username} & ${u2.username}`
-        }
-      }
-      const duo = openDuoEntries.find(d => String(d.id) === String(id))
-      if (duo) {
-        if (duo.teamName) return duo.teamName
-        const u1 = allUsers.find(u => String(u.id) === String(duo.p1Id))
-        const u2 = allUsers.find(u => String(u.id) === String(duo.p2Id))
-        if (u1 && u2) return `${u1.username} & ${u2.username}`
-      }
+    const targetCup = (cup?.id ? cups.find(c => String(c.id) === String(cup.id)) : null) || cups.find(c => c && Array.isArray(c.customTeams) && c.customTeams.some(t => String(t.id) === String(id)))
+
+    const searchCustomTeams = (cObj) => {
+      if (!cObj || !Array.isArray(cObj.customTeams)) return null
+      const t = cObj.customTeams.find(team => String(team.id) === String(id))
+      if (!t) return null
+      if (t.teamName) return t.teamName
+      const u1 = allUsers.find(u => String(u.id) === String(t.p1Id))
+      const u2 = allUsers.find(u => String(u.id) === String(t.p2Id))
+      if (u1 && u2) return `${u1.username} & ${u2.username}`
+      return 'Doubles Team'
     }
+
+    if (targetCup) {
+      const name = searchCustomTeams(targetCup)
+      if (name) return name
+    }
+
+    for (const c of cups) {
+      const name = searchCustomTeams(c)
+      if (name) return name
+    }
+
+    const duo = openDuoEntries.find(d => String(d.id) === String(id))
+    if (duo) {
+      if (duo.teamName) return duo.teamName
+      const u1 = allUsers.find(u => String(u.id) === String(duo.p1Id))
+      const u2 = allUsers.find(u => String(u.id) === String(duo.p2Id))
+      if (u1 && u2) return `${u1.username} & ${u2.username}`
+      return 'Doubles Team'
+    }
+
+    if (String(id).startsWith('team_')) return 'Doubles Team'
+
     const u = allUsers.find(user => String(user.id) === String(id))
-    return u?.username || u?.name || (id.length > 20 ? 'Team/Player' : id)
+    return u?.username || u?.name || (id.length > 20 ? 'Player' : id)
   }
 
   const activeCups = cups.filter(c => c && c.status !== 'completed')

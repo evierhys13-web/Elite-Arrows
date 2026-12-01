@@ -86,32 +86,40 @@ export default function CupFixtures() {
     const cupsData = typeof getCups === 'function' ? getCups() : []
     const cup = (fixture?.cupId ? cupsData.find(c => String(c.id) === String(fixture.cupId)) : null) || cupsData.find(c => c && Array.isArray(c.customTeams) && c.customTeams.some(t => String(t.id) === String(id)))
 
-    if (cup?.customTeams || cup?.isDoubles) {
-      const customTeam = (cup.customTeams || []).find(t => String(t.id) === String(id))
-      if (customTeam) {
-        if (customTeam.teamName) return customTeam.teamName
-        const u1 = allUsers.find(u => String(u.id) === String(customTeam.p1Id))
-        const u2 = allUsers.find(u => String(u.id) === String(customTeam.p2Id))
-        if (u1 && u2) return `${u1.username} & ${u2.username}`
-      }
-      for (const c of cupsData) {
-        const t = (c.customTeams || []).find(team => String(team.id) === String(id))
-        if (t) {
-          if (t.teamName) return t.teamName
-          const u1 = allUsers.find(u => String(u.id) === String(t.p1Id))
-          const u2 = allUsers.find(u => String(u.id) === String(t.p2Id))
-          if (u1 && u2) return `${u1.username} & ${u2.username}`
-        }
-      }
-      const duo = openDuos.find(d => String(d.id) === String(id))
-      if (duo) {
-        if (duo.teamName) return duo.teamName
-        const u1 = allUsers.find(u => String(u.id) === String(duo.p1Id))
-        const u2 = allUsers.find(u => String(u.id) === String(duo.p2Id))
-        if (u1 && u2) return `${u1.username} & ${u2.username}`
-      }
+    const searchCustomTeams = (cObj) => {
+      if (!cObj || !Array.isArray(cObj.customTeams)) return null
+      const t = cObj.customTeams.find(team => String(team.id) === String(id))
+      if (!t) return null
+      if (t.teamName) return t.teamName
+      const u1 = allUsers.find(u => String(u.id) === String(t.p1Id))
+      const u2 = allUsers.find(u => String(u.id) === String(t.p2Id))
+      if (u1 && u2) return `${u1.username} & ${u2.username}`
+      return 'Doubles Team'
     }
-    return allUsers.find(u => String(u.id) === String(id))?.username || (id.length > 20 ? 'Team/Player' : id)
+
+    if (cup) {
+      const name = searchCustomTeams(cup)
+      if (name) return name
+    }
+
+    for (const c of cupsData) {
+      const name = searchCustomTeams(c)
+      if (name) return name
+    }
+
+    const duo = openDuos.find(d => String(d.id) === String(id))
+    if (duo) {
+      if (duo.teamName) return duo.teamName
+      const u1 = allUsers.find(u => String(u.id) === String(duo.p1Id))
+      const u2 = allUsers.find(u => String(u.id) === String(duo.p2Id))
+      if (u1 && u2) return `${u1.username} & ${u2.username}`
+      return 'Doubles Team'
+    }
+
+    if (String(id).startsWith('team_')) return 'Doubles Team'
+
+    const u = allUsers.find(user => String(user.id) === String(id))
+    return u?.username || u?.name || (id.length > 20 ? 'Player' : id)
   }
 
   const getRoundName = (round, totalRounds, fixture = null) => {
