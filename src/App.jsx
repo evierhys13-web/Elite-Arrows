@@ -540,20 +540,7 @@ function AppLayout({ children }) {
   const isDbAdmin = user?.isAdmin || user?.isTournamentAdmin || user?.isCupAdmin
   const isAdmin = isEmailAdmin || isDbAdmin
 
-  if (hasMaintenance && !isAdmin) {
-    return (
-      <div className="page" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '40px' }}>
-        <div className="card glass" style={{ maxWidth: '480px', width: '100%', textAlign: 'center', padding: '40px 32px' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🔧</div>
-          <h1 style={{ color: 'var(--accent-cyan)', fontSize: '1.5rem', marginBottom: '12px' }}>Under Maintenance</h1>
-          <p style={{ color: 'var(--text-muted)', lineHeight: '1.6', marginBottom: '24px' }}>
-            {adminData?.maintenanceMessage || 'The site is currently undergoing maintenance. Please check back soon.'}
-          </p>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Follow our WhatsApp community for updates.</p>
-        </div>
-      </div>
-    )
-  }
+  // Maintenance gate disabled so the site stays accessible for everyone.
 
   return (
     <div className="app-layout">

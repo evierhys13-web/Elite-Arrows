@@ -660,9 +660,9 @@ function CupManagement() {
       // 1. Save Result Record
       const approvedResult = {
         id: resultId,
-        player1: getPlayerName(match.player1),
+        player1: getPlayerName(match.player1, cup),
         player1Id: match.player1,
-        player2: getPlayerName(match.player2),
+        player2: getPlayerName(match.player2, cup),
         player2Id: match.player2,
         score1: s1,
         score2: s2,
@@ -1120,8 +1120,8 @@ function CupManagement() {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
                   {sortedMatches.map(match => {
                     const isWinnerSet = !!match.winner
-                    const p1 = getPlayerName(match.player1)
-                    const p2 = getPlayerName(match.player2)
+                    const p1 = getPlayerName(match.player1, cup)
+                    const p2 = getPlayerName(match.player2, cup)
 
                     let roundLabel = getRoundName(match.round, totalRounds)
                     if (match.stage === 'groups') roundLabel = `GROUP ${match.group}`
@@ -1232,11 +1232,11 @@ function CupManagement() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px' }}>
                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label style={{ fontSize: '0.75rem' }}>{getPlayerName(resultForm.match?.player1)} (Legs)</label>
+                  <label style={{ fontSize: '0.75rem' }}>{getPlayerName(resultForm.match?.player1, resultForm.cup)} (Legs)</label>
                   <input type="number" placeholder="0" value={resultForm.score1} onChange={e => setResultForm({...resultForm, score1: e.target.value})} />
                </div>
                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label style={{ fontSize: '0.75rem' }}>{getPlayerName(resultForm.match?.player2)} (Legs)</label>
+                  <label style={{ fontSize: '0.75rem' }}>{getPlayerName(resultForm.match?.player2, resultForm.cup)} (Legs)</label>
                   <input type="number" placeholder="0" value={resultForm.score2} onChange={e => setResultForm({...resultForm, score2: e.target.value})} />
                </div>
             </div>

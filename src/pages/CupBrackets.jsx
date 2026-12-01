@@ -1496,9 +1496,9 @@ export default function CupBracket() {
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                    <div style={{ flex: 1, textAlign: 'right', fontWeight: 800, fontSize: '0.95rem' }}>{p1?.username || 'TBD'}</div>
+                    <div style={{ flex: 1, textAlign: 'right', fontWeight: 800, fontSize: '0.95rem' }}>{getPlayerName(fixture.player1Id || fixture.player1)}</div>
                     <div style={{ fontSize: '0.75rem', fontWeight: 900, color: 'var(--text-muted)', opacity: 0.5 }}>VS</div>
-                    <div style={{ flex: 1, textAlign: 'left', fontWeight: 800, fontSize: '0.95rem' }}>{p2?.username || 'TBD'}</div>
+                    <div style={{ flex: 1, textAlign: 'left', fontWeight: 800, fontSize: '0.95rem' }}>{getPlayerName(fixture.player2Id || fixture.player2)}</div>
                   </div>
 
                   {fixture.date ? (
