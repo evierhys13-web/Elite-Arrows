@@ -274,6 +274,8 @@ const getDefaultSeason = () => {
     const cupsData = getCups()
     if (!Array.isArray(cupsData)) return []
 
+    const isAdmin = user?.isAdmin || user?.isTournamentAdmin || user?.isCupAdmin
+
     return allFixtures.filter((fixture) => {
       if (!fixture.cupId) return false
       const status = String(fixture.status).toLowerCase()
@@ -282,13 +284,15 @@ const getDefaultSeason = () => {
       // Only show fixtures for cups that actually exist
       const cup = cupsData.find(c => String(c.id) === String(fixture.cupId))
       if (!cup) return false
+      if (cup.status === 'completed') return false
+
+      if (isAdmin) return true
 
       // Only show matches for the currently active round of the cup
-      if (fixture.round !== (cup.currentRound || 1) && cup.currentRound !== 0) {
-        // Exception: if currentRound is 0 (Groups), we only show round 0 fixtures
-        if (cup.currentRound === 0 && fixture.round !== 0) return false
-        // Otherwise, only show matches for the cup's stated current knockout round
-        if (cup.currentRound !== 0 && fixture.round !== cup.currentRound) return false
+      const currentRound = cup.currentRound !== undefined ? cup.currentRound : 1
+      if (currentRound !== undefined && currentRound !== null && fixture.round !== undefined && fixture.round !== null) {
+        if (currentRound === 0 && fixture.round !== 0) return false
+        if (currentRound > 0 && fixture.round !== currentRound) return false
       }
 
       const { player1Id, player2Id } = getFixturePlayerIds(fixture)
@@ -296,9 +300,19 @@ const getDefaultSeason = () => {
       // Match must have both players assigned to be "playable"
       if (!player1Id || !player2Id) return false
 
-      return String(player1Id) === String(user.id) || String(player2Id) === String(user.id)
+      if (String(player1Id) === String(user.id) || String(player2Id) === String(user.id)) return true
+
+      if (cup.isDoubles) {
+        const team1 = openLeagueDuos.find(d => String(d.id) === String(player1Id)) || (cup.customTeams || []).find(t => String(t.id) === String(player1Id))
+        const team2 = openLeagueDuos.find(d => String(d.id) === String(player2Id)) || (cup.customTeams || []).find(t => String(t.id) === String(player2Id))
+        const isUserInTeam1 = team1 && (String(team1.p1Id) === String(user.id) || String(team1.p2Id) === String(user.id))
+        const isUserInTeam2 = team2 && (String(team2.p1Id) === String(user.id) || String(team2.p2Id) === String(user.id))
+        if (isUserInTeam1 || isUserInTeam2) return true
+      }
+
+      return false
     })
-  }, [allFixtures, getCups, user.id])
+  }, [allFixtures, getCups, user, openLeagueDuos])
 
   const currentUserName = getDisplayName(user, 'You')
 

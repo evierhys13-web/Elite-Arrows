@@ -307,15 +307,34 @@ export default function MatchLog() {
       })
     } else if (competition === 'Cup') {
       // Cup logic: show active fixtures
+      const isAdmin = targetUser?.isAdmin || targetUser?.isTournamentAdmin || targetUser?.isCupAdmin
       return fixtures
         .filter(f => {
           if (!f.cupId || f._deleted) return false
           const status = String(f.status).toLowerCase()
           if (['approved', 'result_submitted', 'completed'].includes(status)) return false
-          return String(f.player1Id) === String(targetUser.id) || String(f.player2Id) === String(targetUser.id)
+
+          if (isAdmin) return true
+
+          const p1Id = f.player1Id || f.player1
+          const p2Id = f.player2Id || f.player2
+          if (!p1Id || !p2Id) return false
+          if (String(p1Id) === String(targetUser.id) || String(p2Id) === String(targetUser.id)) return true
+
+          const cup = cups.find(c => String(c.id) === String(f.cupId))
+          if (cup?.isDoubles) {
+            const team1 = openDuoEntries.find(d => String(d.id) === String(p1Id)) || (cup.customTeams || []).find(t => String(t.id) === String(p1Id))
+            const team2 = openDuoEntries.find(d => String(d.id) === String(p2Id)) || (cup.customTeams || []).find(t => String(t.id) === String(p2Id))
+            const isUserInTeam1 = team1 && (String(team1.p1Id) === String(targetUser.id) || String(team1.p2Id) === String(targetUser.id))
+            const isUserInTeam2 = team2 && (String(team2.p1Id) === String(targetUser.id) || String(team2.p2Id) === String(targetUser.id))
+            if (isUserInTeam1 || isUserInTeam2) return true
+          }
+          return false
         })
         .map(f => {
-          const opponentId = String(f.player1Id) === String(targetUser.id) ? f.player2Id : f.player1Id
+          const p1Id = f.player1Id || f.player1
+          const p2Id = f.player2Id || f.player2
+          const opponentId = String(p1Id) === String(targetUser.id) ? p2Id : p1Id
           const opponent = allUsers.find(u => String(u.id) === String(opponentId))
           const cup = cups.find(c => String(c.id) === String(f.cupId))
           return {

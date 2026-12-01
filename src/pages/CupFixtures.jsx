@@ -69,7 +69,26 @@ export default function CupFixtures() {
     return cup ? Math.max(...(cup.matches?.map(m => m.round) || [1])) : 1
   }
 
-  const userFixtures = fixtures.filter(f => f.player1 === user.id || f.player2 === user.id || f.player1Id === user.id || f.player2Id === user.id)
+  const isAdmin = user?.isAdmin || user?.isTournamentAdmin || user?.isCupAdmin
+  const cupsData = (typeof getCups === 'function') ? getCups() : []
+
+  const userFixtures = fixtures.filter(f => {
+    if (isAdmin) return true
+    const p1Id = f.player1Id || f.player1
+    const p2Id = f.player2Id || f.player2
+    if (!p1Id || !p2Id) return false
+    if (String(p1Id) === String(user.id) || String(p2Id) === String(user.id)) return true
+
+    const cup = cupsData.find(c => String(c.id) === String(f.cupId))
+    if (cup?.isDoubles) {
+      const team1 = openDuos.find(d => String(d.id) === String(p1Id)) || (cup.customTeams || []).find(t => String(t.id) === String(p1Id))
+      const team2 = openDuos.find(d => String(d.id) === String(p2Id)) || (cup.customTeams || []).find(t => String(t.id) === String(p2Id))
+      const isUserInTeam1 = team1 && (String(team1.p1Id) === String(user.id) || String(team1.p2Id) === String(user.id))
+      const isUserInTeam2 = team2 && (String(team2.p1Id) === String(user.id) || String(team2.p2Id) === String(user.id))
+      if (isUserInTeam1 || isUserInTeam2) return true
+    }
+    return false
+  })
 
   const needsScheduling = userFixtures.filter(f => 
     f.status === 'pending' && !f.proposedDate
