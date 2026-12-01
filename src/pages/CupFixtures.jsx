@@ -82,10 +82,13 @@ export default function CupFixtures() {
   const cupsData = (typeof getCups === 'function') ? getCups() : []
 
   const userFixtures = fixtures.filter(f => {
-    if (isAdmin) return true
     const p1Id = f.player1Id || f.player1
     const p2Id = f.player2Id || f.player2
     if (!p1Id || !p2Id) return false
+    if (String(p1Id).toLowerCase() === 'tbd' || String(p2Id).toLowerCase() === 'tbd') return false
+
+    if (isAdmin) return true
+
     if (String(p1Id) === String(user.id) || String(p2Id) === String(user.id)) return true
 
     const cup = cupsData.find(c => String(c.id) === String(f.cupId))

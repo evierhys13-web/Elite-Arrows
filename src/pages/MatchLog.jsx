@@ -317,11 +317,13 @@ export default function MatchLog() {
           const cup = cups.find(c => String(c.id) === String(f.cupId))
           if (!cup || cup.status === 'completed') return false
 
-          if (isAdmin) return true
-
           const p1Id = f.player1Id || f.player1
           const p2Id = f.player2Id || f.player2
           if (!p1Id || !p2Id) return false
+          if (String(p1Id).toLowerCase() === 'tbd' || String(p2Id).toLowerCase() === 'tbd') return false
+
+          if (isAdmin) return true
+
           if (String(p1Id) === String(targetUser.id) || String(p2Id) === String(targetUser.id)) return true
 
           if (cup?.isDoubles) {
