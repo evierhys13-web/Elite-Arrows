@@ -333,9 +333,6 @@ export default function MatchLog() {
           }
           return false
         })
-          }
-          return false
-        })
         .map(f => {
           const p1Id = f.player1Id || f.player1
           const p2Id = f.player2Id || f.player2
