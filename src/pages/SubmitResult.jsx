@@ -779,23 +779,55 @@ const fmt = getDivisionFormat(userEffectiveDiv, adminData)
       if (formData.gameType === 'Cup' && fixtureForResult) {
           const p1Id = fixtureForResult.player1Id || fixtureForResult.player1
           const p2Id = fixtureForResult.player2Id || fixtureForResult.player2
-          const p1 = allUsers.find(u => String(u.id) === String(p1Id))
-          const p2 = allUsers.find(u => String(u.id) === String(p2Id))
-
           finalPlayer1Id = p1Id
-          finalPlayer1Name = getDisplayName(p1, 'Player 1')
           finalPlayer2Id = p2Id
-          finalPlayer2Name = getDisplayName(p2, 'Player 2')
+
+          const cupsData = typeof getCups === 'function' ? getCups() : []
+          const cup = cupsData.find(c => String(c.id) === String(fixtureForResult.cupId))
+
+          if (cup?.isDoubles) {
+            const team1 = openLeagueDuos.find(d => String(d.id) === String(p1Id)) || (cup.customTeams || []).find(t => String(t.id) === String(p1Id))
+            const team2 = openLeagueDuos.find(d => String(d.id) === String(p2Id)) || (cup.customTeams || []).find(t => String(t.id) === String(p2Id))
+
+            const getTeamDisplayName = (team) => {
+              if (!team) return 'Team'
+              if (team.teamName) return team.teamName
+              const u1 = allUsers.find(u => String(u.id) === String(team.p1Id))
+              const u2 = allUsers.find(u => String(u.id) === String(team.p2Id))
+              if (u1 && u2) return `${u1.username} & ${u2.username}`
+              return 'Team'
+            }
+
+            finalPlayer1Name = getTeamDisplayName(team1)
+            finalPlayer2Name = getTeamDisplayName(team2)
+          } else {
+            const p1 = allUsers.find(u => String(u.id) === String(p1Id))
+            const p2 = allUsers.find(u => String(u.id) === String(p2Id))
+            finalPlayer1Name = getDisplayName(p1, 'Player 1')
+            finalPlayer2Name = getDisplayName(p2, 'Player 2')
+          }
       }
 
-      // The fixture's player1/player2 is the bracket order. The form scores/stats
-      // are submitted as (yourScore = submitter, opponentScore = opponent). Align
-      // scores + stats with the forced player order so player1Id always holds
-      // player1's score/stats. Cup matches opened via the fixture dropdown store
-      // the FIXTURE id in formData.opponent (not a player id), so decide the swap
-      // by which bracket slot the submitter occupies instead of comparing ids.
-      const submitterIsPlayer1 = String(finalPlayer1Id) === String(user.id)
-      const submitterIsPlayer2 = String(finalPlayer2Id) === String(user.id)
+      const cupsDataForSubmit = typeof getCups === 'function' ? getCups() : []
+      const submitCup = fixtureForResult ? cupsDataForSubmit.find(c => String(c.id) === String(fixtureForResult.cupId)) : null
+
+      let submitterIsPlayer1 = String(finalPlayer1Id) === String(user.id)
+      let submitterIsPlayer2 = String(finalPlayer2Id) === String(user.id)
+
+      if (submitCup?.isDoubles) {
+        const team1 = openLeagueDuos.find(d => String(d.id) === String(finalPlayer1Id)) || (submitCup.customTeams || []).find(t => String(t.id) === String(finalPlayer1Id))
+        const team2 = openLeagueDuos.find(d => String(d.id) === String(finalPlayer2Id)) || (submitCup.customTeams || []).find(t => String(t.id) === String(finalPlayer2Id))
+        const isUserInTeam1 = team1 && (String(team1.p1Id) === String(user.id) || String(team1.p2Id) === String(user.id))
+        const isUserInTeam2 = team2 && (String(team2.p1Id) === String(user.id) || String(team2.p2Id) === String(user.id))
+        if (isUserInTeam2 && !isUserInTeam1) {
+          submitterIsPlayer2 = true
+          submitterIsPlayer1 = false
+        } else if (isUserInTeam1) {
+          submitterIsPlayer1 = true
+          submitterIsPlayer2 = false
+        }
+      }
+
       const needScoreSwap =
         (submitterIsPlayer2 && !submitterIsPlayer1) ||
         (!submitterIsPlayer1 && !submitterIsPlayer2 && String(finalPlayer1Id) === String(formData.opponent))
