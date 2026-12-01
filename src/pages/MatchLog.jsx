@@ -391,11 +391,9 @@ export default function MatchLog() {
           if (!p1Id || !p2Id) return false
           if (String(p1Id).toLowerCase() === 'tbd' || String(p2Id).toLowerCase() === 'tbd') return false
 
-          if (isAdmin) return true
-
           if (String(p1Id) === String(targetUser.id) || String(p2Id) === String(targetUser.id)) return true
 
-          if (cup?.isDoubles) {
+          if (cup?.isDoubles || cup?.customTeams) {
             const team1 = openDuoEntries.find(d => String(d.id) === String(p1Id)) || (cup.customTeams || []).find(t => String(t.id) === String(p1Id))
             const team2 = openDuoEntries.find(d => String(d.id) === String(p2Id)) || (cup.customTeams || []).find(t => String(t.id) === String(p2Id))
             const isUserInTeam1 = team1 && (String(team1.p1Id) === String(targetUser.id) || String(team1.p2Id) === String(targetUser.id))

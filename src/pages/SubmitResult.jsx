@@ -1341,15 +1341,47 @@ const fmt = getDivisionFormat(userEffectiveDiv, adminData)
 
                           const p1Id = f.player1Id || f.player1
                           const p2Id = f.player2Id || f.player2
-                          const p1 = allUsers.find(u => String(u.id) === String(p1Id))
-                          const p2 = allUsers.find(u => String(u.id) === String(p2Id))
+
+                          const getCompetitorLabel = (id, cObj) => {
+                            if (!id) return 'TBD'
+                            if (cObj?.isDoubles || cObj?.customTeams) {
+                              const customTeam = (cObj.customTeams || []).find(t => String(t.id) === String(id))
+                              if (customTeam) {
+                                if (customTeam.teamName) return customTeam.teamName
+                                const u1 = allUsers.find(u => String(u.id) === String(customTeam.p1Id))
+                                const u2 = allUsers.find(u => String(u.id) === String(customTeam.p2Id))
+                                if (u1 && u2) return `${u1.username} & ${u2.username}`
+                              }
+                              for (const c of cupsData) {
+                                const t = (c.customTeams || []).find(team => String(team.id) === String(id))
+                                if (t) {
+                                  if (t.teamName) return t.teamName
+                                  const u1 = allUsers.find(u => String(u.id) === String(t.p1Id))
+                                  const u2 = allUsers.find(u => String(u.id) === String(t.p2Id))
+                                  if (u1 && u2) return `${u1.username} & ${u2.username}`
+                                }
+                              }
+                              const duo = openLeagueDuos.find(d => String(d.id) === String(id))
+                              if (duo) {
+                                if (duo.teamName) return duo.teamName
+                                const u1 = allUsers.find(u => String(u.id) === String(duo.p1Id))
+                                const u2 = allUsers.find(u => String(u.id) === String(duo.p2Id))
+                                if (u1 && u2) return `${u1.username} & ${u2.username}`
+                              }
+                            }
+                            const u = allUsers.find(user => String(user.id) === String(id))
+                            return u?.username || u?.name || (id.length > 20 ? 'Team' : id)
+                          }
+
+                          const p1Name = getCompetitorLabel(p1Id, cup)
+                          const p2Name = getCompetitorLabel(p2Id, cup)
 
                           const getRoundNameShort = (round) => {
                             if (round === 0) return 'Groups'
                             return `R${round}`
                           }
 
-                          const label = `${cup?.name?.substring(0, 15) || 'Cup'} - ${getRoundNameShort(f.round)}: ${p1?.username || '?'} vs ${p2?.username || '?'}`
+                          const label = `${cup?.name?.substring(0, 15) || 'Cup'} - ${getRoundNameShort(f.round)}: ${p1Name} vs ${p2Name}`
 
                           return (
                             <option key={f.id} value={f.id}>
