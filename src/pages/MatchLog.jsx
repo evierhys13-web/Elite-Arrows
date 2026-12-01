@@ -64,7 +64,44 @@ export default function MatchLog() {
 
   const allResults = getResults()
   const allUsers = getAllUsers()
-  const fixtures = getFixtures()
+  const baseFixtures = getFixtures() || []
+  const activeCups = cups.filter(c => c && c.status !== 'completed')
+  const activeCupIds = new Set(activeCups.map(c => String(c.id)))
+
+  const explicitCupFixtures = baseFixtures.filter(f => f.cupId && activeCupIds.has(String(f.cupId)))
+  const syntheticCupFixtures = []
+  activeCups.forEach(cup => {
+    if (!Array.isArray(cup.matches)) return
+    cup.matches.forEach(m => {
+      if (!m || !m.player1 || !m.player2 || m.winner) return
+      const matchIdStr = String(m.id)
+      const cupIdStr = String(cup.id)
+      const hasFixture = explicitCupFixtures.some(f => String(f.cupId) === cupIdStr && String(f.matchId || f.id).includes(matchIdStr))
+      if (!hasFixture) {
+        const fmt = cup.roundFormats?.[m.round || 1] || { startScore: 501, bestOf: 3, firstTo: 2 }
+        syntheticCupFixtures.push({
+          id: `cup_${cup.id}_match_${m.id}`,
+          cupId: cup.id,
+          cupName: cup.name,
+          matchId: m.id,
+          round: m.round || 1,
+          stage: m.stage || 'knockout',
+          group: m.group || null,
+          player1: m.player1,
+          player1Id: m.player1,
+          player2: m.player2,
+          player2Id: m.player2,
+          startScore: fmt.startScore || 501,
+          bestOf: fmt.bestOf || 3,
+          firstTo: fmt.firstTo || Math.ceil((fmt.bestOf || 3) / 2),
+          status: 'accepted',
+          isSynthetic: true
+        })
+      }
+    })
+  })
+
+  const fixtures = [...baseFixtures.filter(f => !f.cupId), ...explicitCupFixtures, ...syntheticCupFixtures]
   const seasons = getSeasons()
   const fixturesById = Object.fromEntries(fixtures.map(fixture => [String(fixture.id), fixture]))
   

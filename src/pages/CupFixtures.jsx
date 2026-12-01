@@ -29,18 +29,56 @@ export default function CupFixtures() {
   }, [])
 
   useEffect(() => {
-    const allFixtures = getFixtures()
+    const allFixtures = getFixtures() || []
     const cupsData = (typeof getCups === 'function') ? getCups() : []
-    const activeCupIds = new Set(cupsData.filter(c => c && c.status !== 'completed').map(c => String(c.id)))
+    const activeCups = cupsData.filter(c => c && c.status !== 'completed')
+    const activeCupIds = new Set(activeCups.map(c => String(c.id)))
 
-    const cupFixtures = allFixtures.filter(f => {
+    const explicitFixtures = allFixtures.filter(f => {
       if (!f.cupId || f._deleted) return false
       if (!activeCupIds.has(String(f.cupId))) return false
       const status = String(f.status || '').toLowerCase()
       if (['approved', 'completed', 'result_submitted'].includes(status)) return false
+      const p1Id = f.player1Id || f.player1
+      const p2Id = f.player2Id || f.player2
+      if (!p1Id || !p2Id) return false
+      if (String(p1Id).toLowerCase() === 'tbd' || String(p2Id).toLowerCase() === 'tbd') return false
       return true
     })
-    setFixtures(cupFixtures)
+
+    const syntheticFixtures = []
+    activeCups.forEach(cup => {
+      if (!Array.isArray(cup.matches)) return
+      cup.matches.forEach(m => {
+        if (!m || !m.player1 || !m.player2 || m.winner) return
+        const matchIdStr = String(m.id)
+        const cupIdStr = String(cup.id)
+        const hasFixture = explicitFixtures.some(f => String(f.cupId) === cupIdStr && String(f.matchId || f.id).includes(matchIdStr))
+        if (!hasFixture) {
+          const fmt = cup.roundFormats?.[m.round || 1] || { startScore: 501, bestOf: 3, firstTo: 2 }
+          syntheticFixtures.push({
+            id: `cup_${cup.id}_match_${m.id}`,
+            cupId: cup.id,
+            cupName: cup.name,
+            matchId: m.id,
+            round: m.round || 1,
+            stage: m.stage || 'knockout',
+            group: m.group || null,
+            player1: m.player1,
+            player1Id: m.player1,
+            player2: m.player2,
+            player2Id: m.player2,
+            startScore: fmt.startScore || 501,
+            bestOf: fmt.bestOf || 3,
+            firstTo: fmt.firstTo || Math.ceil((fmt.bestOf || 3) / 2),
+            status: 'accepted',
+            isSynthetic: true
+          })
+        }
+      })
+    })
+
+    setFixtures([...explicitFixtures, ...syntheticFixtures])
   }, [refreshKey, dataRefreshTrigger, getCups, getFixtures])
 
   const getPlayerName = (id, fixture = null) => {
