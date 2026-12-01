@@ -30,9 +30,18 @@ export default function CupFixtures() {
 
   useEffect(() => {
     const allFixtures = getFixtures()
-    const cupFixtures = allFixtures.filter(f => f.cupId)
+    const cupsData = (typeof getCups === 'function') ? getCups() : []
+    const activeCupIds = new Set(cupsData.filter(c => c && c.status !== 'completed').map(c => String(c.id)))
+
+    const cupFixtures = allFixtures.filter(f => {
+      if (!f.cupId || f._deleted) return false
+      if (!activeCupIds.has(String(f.cupId))) return false
+      const status = String(f.status || '').toLowerCase()
+      if (['approved', 'completed', 'result_submitted'].includes(status)) return false
+      return true
+    })
     setFixtures(cupFixtures)
-  }, [refreshKey, dataRefreshTrigger])
+  }, [refreshKey, dataRefreshTrigger, getCups, getFixtures])
 
   const getPlayerName = (id, fixture = null) => {
     if (!id) return 'Unknown'

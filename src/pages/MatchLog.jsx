@@ -314,6 +314,9 @@ export default function MatchLog() {
           const status = String(f.status).toLowerCase()
           if (['approved', 'result_submitted', 'completed'].includes(status)) return false
 
+          const cup = cups.find(c => String(c.id) === String(f.cupId))
+          if (!cup || cup.status === 'completed') return false
+
           if (isAdmin) return true
 
           const p1Id = f.player1Id || f.player1
@@ -321,13 +324,15 @@ export default function MatchLog() {
           if (!p1Id || !p2Id) return false
           if (String(p1Id) === String(targetUser.id) || String(p2Id) === String(targetUser.id)) return true
 
-          const cup = cups.find(c => String(c.id) === String(f.cupId))
           if (cup?.isDoubles) {
             const team1 = openDuoEntries.find(d => String(d.id) === String(p1Id)) || (cup.customTeams || []).find(t => String(t.id) === String(p1Id))
             const team2 = openDuoEntries.find(d => String(d.id) === String(p2Id)) || (cup.customTeams || []).find(t => String(t.id) === String(p2Id))
             const isUserInTeam1 = team1 && (String(team1.p1Id) === String(targetUser.id) || String(team1.p2Id) === String(targetUser.id))
             const isUserInTeam2 = team2 && (String(team2.p1Id) === String(targetUser.id) || String(team2.p2Id) === String(targetUser.id))
             if (isUserInTeam1 || isUserInTeam2) return true
+          }
+          return false
+        })
           }
           return false
         })
