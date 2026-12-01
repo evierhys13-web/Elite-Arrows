@@ -65,6 +65,38 @@ export default function MatchLog() {
   const allResults = getResults()
   const allUsers = getAllUsers()
   const baseFixtures = getFixtures() || []
+
+  const getCompetitorDisplayName = (id, cup) => {
+    if (!id) return 'Unknown'
+    if (cup?.isDoubles || cup?.customTeams) {
+      const customTeam = (cup.customTeams || []).find(t => String(t.id) === String(id))
+      if (customTeam) {
+        if (customTeam.teamName) return customTeam.teamName
+        const u1 = allUsers.find(u => String(u.id) === String(customTeam.p1Id))
+        const u2 = allUsers.find(u => String(u.id) === String(customTeam.p2Id))
+        if (u1 && u2) return `${u1.username} & ${u2.username}`
+      }
+      for (const c of cups) {
+        const t = (c.customTeams || []).find(team => String(team.id) === String(id))
+        if (t) {
+          if (t.teamName) return t.teamName
+          const u1 = allUsers.find(u => String(u.id) === String(t.p1Id))
+          const u2 = allUsers.find(u => String(u.id) === String(t.p2Id))
+          if (u1 && u2) return `${u1.username} & ${u2.username}`
+        }
+      }
+      const duo = openDuoEntries.find(d => String(d.id) === String(id))
+      if (duo) {
+        if (duo.teamName) return duo.teamName
+        const u1 = allUsers.find(u => String(u.id) === String(duo.p1Id))
+        const u2 = allUsers.find(u => String(u.id) === String(duo.p2Id))
+        if (u1 && u2) return `${u1.username} & ${u2.username}`
+      }
+    }
+    const u = allUsers.find(user => String(user.id) === String(id))
+    return u?.username || u?.name || (id.length > 20 ? 'Team/Player' : id)
+  }
+
   const activeCups = cups.filter(c => c && c.status !== 'completed')
   const activeCupIds = new Set(activeCups.map(c => String(c.id)))
 
@@ -375,13 +407,26 @@ export default function MatchLog() {
         .map(f => {
           const p1Id = f.player1Id || f.player1
           const p2Id = f.player2Id || f.player2
-          const opponentId = String(p1Id) === String(targetUser.id) ? p2Id : p1Id
-          const opponent = allUsers.find(u => String(u.id) === String(opponentId))
           const cup = cups.find(c => String(c.id) === String(f.cupId))
+
+          let isUserInTeam1 = false
+          let isUserInTeam2 = false
+          if (cup?.isDoubles || cup?.customTeams) {
+            const team1 = openDuoEntries.find(d => String(d.id) === String(p1Id)) || (cup?.customTeams || []).find(t => String(t.id) === String(p1Id))
+            const team2 = openDuoEntries.find(d => String(d.id) === String(p2Id)) || (cup?.customTeams || []).find(t => String(t.id) === String(p2Id))
+            isUserInTeam1 = team1 && (String(team1.p1Id) === String(targetUser.id) || String(team1.p2Id) === String(targetUser.id))
+            isUserInTeam2 = team2 && (String(team2.p1Id) === String(targetUser.id) || String(team2.p2Id) === String(targetUser.id))
+          }
+
+          const isP1 = String(p1Id) === String(targetUser.id) || isUserInTeam1
+          const opponentId = isP1 ? p2Id : p1Id
+          const opponentName = getCompetitorDisplayName(opponentId, cup)
+          const opponent = allUsers.find(u => String(u.id) === String(opponentId))
+
           return {
             ...opponent,
-            id: opponent?.id || opponentId,
-            username: opponent?.username || 'Unknown',
+            id: opponentId,
+            username: opponentName,
             _isCup: true,
             _cupName: cup?.name || f.cupName || 'Cup',
             _round: f.round,
