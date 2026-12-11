@@ -376,9 +376,9 @@ function CupManagement() {
                   }
                   // 2. Check for Byes if still no winner and no result
                   else {
-                    const isBye = (m.player1 && !m.player2) || (!m.player1 && m.player2)
+                    const isBye = (m.player1 && (!m.player2 || m.player2 === 'BYE')) || ((!m.player1 || m.player1 === 'BYE') && m.player2)
                     if (isBye) {
-                      winnerId = m.player1 || m.player2
+                      winnerId = (m.player1 && m.player1 !== 'BYE') ? m.player1 : m.player2
                       matches[mIdx] = { ...matches[mIdx], winner: winnerId, score1: 1, score2: 0 }
                       cupChanges++
                     }

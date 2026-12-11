@@ -57,7 +57,7 @@ export default function Rules() {
                 <li><strong>Start Score:</strong> 501 SIDO (Straight In, Double Out).</li>
                 <li><strong>First Throw:</strong> Players must <strong>Bull Up every time</strong> to decide who throws first in all league fixtures.</li>
                 <li><strong>Game Timer:</strong> Match scorer/timer must be set to a minimum of <strong>60 seconds</strong>.</li>
-                <li><strong>Platform:</strong> Primary league platform is <strong>DartCounter</strong>.</li>
+                <li><strong>Platform:</strong> Primary league platform is <strong>DartCounter</strong>. When creating games on DartCounter, you must select <strong>'Allow Spectators'</strong> in order for anyone to be able to watch. Please ensure this is selected so other players within the community can watch your match if they wish to do so.</li>
              </ul>
           </div>
         </div>

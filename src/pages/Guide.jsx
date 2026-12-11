@@ -367,6 +367,7 @@ export default function Guide() {
           <ul style={{ color: 'var(--text-muted)', lineHeight: '1.9', paddingLeft: '20px', margin: 0 }}>
             <li>Cameras must stay <strong>ON at all times</strong> (bullseye height, ~1m away).</li>
             <li>Darts scoring over 100, obscuring darts, and checkout doubles must be <strong>clearly shown on camera</strong>.</li>
+            <li><strong>Allow Spectators:</strong> When creating games on DartCounter, you must select <strong>'Allow Spectators'</strong> so other players within the community can watch matches if they wish to do so.</li>
             <li><strong>Strict Prohibition:</strong> No practice throws during your opponent's turn.</li>
           </ul>
         </div>

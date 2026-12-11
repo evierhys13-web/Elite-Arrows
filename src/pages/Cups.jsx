@@ -270,7 +270,7 @@ export default function CupTournaments() {
       for (let r = 1; r <= numKnockoutRounds; r++) {
         defaultFormats[r] = { startScore: 501, bestOf: 3, firstTo: 2 }
       }
-      newMatches = buildKnockoutMatches(shuffled, numKnockoutRounds, 1)
+      newMatches = buildKnockoutMatches(shuffled, numKnockoutRounds, 1, cupData.name)
     } else {
       const pPerG = cupData.playersPerGroup || 4
       const numGroups = Math.max(1, Math.ceil(shuffled.length / pPerG))
@@ -450,7 +450,7 @@ export default function CupTournaments() {
         defaultFormats[r] = getFormatForRound(r, numKnockoutRounds)
       }
 
-      newMatches = buildKnockoutMatches(shuffled, numKnockoutRounds, 1)
+      newMatches = buildKnockoutMatches(shuffled, numKnockoutRounds, 1, formData.name)
     }
     else if (formData.type === 'groups' || formData.type === 'world_cup' || formData.type === 'group_knockout' || formData.type === 'season') {
       const pPerG = formData.playersPerGroup
@@ -594,7 +594,139 @@ export default function CupTournaments() {
     return { startScore: 501, bestOf: 3, firstTo: 2 }
   }
 
-  const buildKnockoutMatches = (players, numRounds, startRoundId) => {
+  const buildKnockoutMatches = (players, numRounds, startRoundId, cupName = '') => {
+    const nameLower = String(cupName || '').toLowerCase()
+    const isSecretSanta = nameLower.includes('secret santa') || players.length >= 20
+
+    if (isSecretSanta) {
+      numRounds = 5
+      const knockoutMatches = []
+      let globalMatchId = 1000
+      const matchesByRound = {}
+
+      // Round 1: 10 matches (20 players)
+      matchesByRound[1] = []
+      for (let i = 0; i < 10; i++) {
+        const m = {
+          id: globalMatchId++,
+          stage: 'knockout',
+          round: 1,
+          matchNum: i + 1,
+          player1: players[i * 2] || null,
+          player2: players[i * 2 + 1] || null,
+          winner: null,
+          nextMatchId: null
+        }
+        matchesByRound[1].push(m)
+        knockoutMatches.push(m)
+      }
+
+      // Round 2: 6 matches (12 players). Match 6 has players[20] vs 'BYE'
+      matchesByRound[2] = []
+      for (let i = 0; i < 6; i++) {
+        const p1 = i === 5 ? (players[20] || null) : null
+        const p2 = i === 5 ? 'BYE' : null
+        const w = (i === 5 && p1 && p2 === 'BYE') ? p1 : null
+        const m = {
+          id: globalMatchId++,
+          stage: 'knockout',
+          round: 2,
+          matchNum: i + 1,
+          player1: p1,
+          player2: p2,
+          winner: w,
+          nextMatchId: null
+        }
+        matchesByRound[2].push(m)
+        knockoutMatches.push(m)
+      }
+
+      // Quarter-Finals (QF, Round 3): 3 matches
+      matchesByRound[3] = []
+      for (let i = 0; i < 3; i++) {
+        const m = {
+          id: globalMatchId++,
+          stage: 'knockout',
+          round: 3,
+          matchNum: i + 1,
+          player1: null,
+          player2: null,
+          winner: null,
+          nextMatchId: null
+        }
+        matchesByRound[3].push(m)
+        knockoutMatches.push(m)
+      }
+
+      // Semi-Finals (SF, Round 4): 1 game (match 1) + 1 bye slot (match 2 with player2 = 'BYE')
+      matchesByRound[4] = []
+      for (let i = 0; i < 2; i++) {
+        const p2 = i === 1 ? 'BYE' : null
+        const m = {
+          id: globalMatchId++,
+          stage: 'knockout',
+          round: 4,
+          matchNum: i + 1,
+          player1: null,
+          player2: p2,
+          winner: null,
+          nextMatchId: null
+        }
+        matchesByRound[4].push(m)
+        knockoutMatches.push(m)
+      }
+
+      // Final (Round 5): 1 match
+      matchesByRound[5] = []
+      const finalMatch = {
+        id: globalMatchId++,
+        stage: 'knockout',
+        round: 5,
+        matchNum: 1,
+        player1: null,
+        player2: null,
+        winner: null,
+        nextMatchId: null
+      }
+      matchesByRound[5].push(finalMatch)
+      knockoutMatches.push(finalMatch)
+
+      // Linking:
+      // R1 (10 matches) -> R2 (6 matches)
+      // M1, M2 -> R2 M1; M3, M4 -> R2 M2; M5, M6 -> R2 M3; M7, M8 -> R2 M4; M9, M10 -> R2 M5 (R2 M6 has bye)
+      matchesByRound[1][0].nextMatchId = matchesByRound[2][0].id
+      matchesByRound[1][1].nextMatchId = matchesByRound[2][0].id
+      matchesByRound[1][2].nextMatchId = matchesByRound[2][1].id
+      matchesByRound[1][3].nextMatchId = matchesByRound[2][1].id
+      matchesByRound[1][4].nextMatchId = matchesByRound[2][2].id
+      matchesByRound[1][5].nextMatchId = matchesByRound[2][2].id
+      matchesByRound[1][6].nextMatchId = matchesByRound[2][3].id
+      matchesByRound[1][7].nextMatchId = matchesByRound[2][3].id
+      matchesByRound[1][8].nextMatchId = matchesByRound[2][4].id
+      matchesByRound[1][9].nextMatchId = matchesByRound[2][4].id
+
+      // R2 (6 matches) -> QF (3 matches)
+      // M1, M2 -> QF M1; M3, M4 -> QF M2; M5, M6 -> QF M3
+      matchesByRound[2][0].nextMatchId = matchesByRound[3][0].id
+      matchesByRound[2][1].nextMatchId = matchesByRound[3][0].id
+      matchesByRound[2][2].nextMatchId = matchesByRound[3][1].id
+      matchesByRound[2][3].nextMatchId = matchesByRound[3][1].id
+      matchesByRound[2][4].nextMatchId = matchesByRound[3][2].id
+      matchesByRound[2][5].nextMatchId = matchesByRound[3][2].id
+
+      // QF (3 matches) -> SF (2 matches: M1 is game, M2 is bye)
+      // QF M1, M2 -> SF M1 (game); QF M3 -> SF M2 (bye holder)
+      matchesByRound[3][0].nextMatchId = matchesByRound[4][0].id
+      matchesByRound[3][1].nextMatchId = matchesByRound[4][0].id
+      matchesByRound[3][2].nextMatchId = matchesByRound[4][1].id
+
+      // SF (2 matches) -> Final (1 match)
+      matchesByRound[4][0].nextMatchId = matchesByRound[5][0].id
+      matchesByRound[4][1].nextMatchId = matchesByRound[5][0].id
+
+      return knockoutMatches
+    }
+
     const knockoutMatches = []
     let matchId = 1000 // Offset for knockout IDs if needed, or just unique
     let roundStartId = 1001
