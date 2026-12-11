@@ -109,6 +109,164 @@ function CupManagement() {
     }
   }
 
+  const handleRegenerateCupBracket = async (cup) => {
+    if (!cup.players || cup.players.length === 0) {
+      return alert('This cup has no players signed up yet.')
+    }
+    if (!window.confirm(`Regenerate tournament bracket for "${cup.name}" with ${cup.players.length} players? This will reset all matches and fixtures to the correct structure.`)) return
+
+    setIsSubmitting(true)
+    try {
+      const cupRef = doc(db, 'cups', String(cup.id))
+      const players = cup.players
+
+      const nameLower = String(cup.name || '').toLowerCase()
+      const isSecretSanta = nameLower.includes('secret santa') || players.length >= 20
+
+      let numRounds = 5
+      const knockoutMatches = []
+      let globalMatchId = 1000
+      const matchesByRound = {}
+
+      if (isSecretSanta) {
+        matchesByRound[1] = []
+        for (let i = 0; i < 10; i++) {
+          matchesByRound[1].push({
+            id: globalMatchId++,
+            stage: 'knockout',
+            round: 1,
+            matchNum: i + 1,
+            player1: players[i * 2] || null,
+            player2: players[i * 2 + 1] || null,
+            winner: null,
+            nextMatchId: null
+          })
+        }
+        knockoutMatches.push(...matchesByRound[1])
+
+        matchesByRound[2] = []
+        for (let i = 0; i < 6; i++) {
+          const p1 = i === 5 ? (players[20] || null) : null
+          const p2 = i === 5 ? 'BYE' : null
+          const w = (i === 5 && p1 && p2 === 'BYE') ? p1 : null
+          matchesByRound[2].push({
+            id: globalMatchId++,
+            stage: 'knockout',
+            round: 2,
+            matchNum: i + 1,
+            player1: p1,
+            player2: p2,
+            winner: w,
+            nextMatchId: null
+          })
+        }
+        knockoutMatches.push(...matchesByRound[2])
+
+        matchesByRound[3] = []
+        for (let i = 0; i < 3; i++) {
+          matchesByRound[3].push({
+            id: globalMatchId++,
+            stage: 'knockout',
+            round: 3,
+            matchNum: i + 1,
+            player1: null,
+            player2: null,
+            winner: null,
+            nextMatchId: null
+          })
+        }
+        knockoutMatches.push(...matchesByRound[3])
+
+        matchesByRound[4] = []
+        for (let i = 0; i < 2; i++) {
+          matchesByRound[4].push({
+            id: globalMatchId++,
+            stage: 'knockout',
+            round: 4,
+            matchNum: i + 1,
+            player1: null,
+            player2: i === 1 ? 'BYE' : null,
+            winner: null,
+            nextMatchId: null
+          })
+        }
+        knockoutMatches.push(...matchesByRound[4])
+
+        matchesByRound[5] = []
+        const finalMatch = {
+          id: globalMatchId++,
+          stage: 'knockout',
+          round: 5,
+          matchNum: 1,
+          player1: null,
+          player2: null,
+          winner: null,
+          nextMatchId: null
+        }
+        matchesByRound[5].push(finalMatch)
+        knockoutMatches.push(finalMatch)
+
+        matchesByRound[1].forEach((m, idx) => { m.nextMatchId = matchesByRound[2][idx]?.id || null })
+        matchesByRound[2].forEach((m, idx) => { const nextM = matchesByRound[3][Math.floor(idx / 2)]; if (nextM) m.nextMatchId = nextM.id })
+        matchesByRound[3].forEach((m, idx) => { const nextM = matchesByRound[4][Math.floor(idx / 2)]; if (nextM) m.nextMatchId = nextM.id })
+        matchesByRound[4].forEach((m, idx) => { const nextM = matchesByRound[5][Math.floor(idx / 2)]; if (nextM) m.nextMatchId = nextM.id })
+      }
+
+      const defaultFormats = {}
+      for (let r = 1; r <= numRounds; r++) {
+        defaultFormats[r] = { startScore: 501, bestOf: 3, firstTo: 2 }
+      }
+
+      const updatedCup = {
+        ...cup,
+        status: 'active',
+        currentRound: 1,
+        matches: knockoutMatches,
+        roundFormats: defaultFormats
+      }
+
+      await setDoc(cupRef, updatedCup, { merge: true })
+
+      const initialMatches = knockoutMatches.filter(m => m.round === 1)
+      const batch = writeBatch(db)
+      initialMatches.filter(m => m.player1 && m.player2 && m.player2 !== 'BYE').forEach(m => {
+        const fixtureId = Date.now() + Math.random()
+        const newFixture = {
+          id: fixtureId,
+          cupId: cup.id,
+          cupName: cup.name,
+          startScore: 501,
+          bestOf: 3,
+          firstTo: 2,
+          player1: getPlayerName(m.player1, cup),
+          player1Id: m.player1,
+          player2: getPlayerName(m.player2, cup),
+          player2Id: m.player2,
+          matchId: m.id,
+          round: m.round,
+          stage: m.stage,
+          group: null,
+          date: '',
+          time: '',
+          scheduledBy: m.player1,
+          status: 'accepted',
+          proposalStatus: 'accepted',
+          createdAt: new Date().toISOString()
+        }
+        batch.set(doc(db, 'fixtures', String(fixtureId)), newFixture)
+      })
+      await batch.commit()
+
+      showToast('Bracket successfully regenerated!', 'success')
+      triggerDataRefresh('all')
+      setRefreshKey(prev => prev + 1)
+    } catch (e) {
+      showToast('Error regenerating bracket: ' + e.message, 'error')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   useEffect(() => {
     if (!showSwapModal) return
     let active = true
@@ -1171,6 +1329,17 @@ function CupManagement() {
                   }}
                 >
                   ➕ Add Game
+                </button>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  style={{ fontSize: '0.75rem', background: 'rgba(234, 179, 8, 0.15)', borderColor: 'rgba(234, 179, 8, 0.4)', color: 'white' }}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleRegenerateCupBracket(cup)
+                  }}
+                  disabled={isSubmitting}
+                >
+                  ⚡ Regenerate Bracket
                 </button>
                 <button
                   className="btn btn-secondary btn-sm"
