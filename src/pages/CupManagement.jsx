@@ -31,6 +31,83 @@ function CupManagement() {
   const [playerToAdd, setPlayerToAdd] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [swapUserList, setSwapUserList] = useState([])
+  const [showAddMatchModal, setShowAddMatchModal] = useState(false)
+  const [addMatchCup, setAddMatchCup] = useState(null)
+  const [addMatchForm, setAddMatchForm] = useState({ stage: 'knockout', round: 1, player1: '', player2: '', bestOf: 3 })
+
+  const handleAddMatchToBracket = async () => {
+    if (!addMatchCup) return
+    setIsSubmitting(true)
+    try {
+      const cupRef = doc(db, 'cups', String(addMatchCup.id))
+      const cupSnap = await getDoc(cupRef)
+      if (!cupSnap.exists()) throw new Error('Cup not found')
+      const cupData = cupSnap.data()
+
+      const newMatchId = Date.now() + Math.floor(Math.random() * 1000)
+      const newMatch = {
+        id: newMatchId,
+        stage: addMatchForm.stage || 'knockout',
+        round: parseInt(addMatchForm.round) || 1,
+        matchNum: parseInt(addMatchForm.matchNum) || ((cupData.matches?.length || 0) + 1),
+        player1: addMatchForm.player1 || null,
+        player2: addMatchForm.player2 || null,
+        winner: null,
+        score1: null,
+        score2: null,
+        nextMatchId: null
+      }
+
+      const updatedMatches = [...(cupData.matches || []), newMatch]
+      const updatedPlayers = [...(cupData.players || [])]
+      if (newMatch.player1 && !updatedPlayers.includes(newMatch.player1) && newMatch.player1 !== 'BYE') {
+        updatedPlayers.push(newMatch.player1)
+      }
+      if (newMatch.player2 && !updatedPlayers.includes(newMatch.player2) && newMatch.player2 !== 'BYE') {
+        updatedPlayers.push(newMatch.player2)
+      }
+
+      await setDoc(cupRef, { ...cupData, matches: updatedMatches, players: updatedPlayers }, { merge: true })
+
+      if (newMatch.player1 && newMatch.player2 && newMatch.player1 !== 'BYE' && newMatch.player2 !== 'BYE') {
+        const fixtureId = Date.now() + Math.random()
+        const format = addMatchCup.roundFormats?.[newMatch.round] || { startScore: 501, bestOf: addMatchForm.bestOf || 3, firstTo: Math.ceil((addMatchForm.bestOf || 3) / 2) }
+        const newFixture = {
+          id: fixtureId,
+          cupId: addMatchCup.id,
+          cupName: addMatchCup.name,
+          startScore: format.startScore || 501,
+          bestOf: format.bestOf || 3,
+          firstTo: format.firstTo || Math.ceil((format.bestOf || 3) / 2),
+          player1: getPlayerName(newMatch.player1, addMatchCup),
+          player1Id: newMatch.player1,
+          player2: getPlayerName(newMatch.player2, addMatchCup),
+          player2Id: newMatch.player2,
+          matchId: newMatch.id,
+          round: newMatch.round,
+          stage: newMatch.stage,
+          group: newMatch.group || null,
+          date: '',
+          time: '',
+          scheduledBy: newMatch.player1,
+          status: 'accepted',
+          proposalStatus: 'accepted',
+          createdAt: new Date().toISOString()
+        }
+        await setDoc(doc(db, 'fixtures', String(newFixture.id)), newFixture)
+      }
+
+      showToast('Match added to cup bracket successfully!', 'success')
+      setShowAddMatchModal(false)
+      setAddMatchCup(null)
+      triggerDataRefresh('all')
+      setRefreshKey(prev => prev + 1)
+    } catch (e) {
+      showToast('Error adding match: ' + e.message, 'error')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   useEffect(() => {
     if (!showSwapModal) return
@@ -1085,6 +1162,18 @@ function CupManagement() {
                 </button>
                 <button
                   className="btn btn-secondary btn-sm"
+                  style={{ fontSize: '0.75rem', background: 'rgba(124, 58, 237, 0.15)', borderColor: 'rgba(124, 58, 237, 0.4)', color: 'white' }}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setAddMatchCup(cup)
+                    setAddMatchForm({ stage: 'knockout', round: 1, player1: '', player2: '', bestOf: 3 })
+                    setShowAddMatchModal(true)
+                  }}
+                >
+                  ➕ Add Game
+                </button>
+                <button
+                  className="btn btn-secondary btn-sm"
                   style={{ fontSize: '0.75rem', background: cup.allowBestThird !== false ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255,255,255,0.05)', borderColor: cup.allowBestThird !== false ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.1)' }}
                   onClick={async (e) => {
                     e.stopPropagation()
@@ -1427,6 +1516,80 @@ function CupManagement() {
                 disabled={isSubmitting || !playerToRemove || (isManualSwap ? !manualSwapName : !playerToAdd)}
               >
                 {isSubmitting ? 'Swapping...' : 'Perform Swap'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showAddMatchModal && (
+        <div className="modal-overlay">
+          <div className="modal-content glass" style={{ maxWidth: '450px' }}>
+            <h3 style={{ marginBottom: '20px' }} className="text-gradient">Add Game to Bracket</h3>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '20px' }}>
+              Add a new match/game to <strong>{addMatchCup?.name}</strong>.
+            </p>
+
+            <div className="form-group" style={{ marginBottom: '16px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>Stage</label>
+              <select
+                className="glass"
+                value={addMatchForm.stage}
+                onChange={e => setAddMatchForm({...addMatchForm, stage: e.target.value})}
+              >
+                <option value="knockout">Knockout</option>
+                <option value="groups">Group Stage</option>
+              </select>
+            </div>
+
+            <div className="form-group" style={{ marginBottom: '16px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>Round Number (1 = R1, 2 = R2/QF, etc.)</label>
+              <input
+                type="number"
+                min="1"
+                className="glass"
+                value={addMatchForm.round}
+                onChange={e => setAddMatchForm({...addMatchForm, round: parseInt(e.target.value) || 1})}
+              />
+            </div>
+
+            <div className="form-group" style={{ marginBottom: '16px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>Player 1</label>
+              <UserSearchSelect
+                users={allUsers}
+                selectedId={addMatchForm.player1}
+                onSelect={id => setAddMatchForm({...addMatchForm, player1: id})}
+                label=""
+                placeholder="Select Player 1..."
+              />
+            </div>
+
+            <div className="form-group" style={{ marginBottom: '16px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 800 }}>Player 2 (or BYE)</label>
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                <button
+                  type="button"
+                  className={`btn btn-xs ${addMatchForm.player2 === 'BYE' ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setAddMatchForm({...addMatchForm, player2: 'BYE'})}
+                >
+                  Set as BYE
+                </button>
+              </div>
+              {addMatchForm.player2 !== 'BYE' && (
+                <UserSearchSelect
+                  users={allUsers}
+                  selectedId={addMatchForm.player2}
+                  onSelect={id => setAddMatchForm({...addMatchForm, player2: id})}
+                  label=""
+                  placeholder="Select Player 2..."
+                />
+              )}
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', marginTop: '30px' }}>
+              <button className="btn btn-secondary btn-block" onClick={() => setShowAddMatchModal(false)}>Cancel</button>
+              <button className="btn btn-primary btn-block" onClick={handleAddMatchToBracket} disabled={isSubmitting || !addMatchForm.player1 || !addMatchForm.player2}>
+                {isSubmitting ? 'Adding...' : 'Add Game'}
               </button>
             </div>
           </div>
