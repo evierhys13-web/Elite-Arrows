@@ -242,7 +242,9 @@ export default function CupBracket() {
     })
 
     const hasKnockout = cup.matches.some(m => m.stage === 'knockout')
-    const advanceCount = cup.type === 'group_knockout' ? (cup.advancePerGroup || 2) : (cup.type === 'world_cup' ? 2 : 0)
+    const advanceCount = (cup.type === 'group_knockout' || cup.type === 'world_cup' || cup.type === 'championship' || cup.type === 'season')
+      ? (cup.advancePerGroup || 2)
+      : 0
     const sortedStandings = {}
     const extraPlaced = []
 
@@ -284,7 +286,7 @@ export default function CupBracket() {
 
   const isWorldCup = cup?.type === 'world_cup'
   const isGroupKnockout = cup?.type === 'group_knockout'
-  const isWorldCupOrGroupKO = isWorldCup || isGroupKnockout
+  const isWorldCupOrGroupKO = isWorldCup || isGroupKnockout || cup?.type === 'championship' || cup?.type === 'season'
 
   const safeCupMatches = Array.isArray(cup?.matches) ? cup.matches : []
 

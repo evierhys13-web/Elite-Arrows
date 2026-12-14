@@ -323,14 +323,21 @@ export default function CupTournaments({ defaultTab = 'active' }) {
 
       defaultFormats[0] = { startScore: 501, bestOf: 5, firstTo: 3 }
 
-      if (cupData.type === 'world_cup' || cupData.type === 'group_knockout' || cupData.type === 'season') {
+      if (cupData.type === 'world_cup' || cupData.type === 'group_knockout' || cupData.type === 'season' || cupData.type === 'championship') {
         const advanceCount = cupData.type === 'season' ? Math.max(1, Math.floor(4 / numGroups)) : (cupData.advancePerGroup || 2)
         const totalAdvancers = cupData.type === 'season' ? 4 : numGroups * advanceCount
         totalPlayersInKnockout = Math.pow(2, Math.ceil(Math.log2(totalAdvancers)))
         numKnockoutRounds = Math.ceil(Math.log2(totalPlayersInKnockout))
 
         for (let r = 1; r <= numKnockoutRounds; r++) {
-          defaultFormats[r] = { startScore: 501, bestOf: 3, firstTo: 2 }
+          if (cupData.type === 'championship') {
+            if (r === numKnockoutRounds) defaultFormats[r] = { startScore: 501, bestOf: 21, firstTo: 11 }
+            else if (r === numKnockoutRounds - 1) defaultFormats[r] = { startScore: 501, bestOf: 11, firstTo: 6 }
+            else if (r === numKnockoutRounds - 2) defaultFormats[r] = { startScore: 501, bestOf: 9, firstTo: 5 }
+            else defaultFormats[r] = { startScore: 501, bestOf: 7, firstTo: 4 }
+          } else {
+            defaultFormats[r] = { startScore: 501, bestOf: 3, firstTo: 2 }
+          }
         }
 
         const knockoutMatches = buildKnockoutMatches(new Array(totalPlayersInKnockout).fill(null), numKnockoutRounds, 1)
