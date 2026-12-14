@@ -21,7 +21,6 @@ import PullToRefresh from './components/PullToRefresh'
 import ErrorBoundary from './components/ErrorBoundary'
 import { Skeleton } from './components/Skeleton'
 import { Capacitor } from '@capacitor/core'
-import { App as CapApp } from '@capacitor/app'
 import { ADMIN_EMAILS } from './config'
 import { useToast } from './context/ToastContext'
 import { doc, setDoc, db } from './firebase'
@@ -711,57 +710,9 @@ function AppShell() {
   }
 
   useEffect(() => {
-    if (Capacitor.isNativePlatform()) {
-      CapApp.getLaunchUrl().then((launchUrl) => {
-        if (launchUrl && launchUrl.url) {
-          try {
-            const parsed = new URL(launchUrl.url)
-            const routePath = parsed.pathname + parsed.search
-            if (routePath && routePath !== '/' && routePath !== '/index.html') {
-              window.location.href = launchUrl.url
-            }
-          } catch (e) {}
-        }
-      }).catch(() => {})
-
-      CapApp.addListener('appUrlOpen', (event) => {
-        try {
-          if (event.url) {
-            window.location.href = event.url
-          }
-        } catch (e) {}
-      })
-    }
-  }, [])
-
-  useEffect(() => {
     document.body.classList.remove('nav-mode-bottom', 'nav-mode-sidebar')
     document.body.classList.add(`nav-mode-${navMode}`)
   }, [navMode])
-
-  useEffect(() => {
-    if (Capacitor.isNativePlatform()) {
-      CapApp.getLaunchUrl().then((launchUrl) => {
-        if (launchUrl && launchUrl.url) {
-          try {
-            const parsed = new URL(launchUrl.url)
-            const routePath = parsed.pathname + parsed.search
-            if (routePath && routePath !== '/' && routePath !== '/index.html') {
-              window.location.href = launchUrl.url
-            }
-          } catch (e) {}
-        }
-      }).catch(() => {})
-
-      CapApp.addListener('appUrlOpen', (event) => {
-        try {
-          if (event.url) {
-            window.location.href = event.url
-          }
-        } catch (e) {}
-      })
-    }
-  }, [])
 
   useEffect(() => {
     logPageView(location.pathname)
