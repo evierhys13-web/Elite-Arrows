@@ -1434,9 +1434,189 @@ export default function CupTournaments() {
         >
           Played Cups
         </button>
+        <button
+          className={`division-tab ${activeTab === 'championship' ? 'active' : ''}`}
+          onClick={() => setActiveTab('championship')}
+        >
+          🏆 Championship 2027
+        </button>
       </div>
 
-      {cups.filter(c => activeTab === 'active' ? (c.status !== 'completed') : (c.status === 'completed')).length === 0 && !showCreate && (
+      {activeTab === 'championship' && (
+        <div className="card glass animate-fade-in" style={{ padding: '30px', marginTop: '20px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+            <h2 className="text-gradient" style={{ fontSize: '2rem', fontWeight: 900, marginBottom: '8px' }}>🏆 ELITE ARROWS CHAMPIONSHIP 2027</h2>
+            <p style={{ color: 'var(--accent-cyan)', fontWeight: 700, fontSize: '1.05rem' }}>Official Tournament Rules & Regulations</p>
+          </div>
+
+          <p style={{ color: 'var(--text-muted)', lineHeight: '1.6', marginBottom: '24px' }}>
+            Welcome to the first Elite Arrows Championship of 2027! The competition is open to the entire league, with a guaranteed £170 prize pool.
+          </p>
+
+          <div style={{ display: 'grid', gap: '24px' }}>
+            <div style={{ background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: 'white', marginBottom: '12px' }}>1. Entry Requirements & Payment</h3>
+              <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', marginBottom: '16px' }}>
+                <li>Entry is open to all members of the league.</li>
+                <li>Entry fee is £4 per player.</li>
+                <li>There is no maximum number of entrants.</li>
+                <li>Your place is only confirmed once payment has been received.</li>
+                <li>Registration closes on 30th December 2026.</li>
+                <li>Players may request a refund if they withdraw before the championship begins on 1st January.</li>
+                <li>From 1st January 2027 onwards, all entry fees are non-refundable.</li>
+              </ul>
+              <div style={{ background: 'rgba(56, 189, 248, 0.08)', padding: '16px', borderRadius: '8px', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
+                <div style={{ color: 'white', fontWeight: 800, marginBottom: '6px' }}>💳 Bank Payment Details</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: '1.6' }}>
+                  <div><strong>Name:</strong> Jay Chadwick</div>
+                  <div><strong>Bank:</strong> Monzo Bank</div>
+                  <div><strong>Account Number:</strong> 28368139</div>
+                  <div><strong>Sort Code:</strong> 04-00-03</div>
+                  <div><strong>Payment Reference:</strong> Elite Arrows</div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: 'white', marginBottom: '12px' }}>2. Tournament Schedule</h3>
+              <div style={{ overflowX: 'auto', marginBottom: '12px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', color: 'var(--text-muted)' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid var(--border)', textAlign: 'left' }}>
+                      <th style={{ padding: '8px 12px', color: 'white' }}>Stage</th>
+                      <th style={{ padding: '8px 12px', color: 'white' }}>Dates</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}><td style={{ padding: '8px 12px' }}>Group stages</td><td style={{ padding: '8px 12px' }}>1st–8th January</td></tr>
+                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}><td style={{ padding: '8px 12px' }}>Knockout Round 2</td><td style={{ padding: '8px 12px' }}>9th–14th January</td></tr>
+                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}><td style={{ padding: '8px 12px' }}>Quarter-finals</td><td style={{ padding: '8px 12px' }}>15th–20th January</td></tr>
+                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}><td style={{ padding: '8px 12px' }}>Semi-finals</td><td style={{ padding: '8px 12px' }}>21st–26th January</td></tr>
+                    <tr><td style={{ padding: '8px 12px' }}>Grand Final</td><td style={{ padding: '8px 12px' }}>27th–31st January</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0, fontStyle: 'italic' }}>
+                All matches must be completed by 11:59pm UK time on the final day of their allocated stage.
+              </p>
+            </div>
+
+            <div style={{ background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: 'white', marginBottom: '12px' }}>3. Group Stage Format</h3>
+              <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', marginBottom: '12px' }}>
+                <li>Groups will consist of four players wherever possible.</li>
+                <li>Every player must play everyone in their group.</li>
+                <li>Matches will be Best of 5 legs (first to 3).</li>
+                <li>All matches will be 501, straight in, double out.</li>
+              </ul>
+              <h4 style={{ fontSize: '0.95rem', color: 'white', marginBottom: '6px' }}>Group scoring:</h4>
+              <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', marginBottom: '12px' }}>
+                <li>2 points for a match win.</li>
+                <li>1 additional point for every leg won.</li>
+              </ul>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '8px' }}>For example:</p>
+              <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', marginBottom: '12px' }}>
+                <li>3–0 win = 5 points.</li>
+                <li>3–1 win = 5 points for the winner, 1 for the loser.</li>
+                <li>3–2 win = 5 points for the winner, 2 for the loser.</li>
+              </ul>
+              <p style={{ color: 'var(--text-muted)', lineHeight: '1.6', marginBottom: '12px' }}>
+                The top two players from each group will automatically qualify for the knockout stages. Additional places will be awarded to the best-performing third-place players, depending on the tournament draw.
+              </p>
+              <h4 style={{ fontSize: '0.95rem', color: 'white', marginBottom: '6px' }}>Tiebreakers:</h4>
+              <ol style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', margin: 0 }}>
+                <li>Total points.</li>
+                <li>Leg difference.</li>
+                <li>Total legs won.</li>
+                <li>Head-to-head result.</li>
+              </ol>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '10px', marginBottom: 0 }}>
+                If players remain level after these criteria, the organiser will determine the fairest way to resolve the tie.
+              </p>
+            </div>
+
+            <div style={{ background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: 'white', marginBottom: '12px' }}>4. Knockout Format</h3>
+              <p style={{ color: 'var(--text-muted)', marginBottom: '12px' }}>All knockout matches are 501, straight in, double out.</p>
+              <div style={{ overflowX: 'auto', marginBottom: '12px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', color: 'var(--text-muted)' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid var(--border)', textAlign: 'left' }}>
+                      <th style={{ padding: '8px 12px', color: 'white' }}>Round</th>
+                      <th style={{ padding: '8px 12px', color: 'white' }}>Format</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}><td style={{ padding: '8px 12px' }}>Knockout Round 2</td><td style={{ padding: '8px 12px' }}>Best of 7 (first to 4)</td></tr>
+                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}><td style={{ padding: '8px 12px' }}>Quarter-finals</td><td style={{ padding: '8px 12px' }}>Best of 9 (first to 5)</td></tr>
+                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}><td style={{ padding: '8px 12px' }}>Semi-finals</td><td style={{ padding: '8px 12px' }}>Best of 11 (first to 6)</td></tr>
+                    <tr><td style={{ padding: '8px 12px' }}>Grand Final</td><td style={{ padding: '8px 12px' }}>First to 11</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0, fontStyle: 'italic' }}>
+                All knockout matches must produce a winner.
+              </p>
+            </div>
+
+            <div style={{ background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: 'white', marginBottom: '12px' }}>5. Arranging Matches & Deadlines</h3>
+              <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', margin: 0 }}>
+                <li>Players are responsible for contacting their opponents and arranging their matches.</li>
+                <li>Please make contact as early as possible.</li>
+                <li>All matches must be played before the relevant deadline.</li>
+                <li>Players should keep evidence of attempts to arrange their matches.</li>
+                <li>If one player has made reasonable attempts to arrange a match but receives no response, the organiser may award a walkover.</li>
+                <li>If neither player makes an effort to arrange their match, the fixture may be declared null and void, with neither player receiving points.</li>
+                <li>Any difficulties or scheduling problems must be brought to the organiser's attention before the deadline.</li>
+              </ul>
+            </div>
+
+            <div style={{ background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: 'white', marginBottom: '12px' }}>6. Match Results</h3>
+              <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', margin: 0 }}>
+                <li>Results must be entered accurately on the tournament platform.</li>
+                <li>Both players should ensure the recorded result is correct.</li>
+                <li>Any scoring disputes should be raised with the organiser as soon as possible.</li>
+                <li>The organiser's decision on disputes and walkovers will be final.</li>
+              </ul>
+            </div>
+
+            <div style={{ background: 'rgba(251, 191, 36, 0.08)', padding: '20px', borderRadius: '12px', border: '1px solid rgba(251, 191, 36, 0.25)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: 'white', marginBottom: '12px' }}>7. Prize Pool</h3>
+              <p style={{ color: 'var(--text-muted)', marginBottom: '12px' }}>The championship has a guaranteed total prize pool of £170.</p>
+              <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', marginBottom: '12px' }}>
+                <li>🥇 <strong>Champion:</strong> £100</li>
+                <li>🥈 <strong>Runner-up:</strong> £50</li>
+                <li>🥉 <strong>Losing semi-finalist:</strong> £10</li>
+                <li>🥉 <strong>Losing semi-finalist:</strong> £10</li>
+              </ul>
+              <p style={{ color: 'var(--text-muted)', lineHeight: '1.6', marginBottom: '8px' }}>
+                The champion and runner-up can choose to receive their prize as either a Target Darts voucher or a bank transfer.
+              </p>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0 }}>
+                The two losing semi-finalists will each receive £10 cash.
+              </p>
+            </div>
+
+            <div style={{ background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: 'white', marginBottom: '12px' }}>8. General Rules</h3>
+              <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', margin: 0 }}>
+                <li>All players are expected to show respect and good sportsmanship.</li>
+                <li>Players must make a genuine effort to complete their scheduled matches.</li>
+                <li>Unsporting behaviour, deliberate delays or failure to follow tournament rules may result in organiser intervention.</li>
+                <li>The organiser reserves the right to make reasonable decisions where circumstances are not specifically covered by these rules.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div style={{ marginTop: '24px', textAlign: 'center', color: 'var(--accent-cyan)', fontWeight: 700 }}>
+            By entering the championship, players agree to follow these rules and regulations. Good luck, everyone! 🎯
+          </div>
+        </div>
+      )}
+
+      {activeTab !== 'championship' && cups.filter(c => activeTab === 'active' ? (c.status !== 'completed') : (c.status === 'completed')).length === 0 && !showCreate && (
         <div className="card">
           <p style={{ color: 'var(--text-muted)', textAlign: 'center' }}>
             {activeTab === 'active' ? 'No active cup tournaments.' : 'No completed cup tournaments.'}
@@ -1444,7 +1624,7 @@ export default function CupTournaments() {
         </div>
       )}
 
-      {cups.filter(c => activeTab === 'active' ? (c.status !== 'completed') : (c.status === 'completed')).map(cup => {
+      {activeTab !== 'championship' && cups.filter(c => activeTab === 'active' ? (c.status !== 'completed') : (c.status === 'completed')).map(cup => {
         const prizePot = cup.prizePool !== undefined ? cup.prizePool : cup.entryFee * (cup.players?.length || 0)
         const isExpanded = expandedCups[cup.id]
 
