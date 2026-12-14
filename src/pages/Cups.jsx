@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useAuth } from '../context/AuthContextInternal'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { db, doc, setDoc, updateDoc, deleteDoc, getDoc, collection, query, where, getDocs, writeBatch } from '../firebase'
 import { ADMIN_EMAILS } from '../config'
 import UserSearchSelect from '../components/UserSearchSelect'
@@ -13,7 +13,7 @@ const PAYMENT_METHODS = [
   { name: 'Monzo', icon: '🏦', lines: ['Name: Rhys Howe', 'Bank: Monzo Bank', 'Account Number: 43482637', 'Sort Code: 04-00-06'] },
 ];
 
-export default function CupTournaments() {
+export default function CupTournaments({ defaultTab = 'active' }) {
   const { user, getAllUsers, getCups, getFixtures, triggerDataRefresh, searchUsers } = useAuth()
   const { showToast } = useToast()
   const [showCreate, setShowCreate] = useState(false)
@@ -48,7 +48,21 @@ export default function CupTournaments() {
   const [playerToAdd, setPlayerToAdd] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [cupPaymentModal, setCupPaymentModal] = useState(null)
-  const [activeTab, setActiveTab] = useState('active')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState(tabParam || defaultTab)
+
+  useEffect(() => {
+    const t = searchParams.get('tab')
+    if (t && ['active', 'played', 'championship'].includes(t)) {
+      setActiveTab(t)
+    }
+  }, [searchParams])
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab)
+    setSearchParams({ tab })
+  }
   const [openDuos, setOpenDuos] = useState([])
   const [customCupTeams, setCustomCupTeams] = useState([])
   const [teamForm, setTeamForm] = useState({ p1Id: '', p2Id: '' })
@@ -1424,19 +1438,19 @@ export default function CupTournaments() {
       <div className="division-tabs" style={{ marginBottom: '24px' }}>
         <button
           className={`division-tab ${activeTab === 'active' ? 'active' : ''}`}
-          onClick={() => setActiveTab('active')}
+          onClick={() => handleTabChange('active')}
         >
           Active Cups
         </button>
         <button
           className={`division-tab ${activeTab === 'played' ? 'active' : ''}`}
-          onClick={() => setActiveTab('played')}
+          onClick={() => handleTabChange('played')}
         >
           Played Cups
         </button>
         <button
           className={`division-tab ${activeTab === 'championship' ? 'active' : ''}`}
-          onClick={() => setActiveTab('championship')}
+          onClick={() => handleTabChange('championship')}
         >
           🏆 Championship 2027
         </button>
