@@ -324,8 +324,12 @@ export default function CupTournaments({ defaultTab = 'active' }) {
       defaultFormats[0] = { startScore: 501, bestOf: 5, firstTo: 3 }
 
       if (cupData.type === 'world_cup' || cupData.type === 'group_knockout' || cupData.type === 'season' || cupData.type === 'championship') {
-        const advanceCount = cupData.type === 'season' ? Math.max(1, Math.floor(4 / numGroups)) : (cupData.advancePerGroup || 2)
-        const totalAdvancers = cupData.type === 'season' ? 4 : numGroups * advanceCount
+        let advanceCount = cupData.type === 'season' ? Math.max(1, Math.floor(4 / numGroups)) : (cupData.advancePerGroup || 2)
+        let totalAdvancers = cupData.type === 'season' ? 4 : numGroups * advanceCount
+        if (cupData.type === 'championship' && totalAdvancers < 4 && shuffled.length >= 4) {
+          advanceCount = numGroups === 1 ? Math.min(4, (newGroups[0]?.players?.length || shuffled.length)) : 2
+          totalAdvancers = numGroups * advanceCount
+        }
         totalPlayersInKnockout = Math.pow(2, Math.ceil(Math.log2(totalAdvancers)))
         numKnockoutRounds = Math.ceil(Math.log2(totalPlayersInKnockout))
 
@@ -521,8 +525,12 @@ export default function CupTournaments({ defaultTab = 'active' }) {
       defaultFormats[0] = { startScore: 501, bestOf: 5, firstTo: 3 } // Group stage format (FT3)
 
       if (formData.type === 'world_cup' || formData.type === 'group_knockout' || formData.type === 'season' || formData.type === 'championship') {
-        const advanceCount = formData.advancePerGroup || 2
-        const totalAdvancers = numGroups * advanceCount
+        let advanceCount = formData.advancePerGroup || 2
+        let totalAdvancers = numGroups * advanceCount
+        if (formData.type === 'championship' && totalAdvancers < 4 && shuffled.length >= 4) {
+          advanceCount = numGroups === 1 ? Math.min(4, (newGroups[0]?.players?.length || shuffled.length)) : 2
+          totalAdvancers = numGroups * advanceCount
+        }
 
         totalPlayersInKnockout = Math.pow(2, Math.ceil(Math.log2(totalAdvancers)))
         numKnockoutRounds = Math.ceil(Math.log2(totalPlayersInKnockout))
@@ -624,7 +632,7 @@ export default function CupTournaments({ defaultTab = 'active' }) {
 
   const buildKnockoutMatches = (players, numRounds, startRoundId, cupName = '') => {
     const nameLower = String(cupName || '').toLowerCase()
-    const isSecretSanta = nameLower.includes('secret santa') || players.length >= 20
+    const isSecretSanta = nameLower.includes('secret santa')
 
     if (isSecretSanta) {
       numRounds = 5
