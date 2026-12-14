@@ -48,6 +48,10 @@ export default function CupTournaments({ defaultTab = 'active' }) {
   const [playerToAdd, setPlayerToAdd] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [cupPaymentModal, setCupPaymentModal] = useState(null)
+  const [showRandomDrawModal, setShowRandomDrawModal] = useState(false)
+  const [drawPool, setDrawPool] = useState([])
+  const [drawnGroups, setDrawnGroups] = useState([])
+  const [currentDrawnPlayer, setCurrentDrawnPlayer] = useState(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
   const [activeTab, setActiveTab] = useState(tabParam || defaultTab)
@@ -466,35 +470,36 @@ export default function CupTournaments({ defaultTab = 'active' }) {
 
       newMatches = buildKnockoutMatches(shuffled, numKnockoutRounds, 1, formData.name)
     }
-    else if (formData.type === 'groups' || formData.type === 'world_cup' || formData.type === 'group_knockout' || formData.type === 'season') {
-      const pPerG = formData.playersPerGroup
+    else if (formData.type === 'groups' || formData.type === 'world_cup' || formData.type === 'group_knockout' || formData.type === 'season' || formData.type === 'championship') {
+      const pPerG = formData.playersPerGroup || 4
       const numGroups = formData.numGroups || Math.ceil(shuffled.length / pPerG)
       const cupNameLower = String(formData.name || '').toLowerCase()
       const isJediOrPadawan = cupNameLower.includes('jedi') || cupNameLower.includes('padawan')
       // Jedi/Padawan cups: group-stage players play each other twice
       const iterations = isJediOrPadawan ? 2 : (formData.type === 'season' ? (formData.seasonIterations || 1) : 1)
 
-      // Assign players to groups
-      for (let i = 0; i < numGroups; i++) {
-        const groupPlayers = []
-        for (let j = i * pPerG; j < (i + 1) * pPerG && j < shuffled.length; j++) {
-          groupPlayers.push(shuffled[j])
+      const groupsToUse = drawnGroups.length > 0 ? drawnGroups : []
+      if (groupsToUse.length === 0) {
+        for (let i = 0; i < numGroups; i++) {
+          const groupPlayers = []
+          for (let j = i * pPerG; j < (i + 1) * pPerG && j < shuffled.length; j++) {
+            groupPlayers.push(shuffled[j])
+          }
+          groupsToUse.push({ id: String.fromCharCode(65 + i), players: groupPlayers })
         }
-        newGroups.push({
-          id: String.fromCharCode(65 + i), // A, B, C...
-          players: groupPlayers
-        })
+      }
+      newGroups = groupsToUse
 
-        // Generate round-robin matches for this group
-        // Stage 0 will be the group stage
+      newGroups.forEach(g => {
+        const groupPlayers = g.players || []
         for (let iter = 1; iter <= iterations; iter++) {
           for (let j = 0; j < groupPlayers.length; j++) {
             for (let k = j + 1; k < groupPlayers.length; k++) {
               newMatches.push({
-                id: `g_${newGroups[i].id}_${iter}_${j}_${k}`,
+                id: `g_${g.id}_${iter}_${j}_${k}`,
                 stage: 'groups',
                 iteration: iter,
-                group: newGroups[i].id,
+                group: g.id,
                 player1: groupPlayers[j],
                 player2: groupPlayers[k],
                 winner: null,
@@ -504,24 +509,26 @@ export default function CupTournaments({ defaultTab = 'active' }) {
             }
           }
         }
-      }
+      })
 
       defaultFormats[0] = { startScore: 501, bestOf: 5, firstTo: 3 } // Group stage format (FT3)
 
-      if (formData.type === 'world_cup' || formData.type === 'group_knockout' || formData.type === 'season') {
-        const advanceCount = formData.type === 'season' ? Math.max(1, Math.floor(4 / numGroups)) : (formData.type === 'group_knockout' ? (formData.advancePerGroup || 2) : 2)
-        const totalAdvancers = formData.type === 'season' ? 4 : numGroups * advanceCount
-
-        // If best 3rd is disabled, we only take the direct advancers and fill with Byes
-        const effectiveAdvancers = (formData.type === 'world_cup' && !formData.allowBestThird) ? totalAdvancers : totalAdvancers
+      if (formData.type === 'world_cup' || formData.type === 'group_knockout' || formData.type === 'season' || formData.type === 'championship') {
+        const advanceCount = formData.advancePerGroup || 2
+        const totalAdvancers = numGroups * advanceCount
 
         totalPlayersInKnockout = Math.pow(2, Math.ceil(Math.log2(totalAdvancers)))
-        const numExtraNeeded = totalPlayersInKnockout - (formData.type === 'season' ? 4 : totalAdvancers)
-
         numKnockoutRounds = Math.ceil(Math.log2(totalPlayersInKnockout))
 
         for (let r = 1; r <= numKnockoutRounds; r++) {
-          defaultFormats[r] = getFormatForRound(r, numKnockoutRounds)
+          if (formData.type === 'championship') {
+            if (r === numKnockoutRounds) defaultFormats[r] = { startScore: 501, bestOf: 21, firstTo: 11 }
+            else if (r === numKnockoutRounds - 1) defaultFormats[r] = { startScore: 501, bestOf: 11, firstTo: 6 }
+            else if (r === numKnockoutRounds - 2) defaultFormats[r] = { startScore: 501, bestOf: 9, firstTo: 5 }
+            else defaultFormats[r] = { startScore: 501, bestOf: 7, firstTo: 4 }
+          } else {
+            defaultFormats[r] = getFormatForRound(r, numKnockoutRounds)
+          }
         }
 
         // Build empty knockout bracket starting from round 1
@@ -1073,6 +1080,27 @@ export default function CupTournaments({ defaultTab = 'active' }) {
               >
                 📅 Season Cup
               </button>
+              <button
+                type="button"
+                className={`btn ${formData.type === 'championship' ? 'btn-primary' : 'btn-secondary'}`}
+                style={{ fontSize: '0.8rem', padding: '10px 5px', border: formData.type === 'championship' ? '2px solid #fbbf24' : 'none' }}
+                onClick={() => {
+                  setFormData({
+                    ...formData,
+                    name: 'Elite Arrows Championship 2027',
+                    entryFee: 4,
+                    prizePool: 170,
+                    type: 'championship',
+                    numGroups: Math.max(1, Math.ceil(selectedPlayers.length / 4)),
+                    playersPerGroup: 4,
+                    advancePerGroup: 2,
+                    allowBestThird: true,
+                  })
+                  setMatches([])
+                }}
+              >
+                🏆 Championship
+              </button>
             </div>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '8px' }}>
               {formData.type === 'knockout' && 'Standard single-elimination bracket. Losers are out instantly.'}
@@ -1080,6 +1108,7 @@ export default function CupTournaments({ defaultTab = 'active' }) {
               {formData.type === 'group_knockout' && 'Group stage followed by a knockout bracket for qualifiers.'}
               {formData.type === 'world_cup' && 'The professional format: Group stage followed by a knockout bracket for qualifiers.'}
               {formData.type === 'season' && '3-month season: Multiple round-robins followed by semi-finals and finals on a fixed date.'}
+              {formData.type === 'championship' && 'Official Elite Arrows Championship 2027 format: Group stage (BO5, 2 pts win + 1 pt/leg) + Knockout (R2 BO7, QF BO9, SF BO11, Final FT11) with live 1-by-1 random draw.'}
             </p>
           </div>
 
@@ -1337,8 +1366,27 @@ export default function CupTournaments({ defaultTab = 'active' }) {
           )}
 
           {selectedPlayers.length >= 2 && (
-            <button className="btn btn-primary btn-block" style={{ marginTop: '20px' }} onClick={generateTournament}>
-              Generate Bracket
+            <button
+              className="btn btn-primary btn-block"
+              style={{ marginTop: '20px', background: formData.type === 'championship' ? 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)' : '', color: formData.type === 'championship' ? '#000' : '' }}
+              onClick={() => {
+                if (formData.type === 'championship') {
+                  const shuffled = [...selectedPlayers].sort(() => Math.random() - 0.5)
+                  const numGroups = Math.max(1, Math.ceil(shuffled.length / 4))
+                  const initialGroups = []
+                  for (let i = 0; i < numGroups; i++) {
+                    initialGroups.push({ id: String.fromCharCode(65 + i), players: [] })
+                  }
+                  setDrawPool(shuffled)
+                  setDrawnGroups(initialGroups)
+                  setCurrentDrawnPlayer(null)
+                  setShowRandomDrawModal(true)
+                } else {
+                  generateTournament()
+                }
+              }}
+            >
+              {formData.type === 'championship' ? '🎲 Start 1-by-1 Live Random Draw' : 'Generate Bracket'}
             </button>
           )}
 
@@ -1939,6 +1987,100 @@ export default function CupTournaments({ defaultTab = 'active' }) {
                 {isSubmitting ? 'Swapping...' : 'Perform Swap'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {showRandomDrawModal && (
+        <div className="modal-overlay">
+          <div className="modal-content glass" style={{ maxWidth: '650px', maxHeight: '85vh', overflowY: 'auto' }}>
+            <h3 className="text-gradient" style={{ marginBottom: '10px', fontSize: '1.6rem', textAlign: 'center' }}>🎲 Championship 2027: Live 1-by-1 Random Draw</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', marginBottom: '20px' }}>
+              Drawing players one by one into Championship groups. {drawPool.length} players remaining in the draw drum.
+            </p>
+
+            {currentDrawnPlayer && (
+              <div style={{ background: 'rgba(251, 191, 36, 0.12)', border: '1px solid rgba(251, 191, 36, 0.4)', padding: '16px', borderRadius: '12px', textAlign: 'center', marginBottom: '20px' }}>
+                <div style={{ fontSize: '0.75rem', color: '#fbbf24', fontWeight: 800, textTransform: 'uppercase' }}>🎯 Just Drawn:</div>
+                <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'white', marginTop: '4px' }}>
+                  {allUsers.find(u => u.id === currentDrawnPlayer)?.username || 'Player'}
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '15px', marginBottom: '24px' }}>
+              {drawnGroups.map(g => (
+                <div key={g.id} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
+                  <div style={{ fontWeight: 900, color: 'var(--accent-cyan)', fontSize: '0.9rem', marginBottom: '10px', borderBottom: '1px solid var(--border)', paddingBottom: '6px' }}>
+                    GROUP {g.id} ({g.players.length}/4)
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minHeight: '110px' }}>
+                    {g.players.map((pid, idx) => (
+                      <div key={pid} style={{ fontSize: '0.85rem', background: 'rgba(255,255,255,0.05)', padding: '6px 10px', borderRadius: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span>{idx + 1}. {allUsers.find(u => u.id === pid)?.username || 'Player'}</span>
+                        <span style={{ color: 'var(--success)', fontWeight: 800, fontSize: '0.8rem' }}>✓</span>
+                      </div>
+                    ))}
+                    {g.players.length === 0 && <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontStyle: 'italic' }}>Group is empty</span>}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              {drawPool.length > 0 ? (
+                <>
+                  <button
+                    className="btn btn-primary"
+                    style={{ flex: 1, padding: '14px', fontWeight: 800, background: 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)', color: '#000' }}
+                    onClick={() => {
+                      const next = drawPool[0]
+                      const remaining = drawPool.slice(1)
+                      const targetGroup = [...drawnGroups].sort((a, b) => a.players.length - b.players.length)[0]
+                      if (targetGroup && targetGroup.players.length < 4) {
+                        targetGroup.players.push(next)
+                      }
+                      setDrawPool(remaining)
+                      setCurrentDrawnPlayer(next)
+                    }}
+                  >
+                    🎲 Draw Next Player ({drawPool.length} left)
+                  </button>
+                  <button
+                    className="btn btn-secondary"
+                    style={{ padding: '14px', fontWeight: 800 }}
+                    onClick={() => {
+                      let pool = [...drawPool]
+                      let groups = JSON.parse(JSON.stringify(drawnGroups))
+                      while (pool.length > 0) {
+                        const next = pool.shift()
+                        const target = groups.sort((a, b) => a.players.length - b.players.length)[0]
+                        if (target) target.players.push(next)
+                      }
+                      setDrawPool([])
+                      setDrawnGroups(groups)
+                    }}
+                  >
+                    ⚡ Auto-Draw All
+                  </button>
+                </>
+              ) : (
+                <button
+                  className="btn btn-primary btn-block"
+                  style={{ padding: '16px', fontWeight: 900, background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' }}
+                  onClick={() => {
+                    setShowRandomDrawModal(false)
+                    generateTournament()
+                  }}
+                >
+                  🚀 Confirm Draw & Generate Championship Bracket
+                </button>
+              )}
+            </div>
+
+            <button className="btn btn-secondary btn-block" style={{ marginTop: '12px' }} onClick={() => setShowRandomDrawModal(false)}>
+              Cancel
+            </button>
           </div>
         </div>
       )}
