@@ -245,10 +245,6 @@ function StartupSplash({ children }) {
   const [completed, setCompleted] = useState(false)
 
   useEffect(() => {
-    setMinElapsed(false)
-    setShowHelp(false)
-    setMaxElapsed(false)
-    setCompleted(false)
     const minTimer = setTimeout(() => setMinElapsed(true), MIN_SPLASH_MS)
     const helpTimer = setTimeout(() => setShowHelp(true), SHOW_HELP_MS)
     const maxTimer = setTimeout(() => setMaxElapsed(true), MAX_SPLASH_MS)
@@ -257,7 +253,7 @@ function StartupSplash({ children }) {
       clearTimeout(helpTimer)
       clearTimeout(maxTimer)
     }
-  }, [isAuthenticated, user?.id])
+  }, [])
 
   // Each flag flips when its Firestore listener responds, including for empty
   // collections and permission errors. That means the splash no longer ends
