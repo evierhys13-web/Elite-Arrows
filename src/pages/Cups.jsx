@@ -1993,32 +1993,32 @@ export default function CupTournaments({ defaultTab = 'active' }) {
 
       {showRandomDrawModal && (
         <div className="modal-overlay">
-          <div className="modal-content glass" style={{ maxWidth: '650px', maxHeight: '85vh', overflowY: 'auto' }}>
-            <h3 className="text-gradient" style={{ marginBottom: '10px', fontSize: '1.6rem', textAlign: 'center' }}>🎲 Championship 2027: Live 1-by-1 Random Draw</h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', marginBottom: '20px' }}>
-              Drawing players one by one into Championship groups. {drawPool.length} players remaining in the draw drum.
+          <div className="modal-content glass" style={{ maxWidth: '960px', width: '92vw', maxHeight: '90vh', overflowY: 'auto' }}>
+            <h3 className="text-gradient" style={{ marginBottom: '10px', fontSize: '1.8rem', textAlign: 'center' }}>🎲 Championship 2027: Live 1-by-1 Random Draw</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', textAlign: 'center', marginBottom: '20px' }}>
+              Drawing players one by one into Championship groups. <strong style={{ color: 'var(--accent-cyan)' }}>{drawPool.length} players</strong> remaining in the draw drum.
             </p>
 
             {currentDrawnPlayer && (
-              <div style={{ background: 'rgba(251, 191, 36, 0.12)', border: '1px solid rgba(251, 191, 36, 0.4)', padding: '16px', borderRadius: '12px', textAlign: 'center', marginBottom: '20px' }}>
-                <div style={{ fontSize: '0.75rem', color: '#fbbf24', fontWeight: 800, textTransform: 'uppercase' }}>🎯 Just Drawn:</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'white', marginTop: '4px' }}>
+              <div style={{ background: 'rgba(251, 191, 36, 0.12)', border: '1px solid rgba(251, 191, 36, 0.4)', padding: '18px', borderRadius: '12px', textAlign: 'center', marginBottom: '24px' }}>
+                <div style={{ fontSize: '0.8rem', color: '#fbbf24', fontWeight: 800, textTransform: 'uppercase' }}>🎯 Just Drawn:</div>
+                <div style={{ fontSize: '1.6rem', fontWeight: 900, color: 'white', marginTop: '4px' }}>
                   {allUsers.find(u => u.id === currentDrawnPlayer)?.username || 'Player'}
                 </div>
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '15px', marginBottom: '24px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '28px' }}>
               {drawnGroups.map(g => (
                 <div key={g.id} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px' }}>
-                  <div style={{ fontWeight: 900, color: 'var(--accent-cyan)', fontSize: '0.9rem', marginBottom: '10px', borderBottom: '1px solid var(--border)', paddingBottom: '6px' }}>
+                  <div style={{ fontWeight: 900, color: 'var(--accent-cyan)', fontSize: '0.95rem', marginBottom: '10px', borderBottom: '1px solid var(--border)', paddingBottom: '6px' }}>
                     GROUP {g.id} ({g.players.length}/4)
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minHeight: '110px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minHeight: '120px' }}>
                     {g.players.map((pid, idx) => (
-                      <div key={pid} style={{ fontSize: '0.85rem', background: 'rgba(255,255,255,0.05)', padding: '6px 10px', borderRadius: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div key={pid} style={{ fontSize: '0.85rem', background: 'rgba(255,255,255,0.05)', padding: '8px 10px', borderRadius: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span>{idx + 1}. {allUsers.find(u => u.id === pid)?.username || 'Player'}</span>
-                        <span style={{ color: 'var(--success)', fontWeight: 800, fontSize: '0.8rem' }}>✓</span>
+                        <span style={{ color: 'var(--success)', fontWeight: 800, fontSize: '0.85rem' }}>✓</span>
                       </div>
                     ))}
                     {g.players.length === 0 && <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontStyle: 'italic' }}>Group is empty</span>}
