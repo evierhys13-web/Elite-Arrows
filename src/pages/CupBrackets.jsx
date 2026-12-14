@@ -351,6 +351,84 @@ export default function CupBracket() {
     return `ROUND ${round}`
   }
 
+  const handleRandomDrawForRound = async (targetRound) => {
+    if (!isAdmin || !cup) return
+    const matches = [...(cup.matches || [])]
+    const prevRoundMatches = matches.filter(m => m.round === targetRound - 1 && m.stage === 'knockout')
+
+    const allPrevComplete = prevRoundMatches.length > 0 && prevRoundMatches.every(m => m.winner)
+    if (!allPrevComplete) {
+      return showToast?.('Previous round is not fully complete yet!', 'warning')
+    }
+
+    if (!window.confirm(`Perform random draw for ${getRoundName(targetRound)}? This will randomly pair up the winners from the previous round.`)) return
+
+    try {
+      const winners = prevRoundMatches.map(m => m.winner).filter(Boolean)
+      const shuffledWinners = [...winners].sort(() => Math.random() - 0.5)
+
+      const targetMatches = matches.filter(m => m.round === targetRound && m.stage === 'knockout')
+
+      let winnerIdx = 0
+      targetMatches.forEach(tm => {
+        const p1 = shuffledWinners[winnerIdx++] || null
+        const p2 = (winnerIdx < shuffledWinners.length) ? shuffledWinners[winnerIdx++] : (p1 ? 'BYE' : null)
+
+        const mIdx = matches.findIndex(m => String(m.id) === String(tm.id))
+        if (mIdx !== -1) {
+          const isBye = p1 && (!p2 || p2 === 'BYE')
+          matches[mIdx] = {
+            ...matches[mIdx],
+            player1: p1,
+            player2: p2,
+            winner: isBye ? p1 : null,
+            score1: isBye ? 1 : null,
+            score2: isBye ? 0 : null
+          }
+        }
+      })
+
+      const cupRef = doc(db, 'cups', String(cup.id))
+      await setDoc(cupRef, { matches, currentRound: targetRound }, { merge: true })
+
+      const newFixtures = matches.filter(m => m.round === targetRound && m.player1 && m.player2 && m.player2 !== 'BYE').map(m => {
+        const format = cup.roundFormats?.[targetRound] || { startScore: 501, bestOf: 3, firstTo: 2 }
+        return {
+          id: Date.now() + Math.random(),
+          cupId: cup.id,
+          cupName: cup.name,
+          startScore: format.startScore || 501,
+          bestOf: format.bestOf || 3,
+          firstTo: format.firstTo || Math.ceil((format.bestOf || 3) / 2),
+          player1: getPlayerName(m.player1),
+          player1Id: m.player1,
+          player2: getPlayerName(m.player2),
+          player2Id: m.player2,
+          matchId: m.id,
+          round: targetRound,
+          stage: 'knockout',
+          group: null,
+          date: '',
+          time: '',
+          scheduledBy: m.player1,
+          status: 'accepted',
+          proposalStatus: 'accepted',
+          createdAt: new Date().toISOString()
+        }
+      })
+
+      const batch = writeBatch(db)
+      newFixtures.forEach(f => batch.set(doc(db, 'fixtures', String(f.id)), f))
+      await batch.commit()
+
+      showToast?.(`Random draw for ${getRoundName(targetRound)} completed successfully!`, 'success')
+      triggerDataRefresh('all')
+      setRefreshKey(prev => prev + 1)
+    } catch (e) {
+      showToast?.('Error performing random draw: ' + e.message, 'error')
+    }
+  }
+
   const rounds = []
   for (let i = 1; i <= totalRounds; i++) {
     rounds.push(i)
@@ -1268,6 +1346,9 @@ export default function CupBracket() {
             const isComplete = roundData.matches.every(m => m.winner)
             const isActive = !isComplete && roundData.matches.some(m => m.player1 && m.player2)
             const isFinal = roundData.round === totalRounds
+            const prevRoundData = roundsData.find(r => r.round === roundData.round - 1)
+            const isPrevComplete = prevRoundData ? prevRoundData.matches.every(m => m.winner) : true
+            const needsDraw = roundData.matches.some(m => !m.player1 || !m.player2)
 
             return (
               <div key={roundData.round} className="cup-bracket-round" style={{ display: 'flex', alignItems: 'center' }}>
@@ -1275,7 +1356,16 @@ export default function CupBracket() {
                   minWidth: '220px',
                   padding: '0 12px'
                 }}>
-                  <div style={{ 
+                  {isAdmin && roundData.round > 1 && isPrevComplete && needsDraw && (
+                    <button
+                      className="btn btn-primary btn-sm btn-block"
+                      style={{ marginBottom: '12px', background: 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)', color: '#000', fontWeight: 900, fontSize: '0.75rem' }}
+                      onClick={() => handleRandomDrawForRound(roundData.round)}
+                    >
+                      🎲 Draw {getRoundName(roundData.round)}
+                    </button>
+                  )}
+                  <div style={{
                     textAlign: 'center',
                     marginBottom: '24px',
                     padding: '12px',
