@@ -239,25 +239,17 @@ function StartupSplash({ children }) {
     cupsLoaded,
     adminDataLoaded
   } = useAuth()
-  const [minElapsed, setMinElapsed] = useState(false)
-  const [showHelp, setShowHelp] = useState(false)
-  const [maxElapsed, setMaxElapsed] = useState(false)
-  const [completed, setCompleted] = useState(false)
+  const [completed, setCompleted] = useState(() => sessionStorage.getItem('eliteArrowsSplashDone') === 'true')
 
   useEffect(() => {
-    const minTimer = setTimeout(() => setMinElapsed(true), MIN_SPLASH_MS)
-    const helpTimer = setTimeout(() => setShowHelp(true), SHOW_HELP_MS)
-    const maxTimer = setTimeout(() => setMaxElapsed(true), MAX_SPLASH_MS)
-    return () => {
-      clearTimeout(minTimer)
-      clearTimeout(helpTimer)
-      clearTimeout(maxTimer)
-    }
-  }, [])
+    if (completed) return
+    const timer = setTimeout(() => {
+      setCompleted(true)
+      sessionStorage.setItem('eliteArrowsSplashDone', 'true')
+    }, 2000)
+    return () => clearTimeout(timer)
+  }, [completed])
 
-  // Each flag flips when its Firestore listener responds, including for empty
-  // collections and permission errors. That means the splash no longer ends
-  // while results, fixtures, cups or settings are still arriving.
   const checks = [
     { id: 'account', ready: !loading },
     { id: 'roster', ready: usersLoaded },
@@ -269,8 +261,6 @@ function StartupSplash({ children }) {
     { id: 'cups', ready: cupsLoaded }
   ]
 
-  // An unauthenticated visitor only needs the auth handshake and news; the
-  // league collections do not exist for them until they sign in.
   const required = isAuthenticated
     ? ['account', 'roster', 'results', 'seasons', 'fixtures', 'settings', 'news', 'cups']
     : ['account', 'news']
@@ -279,24 +269,25 @@ function StartupSplash({ children }) {
   const progress = Math.round((resolved / activeChecks.length) * 100)
   const pending = activeChecks.find(c => !c.ready)
   const statusLabel = pending ? SPLASH_STATUS[pending.id] : 'Finalising the lineup'
-  const ready = maxElapsed || (minElapsed && resolved === activeChecks.length)
+  const ready = resolved === activeChecks.length
 
-  // Once every gate passes, run the bar to 100% and keep the splash up long
-  // enough for that fill to be seen before rendering the app.
   useEffect(() => {
-    if (!ready) return
-    const timer = setTimeout(() => setCompleted(true), COMPLETE_HOLD_MS)
-    return () => clearTimeout(timer)
-  }, [ready, isAuthenticated, user?.id])
+    if (ready && !completed) {
+      const timer = setTimeout(() => {
+        setCompleted(true)
+        sessionStorage.setItem('eliteArrowsSplashDone', 'true')
+      }, 250)
+      return () => clearTimeout(timer)
+    }
+  }, [ready, completed])
 
-  if (completed) return children
+  if (completed || sessionStorage.getItem('eliteArrowsSplashDone') === 'true') return children
 
   return (
     <LoadingScreen
       testID="startup-splash"
       progress={ready ? 100 : progress}
       label={ready ? 'Ready' : statusLabel}
-      showRefresh={showHelp && !ready}
     />
   )
 }

@@ -328,16 +328,16 @@ export function AuthProvider({ children }) {
   // Flips true the moment the news snapshot arrives, even if the collection is
   // empty. Length alone can't signal readiness - an account with no posts
   // would never look "loaded" and hold the splash open until the timeout.
-  const [newsLoaded, setNewsLoaded] = useState(false);
+  const [newsLoaded, setNewsLoaded] = useState(() => Boolean(localStorage.getItem("eliteArrowsNews")));
   // One flag per shared collection so the startup splash can wait for real
   // snapshot arrivals (even for empty collections) instead of guessing from
   // array lengths or only waiting for "some" data.
-  const [usersLoaded, setUsersLoaded] = useState(false);
-  const [resultsLoaded, setResultsLoaded] = useState(false);
-  const [fixturesLoaded, setFixturesLoaded] = useState(false);
-  const [seasonsLoaded, setSeasonsLoaded] = useState(false);
-  const [cupsLoaded, setCupsLoaded] = useState(false);
-  const [adminDataLoaded, setAdminDataLoaded] = useState(false);
+  const [usersLoaded, setUsersLoaded] = useState(() => Boolean(localStorage.getItem("eliteArrowsUsers")));
+  const [resultsLoaded, setResultsLoaded] = useState(() => Boolean(localStorage.getItem("eliteArrowsResults")));
+  const [fixturesLoaded, setFixturesLoaded] = useState(() => Boolean(localStorage.getItem("eliteArrowsFixtures")));
+  const [seasonsLoaded, setSeasonsLoaded] = useState(() => Boolean(localStorage.getItem("eliteArrowsSeasons")));
+  const [cupsLoaded, setCupsLoaded] = useState(() => Boolean(localStorage.getItem("eliteArrowsCups")));
+  const [adminDataLoaded, setAdminDataLoaded] = useState(() => Boolean(localStorage.getItem("eliteArrowsAdminData")));
   const [showSeasonOneWelcome, setShowSeasonOneWelcome] = useState(false);
   const [pendingGameInvite, setPendingGameInvite] = useState(null);
   const unsubscribeRef = useRef(null);
