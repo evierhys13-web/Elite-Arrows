@@ -348,14 +348,40 @@ export default function CupTournaments({ defaultTab = 'active' }) {
         const round1Matches = knockoutMatches.filter(m => m.round === 1)
         let mIdx = 0
 
-        for (let g = 0; g < numGroups; g += 2) {
-          const g1 = String.fromCharCode(65 + g)
-          const g2 = (g + 1 < numGroups) ? String.fromCharCode(65 + g + 1) : null
-          if (g2) {
-            if (round1Matches[mIdx]) { round1Matches[mIdx].sourceP1 = { group: g1, position: 1 }; round1Matches[mIdx].sourceP2 = { group: g2, position: 2 }; mIdx++ }
-            if (round1Matches[mIdx]) { round1Matches[mIdx].sourceP1 = { group: g2, position: 1 }; round1Matches[mIdx].sourceP2 = { group: g1, position: 2 }; mIdx++ }
-          } else {
-            if (round1Matches[mIdx]) { round1Matches[mIdx].sourceP1 = { group: g1, position: 1 }; round1Matches[mIdx].sourceP2 = { group: g1, position: 2 }; mIdx++ }
+        if (cupData.type === 'season' && numGroups === 1) {
+          if (round1Matches[0]) {
+            round1Matches[0].sourceP1 = { group: 'A', position: 1 }
+            round1Matches[0].sourceP2 = { group: 'A', position: 4 }
+          }
+          if (round1Matches[1]) {
+            round1Matches[1].sourceP1 = { group: 'A', position: 2 }
+            round1Matches[1].sourceP2 = { group: 'A', position: 3 }
+          }
+        } else {
+          for (let g = 0; g < numGroups; g += 2) {
+            const g1 = String.fromCharCode(65 + g)
+            const g2 = (g + 1 < numGroups) ? String.fromCharCode(65 + g + 1) : null
+            if (g2) {
+              if (round1Matches[mIdx]) { round1Matches[mIdx].sourceP1 = { group: g1, position: 1 }; round1Matches[mIdx].sourceP2 = { group: g2, position: 2 }; mIdx++ }
+              if (round1Matches[mIdx]) { round1Matches[mIdx].sourceP1 = { group: g2, position: 1 }; round1Matches[mIdx].sourceP2 = { group: g1, position: 2 }; mIdx++ }
+            } else {
+              if (round1Matches[mIdx]) { round1Matches[mIdx].sourceP1 = { group: g1, position: 1 }; round1Matches[mIdx].sourceP2 = { group: g1, position: 2 }; mIdx++ }
+            }
+          }
+        }
+
+        if (cupData.type === 'group_knockout' || ((cupData.type === 'world_cup' || cupData.type === 'championship') && cupData.allowBestThird !== false) || cupData.type === 'season') {
+          const emptySlots = []
+          round1Matches.forEach((m) => {
+            if (!m.sourceP1) emptySlots.push({ match: m, target: 'sourceP1' })
+            if (!m.sourceP2) emptySlots.push({ match: m, target: 'sourceP2' })
+          })
+          const extraNeeded = cupData.type === 'season'
+            ? Math.max(0, 4 - (numGroups * Math.min(advanceCount, 2)))
+            : Math.max(0, totalPlayersInKnockout - (numGroups * advanceCount))
+          for (let i = 0; i < extraNeeded && i < emptySlots.length; i++) {
+            const { match, target } = emptySlots[i]
+            match[target] = { bestExtra: true, position: i + 1 }
           }
         }
 
@@ -594,7 +620,7 @@ export default function CupTournaments({ defaultTab = 'active' }) {
         }
 
         // 3. Assign best next-placed players to fill remaining bracket spots (if enabled or season)
-        if (formData.type === 'group_knockout' || (formData.type === 'world_cup' && formData.allowBestThird) || formData.type === 'season') {
+        if (formData.type === 'group_knockout' || ((formData.type === 'world_cup' || formData.type === 'championship') && formData.allowBestThird !== false) || formData.type === 'season') {
           // Find all empty slots (P1 or P2) in knockout round 1
           const emptySlots = []
           round1Matches.forEach((m) => {
@@ -602,7 +628,9 @@ export default function CupTournaments({ defaultTab = 'active' }) {
             if (!m.sourceP2) emptySlots.push({ match: m, target: 'sourceP2' })
           })
 
-          const extraNeeded = formData.type === 'season' ? (4 - (numGroups * Math.min(advanceCount, 2))) : numExtraNeeded
+          const extraNeeded = formData.type === 'season'
+            ? Math.max(0, 4 - (numGroups * Math.min(advanceCount, 2)))
+            : Math.max(0, totalPlayersInKnockout - (numGroups * advanceCount))
 
           for (let i = 0; i < extraNeeded && i < emptySlots.length; i++) {
             const { match, target } = emptySlots[i]

@@ -264,7 +264,9 @@ export default function CupBracket() {
       }
     })
 
-    const numThirdNeeded = 4 // Fixed at Top 4 as per specific league rules
+    const round1Knockout = (cup.matches || []).filter(m => m && m.stage === 'knockout' && m.round === 1)
+    const knockoutSlots = round1Knockout.length * 2
+    const numThirdNeeded = hasKnockout ? Math.max(0, knockoutSlots - (Object.keys(standings).length * advanceCount)) : 0
 
     const sortedThirdPlaced = extraPlaced.sort((a, b) => (b.points - a.points) || (b.legsFor - b.legsAgainst) - (a.legsFor - a.legsAgainst) || (b.legsFor - a.legsFor))
 
@@ -1147,7 +1149,7 @@ export default function CupBracket() {
           }}>
             <h2 style={{ fontSize: '1.2rem', fontWeight: 900, letterSpacing: '2px', color: 'white' }}>GROUP STANDINGS</h2>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              {isWorldCup ? (cup.allowBestThird !== false ? 'Top 2 + Best 3rd Placed Advance' : 'Top 2 Advance to Knockout') : isGroupKnockout ? (cup.allowBestThird !== false ? `Top ${cup.advancePerGroup || 2} + Best Next-Placed Advance` : `Top ${cup.advancePerGroup || 2} Advance to Knockout`) : `Top ${cup.advancePerGroup || 2} Advance to Knockout`}
+              {(isWorldCupOrGroupKO) ? (cup.allowBestThird !== false && numThirdNeeded > 0 ? `Top ${advanceCount} + Best ${numThirdNeeded} Next-Placed Advance` : `Top ${advanceCount} Advance to Knockout`) : `Top ${cup.advancePerGroup || 2} Advance to Knockout`}
             </div>
           </div>
 
