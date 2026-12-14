@@ -37,7 +37,9 @@ export default function Auth() {
   }
 
   if (isAuthenticated) {
-    navigate('/home')
+    const target = sessionStorage.getItem('eliteArrowsRedirect') || '/home'
+    sessionStorage.removeItem('eliteArrowsRedirect')
+    navigate(target)
     return null
   }
 
@@ -117,7 +119,9 @@ export default function Auth() {
       if (isSignUp) {
         navigate('/welcome')
       } else {
-        navigate('/home')
+        const redirectUrl = sessionStorage.getItem('eliteArrowsRedirect') || '/home'
+        sessionStorage.removeItem('eliteArrowsRedirect')
+        navigate(redirectUrl)
       }
     } catch (err) {
       setError(err.message)

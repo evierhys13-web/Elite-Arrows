@@ -307,6 +307,9 @@ function ProtectedRoute({ children }) {
   }
 
   if (!isAuthenticated) {
+    if (location.pathname !== '/auth' && location.pathname !== '/' && location.pathname !== '/home') {
+      sessionStorage.setItem('eliteArrowsRedirect', location.pathname + location.search)
+    }
     return <Navigate to="/auth" replace />
   }
 
@@ -338,6 +341,9 @@ function SubscribedRoute({ children }) {
   }
 
   if (!isAuthenticated) {
+    if (location.pathname !== '/auth' && location.pathname !== '/' && location.pathname !== '/home') {
+      sessionStorage.setItem('eliteArrowsRedirect', location.pathname + location.search)
+    }
     return <Navigate to="/auth" replace />
   }
 
@@ -463,6 +469,9 @@ function AdminRoute({ children }) {
   }
 
   if (!isAuthenticated) {
+    if (location.pathname !== '/auth' && location.pathname !== '/' && location.pathname !== '/home') {
+      sessionStorage.setItem('eliteArrowsRedirect', location.pathname + location.search)
+    }
     return <Navigate to="/auth" replace />
   }
 
