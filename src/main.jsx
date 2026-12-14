@@ -127,6 +127,23 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import { Capacitor } from '@capacitor/core'
+import { App as CapApp } from '@capacitor/app'
+
+if (typeof window !== 'undefined' && window.Capacitor && Capacitor.isNativePlatform()) {
+  CapApp.getLaunchUrl().then(result => {
+    if (result && result.url && !sessionStorage.getItem('eliteArrowsDeepLinkHandled')) {
+      try {
+        const parsed = new URL(result.url)
+        const targetPath = parsed.pathname + parsed.search
+        if (targetPath && targetPath !== '/' && targetPath !== '/index.html' && targetPath !== '/home') {
+          sessionStorage.setItem('eliteArrowsDeepLinkHandled', 'true')
+          window.location.href = result.url
+        }
+      } catch (e) {}
+    }
+  }).catch(() => {})
+}
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
