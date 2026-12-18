@@ -84,9 +84,15 @@ export default function Tournaments() {
   const fetchManualEntries = async () => {
     try {
       const snap = await getDocs(collection(db, 'tournament_manual_entries'))
-      setManualEntries(snap.docs.map(d => ({ id: d.id, ...d.data() })))
+      const cloudEntries = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      setManualEntries(cloudEntries)
+      localStorage.setItem('eliteArrowsTournamentManualEntries', JSON.stringify(cloudEntries))
     } catch (err) {
-      console.error(err)
+      console.warn('Firestore fetch manual entries failed, loading from localStorage:', err)
+      const local = localStorage.getItem('eliteArrowsTournamentManualEntries')
+      if (local) {
+        try { setManualEntries(JSON.parse(local)) } catch (e) {}
+      }
     }
   }
 
@@ -158,33 +164,48 @@ export default function Tournaments() {
       showToast('Please select a player', 'error')
       return
     }
-    try {
-      const entryId = `manual_${manualForm.userId}`
-      await setDoc(doc(db, 'tournament_manual_entries', entryId), {
-        userId: manualForm.userId,
-        wins: Number(manualForm.wins) || 0,
-        podiums23: Number(manualForm.podiums23) || 0,
-        participations: Number(manualForm.participations) || 0,
-        count180s: Number(manualForm.count180s) || 0,
-        count170s: Number(manualForm.count170s) || 0,
-        bonusPoints: Number(manualForm.bonusPoints) || 0,
-        updatedAt: new Date().toISOString()
-      }, { merge: true })
-      showToast('Manual leaderboard entry saved!', 'success')
-      setManualForm({ userId: '', wins: '0', podiums23: '0', participations: '1', count180s: '0', count170s: '0', bonusPoints: '0' })
-      fetchManualEntries()
-    } catch (err) {
-      showToast('Error saving manual entry: ' + err.message, 'error')
+    const entryId = `manual_${manualForm.userId}`
+    const newEntry = {
+      id: entryId,
+      userId: manualForm.userId,
+      wins: Number(manualForm.wins) || 0,
+      podiums23: Number(manualForm.podiums23) || 0,
+      participations: Number(manualForm.participations) || 0,
+      count180s: Number(manualForm.count180s) || 0,
+      count170s: Number(manualForm.count170s) || 0,
+      bonusPoints: Number(manualForm.bonusPoints) || 0,
+      updatedAt: new Date().toISOString()
     }
+
+    setManualEntries(prev => {
+      const filtered = prev.filter(item => item.id !== entryId)
+      const updated = [...filtered, newEntry]
+      localStorage.setItem('eliteArrowsTournamentManualEntries', JSON.stringify(updated))
+      return updated
+    })
+
+    try {
+      await setDoc(doc(db, 'tournament_manual_entries', entryId), newEntry, { merge: true })
+      showToast('Manual leaderboard entry saved!', 'success')
+    } catch (err) {
+      console.warn('Firestore write failed, saved locally:', err)
+      showToast('Manual entry saved locally!', 'success')
+    }
+
+    setManualForm({ userId: '', wins: '0', podiums23: '0', participations: '1', count180s: '0', count170s: '0', bonusPoints: '0' })
   }
 
   const deleteManualEntry = async (id) => {
+    setManualEntries(prev => {
+      const updated = prev.filter(item => item.id !== id)
+      localStorage.setItem('eliteArrowsTournamentManualEntries', JSON.stringify(updated))
+      return updated
+    })
     try {
       await deleteDoc(doc(db, 'tournament_manual_entries', id))
       showToast('Manual entry removed', 'info')
-      fetchManualEntries()
     } catch (e) {
-      showToast('Error removing entry', 'error')
+      showToast('Manual entry removed locally', 'info')
     }
   }
 

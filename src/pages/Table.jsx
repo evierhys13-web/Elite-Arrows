@@ -259,75 +259,80 @@ export default function Table() {
 
   const saveAdminAdjustments = async () => {
     if (!editingManual) return;
-    const targetId = editingManual.id;
+    try {
+      const targetId = editingManual.id;
 
-    // 1. Handle Division Change
-    const newDiv = manualForm.division;
-    if (newDiv !== editingManual.division) {
-      if (selectedSeason === (adminData?.currentSeason || "Elite Arrows Season 6")) {
-        // Update live division
+      // 1. Handle Division Change
+      const newDiv = manualForm.division;
+      if (newDiv !== editingManual.division) {
+        if (selectedSeason === (adminData?.currentSeason || "Elite Arrows Season 6")) {
+          // Update live division
+          await setDoc(
+            doc(db, "users", targetId),
+            { division: newDiv },
+            { merge: true },
+          );
+        } else {
+          // Update staged division for selected season
+          const seasonDoc = seasons.find((s) => s.name === selectedSeason);
+          if (seasonDoc) {
+            const stagedDivisions = { ...(seasonDoc.stagedDivisions || {}) };
+            if (newDiv === "Unassigned") {
+              delete stagedDivisions[targetId];
+            } else {
+              stagedDivisions[targetId] = newDiv;
+            }
+            await setDoc(
+              doc(db, "seasons", seasonDoc.id),
+              { stagedDivisions },
+              { merge: true },
+            );
+          }
+        }
+      }
+
+      // 2. Handle Manual Stats
+      const defaultStats = {
+        played: 0,
+        wins: 0,
+        draws: 0,
+        losses: 0,
+        points: 0,
+        legsWon: 0,
+        legsLost: 0,
+      };
+      const hasChanges = Object.keys(defaultStats).some((k) => {
+        const v = Number(manualForm[k]) || 0;
+        const existing = (editingManual.manualStats || {})[k];
+        return v !== (existing ?? editingManual.stats[k]);
+      });
+
+      if (!hasChanges) {
         await setDoc(
           doc(db, "users", targetId),
-          { division: newDiv },
+          { manualStats: null },
           { merge: true },
         );
       } else {
-        // Update staged division for selected season
-        const seasonDoc = seasons.find((s) => s.name === selectedSeason);
-        if (seasonDoc) {
-          const stagedDivisions = { ...(seasonDoc.stagedDivisions || {}) };
-          if (newDiv === "Unassigned") {
-            delete stagedDivisions[targetId];
-          } else {
-            stagedDivisions[targetId] = newDiv;
-          }
-          await setDoc(
-            doc(db, "seasons", seasonDoc.id),
-            { stagedDivisions },
-            { merge: true },
-          );
-        }
+        const payload = {};
+        Object.keys(defaultStats).forEach((k) => {
+          payload[k] = Number(manualForm[k]) || 0;
+        });
+        await setDoc(
+          doc(db, "users", targetId),
+          { manualStats: payload },
+          { merge: true },
+        );
       }
+
+      showToast("Adjustments saved successfully", "success");
+      setEditingManual(null);
+      triggerDataRefresh("all");
+      setRefreshKey((prev) => prev + 1);
+    } catch (err) {
+      console.error("Save manual entry error:", err);
+      showToast("Error saving manual entry: " + err.message, "error");
     }
-
-    // 2. Handle Manual Stats
-    const defaultStats = {
-      played: 0,
-      wins: 0,
-      draws: 0,
-      losses: 0,
-      points: 0,
-      legsWon: 0,
-      legsLost: 0,
-    };
-    const hasChanges = Object.keys(defaultStats).some((k) => {
-      const v = Number(manualForm[k]) || 0;
-      const existing = (editingManual.manualStats || {})[k];
-      return v !== (existing ?? editingManual.stats[k]);
-    });
-
-    if (!hasChanges) {
-      await setDoc(
-        doc(db, "users", targetId),
-        { manualStats: null },
-        { merge: true },
-      );
-    } else {
-      const payload = {};
-      Object.keys(defaultStats).forEach((k) => {
-        payload[k] = Number(manualForm[k]) || 0;
-      });
-      await setDoc(
-        doc(db, "users", targetId),
-        { manualStats: payload },
-        { merge: true },
-      );
-    }
-
-    showToast("Adjustments saved successfully", "success");
-    setEditingManual(null);
-    triggerDataRefresh("all");
-    setRefreshKey((prev) => prev + 1);
   };
 
   const handleRemoveFromDivision = async (player, e) => {
@@ -919,21 +924,29 @@ export default function Table() {
                       style={{
                         background: isFirst
                           ? "linear-gradient(90deg, rgba(251, 191, 36, 0.3) 0%, rgba(251, 191, 36, 0.08) 100%)"
-                          : isSecond
-                            ? "linear-gradient(90deg, rgba(203, 213, 225, 0.25) 0%, rgba(203, 213, 225, 0.06) 100%)"
-                            : isThird
-                              ? "linear-gradient(90deg, rgba(217, 119, 6, 0.25) 0%, rgba(217, 119, 6, 0.06) 100%)"
-                              : (isMe
-                                  ? "linear-gradient(90deg, rgba(217, 70, 239, 0.22) 0%, rgba(217, 70, 239, 0.08) 100%)"
-                                  : "transparent"),
+                          : isPromotion
+                            ? "linear-gradient(90deg, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0.07) 100%)"
+                            : isRelegation
+                              ? "linear-gradient(90deg, rgba(239, 68, 68, 0.28) 0%, rgba(239, 68, 68, 0.07) 100%)"
+                              : isSecond
+                                ? "linear-gradient(90deg, rgba(203, 213, 225, 0.25) 0%, rgba(203, 213, 225, 0.06) 100%)"
+                                : isThird
+                                  ? "linear-gradient(90deg, rgba(217, 119, 6, 0.25) 0%, rgba(217, 119, 6, 0.06) 100%)"
+                                  : (isMe
+                                      ? "linear-gradient(90deg, rgba(217, 70, 239, 0.22) 0%, rgba(217, 70, 239, 0.08) 100%)"
+                                      : "transparent"),
                         boxShadow: isFirst
                           ? "inset 4px 0 0 0 #fbbf24, inset 0 0 25px rgba(251, 191, 36, 0.3)"
-                          : isSecond
-                            ? "inset 4px 0 0 0 #cbd5e1, inset 0 0 20px rgba(203, 213, 225, 0.25)"
-                            : isThird
-                              ? "inset 4px 0 0 0 #d97706, inset 0 0 20px rgba(217, 119, 6, 0.25)"
-                              : (isMe ? "inset 4px 0 0 0 var(--accent-primary), inset 0 0 25px rgba(217, 70, 239, 0.15)" : "none"),
-                        borderBottom: "1px solid rgba(255,255,255,0.08)",
+                          : isPromotion
+                            ? "inset 4px 0 0 0 #10b981, inset 0 0 25px rgba(16, 185, 129, 0.35)"
+                            : isRelegation
+                              ? "inset 4px 0 0 0 #ef4444, inset 0 0 25px rgba(239, 68, 68, 0.35)"
+                              : isSecond
+                                ? "inset 4px 0 0 0 #cbd5e1, inset 0 0 20px rgba(203, 213, 225, 0.25)"
+                                : isThird
+                                  ? "inset 4px 0 0 0 #d97706, inset 0 0 20px rgba(217, 119, 6, 0.25)"
+                                  : (isMe ? "inset 4px 0 0 0 var(--accent-primary), inset 0 0 25px rgba(217, 70, 239, 0.15)" : "none"),
+                        borderBottom: isRelegation ? "1px dashed rgba(239, 68, 68, 0.5)" : "1px solid rgba(255,255,255,0.08)",
                         fontSize: "0.78rem",
                         transition: "background 0.2s ease"
                       }}
