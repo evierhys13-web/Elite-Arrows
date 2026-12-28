@@ -63,42 +63,43 @@ export default function Sidebar() {
   const isSubscribed = user?.isSubscribed === true || isAdmin
   
   const navigationGroups = useMemo(() => {
-    const now = new Date()
-    const isOpenLeagueVisible = isAdmin || (now >= OPEN_LEAGUE_LAUNCH_DATE && isSubscribed)
-
     return [
       {
-        title: 'Main League',
+        title: 'Home',
         items: [
           { path: '/home', label: 'Home', icon: HomeIcon },
-          { path: '/submit-result', label: 'Submit Score', icon: PlusCircleIcon },
-          { path: '/table', label: 'Singles League', icon: TableIcon },
-          { path: '/doubles-league', label: 'Doubles League', icon: UsersIcon },
-          { path: '/match-log', label: 'Schedule', icon: CalendarIcon },
-          { path: '/results', label: 'Results', icon: TrophyIcon },
-        ]
-      },
-      {
-        title: 'Compete',
-        items: [
-          { path: '/leaderboards', label: 'Leaderboards', icon: TrophyIcon },
-          { path: '/cups', label: 'Cups', icon: TrophyIcon },
-          { path: '/hall-of-fame', label: 'Hall of Fame', icon: StarIcon },
-          { path: '/player-of-month', label: 'Player of the Month', icon: StarIcon },
-          { path: '/statistics', label: 'Statistics', icon: BarChartIcon },
-          { path: '/tournaments', label: 'Tournaments', icon: TournamentIcon },
         ]
       },
       {
         title: 'League',
         items: [
-          { path: '/news', label: 'League News', icon: MessageIcon },
-          { path: '/rules', label: 'League Rules', icon: ShieldIcon },
-          { path: '/conduct', label: 'Respect & Conduct', icon: HeartIcon },
-          { path: '/weekly-challenges', label: 'JDC Challenge', icon: StarIcon },
-          { path: '/players', label: 'Players', icon: UsersIcon },
-          { path: '/suggestions', label: 'Suggestion Box', icon: BulbIcon },
-          { path: '/giveaways', label: 'Giveaways', icon: GiftIcon },
+          { path: '/table', label: 'Singles League', icon: TableIcon },
+          { path: '/doubles-league', label: 'Doubles League', icon: UsersIcon },
+          { path: '/submit-result', label: 'Submit Score', icon: PlusCircleIcon },
+          { path: '/results', label: 'Results', icon: TrophyIcon },
+          { path: '/match-log', label: 'Schedule', icon: CalendarIcon },
+        ]
+      },
+      {
+        title: 'Compete',
+        items: [
+          { path: '/cups', label: 'Cups & Knockouts', icon: TrophyIcon },
+          { path: '/tournaments', label: 'Tournaments', icon: TournamentIcon },
+          { path: '/leaderboards', label: 'Leaderboards', icon: StarIcon },
+          { path: '/statistics', label: 'Statistics', icon: BarChartIcon },
+        ]
+      },
+      {
+        title: 'Players',
+        items: [
+          { path: '/players', label: 'Player Directory', icon: UsersIcon },
+          { path: '/profile', label: 'My Profile', icon: UsersIcon },
+        ]
+      },
+      {
+        title: 'Community',
+        items: [
+          { path: '/community', label: 'Community Hub', icon: MessageIcon },
         ]
       },
       ...(isAdmin ? [{
@@ -108,29 +109,8 @@ export default function Sidebar() {
           { path: '/season-management', label: 'Seasons', icon: CalendarIcon },
         ]
       }] : []),
-      {
-        title: 'Account',
-        items: [
-          { path: '/profile', label: 'My Profile', icon: UsersIcon },
-          { path: '/notifications', label: 'Notifications', icon: BellIcon },
-          { path: '/settings', label: 'Settings', icon: SettingsIcon },
-          { path: '/subscription', label: 'Elite Pass', icon: CreditCardIcon2 },
-          { path: '/install', label: 'Install App', icon: DownloadIcon },
-          { path: '/donations', label: 'Donations', icon: HeartIcon },
-        ]
-      },
-      {
-        title: 'Help',
-        items: [
-          { path: '/guide', label: 'How The League Works', icon: HelpIcon },
-          { path: '/contact', label: 'Contact Us', icon: MailIcon },
-          { path: '/support', label: 'Support', icon: HelpIcon },
-          { path: '/privacy-policy', label: 'Privacy Policy', icon: ShieldIcon },
-          { label: 'Player / Role Applications', icon: ExternalLinkIcon, external: 'https://elite-arrows-applications.vercel.app/' },
-        ]
-      },
     ]
-  }, [isAdmin, isSubscribed])
+  }, [isAdmin])
 
   return (
     <>

@@ -17,6 +17,7 @@ export default function Players() {
   const [visible, setVisible] = useState(false)
   const [proposeModal, setProposeModal] = useState(null)
   const [proposeForm, setProposeForm] = useState({ date: '', time: '', type: 'Friendly League Singles' })
+  const [sortBy, setSortBy] = useState('az')
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -33,6 +34,25 @@ export default function Players() {
     const matchesDivision = selectedDivision === 'All' ? true : u.division === selectedDivision;
     return matchesSearch && matchesFriends && matchesDivision;
   })
+
+  const sortedPlayers = useMemo(() => {
+    return [...filteredPlayers].sort((a, b) => {
+      if (sortBy === 'az') {
+        const nameA = (a.username || a.name || '').toLowerCase()
+        const nameB = (b.username || b.name || '').toLowerCase()
+        return nameA.localeCompare(nameB)
+      } else if (sortBy === 'average') {
+        return (b.threeDartAverage || 0) - (a.threeDartAverage || 0)
+      } else if (sortBy === 'points') {
+        return (b.points || 0) - (a.points || 0)
+      } else if (sortBy === 'active') {
+        const aActive = a.division && a.division !== 'Unassigned' ? 1 : 0
+        const bActive = b.division && b.division !== 'Unassigned' ? 1 : 0
+        return bActive - aActive
+      }
+      return 0
+    })
+  }, [filteredPlayers, sortBy])
 
   const handleProposeTime = async () => {
     if (user?.isGuest) {
@@ -112,6 +132,20 @@ export default function Players() {
             </select>
           </div>
 
+          <div style={{ flex: 1, minWidth: '180px' }}>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="glass"
+              style={{ width: '100%', height: '48px', borderRadius: '14px', padding: '0 15px' }}
+            >
+              <option value="az">Sort: A - Z</option>
+              <option value="average">Sort: Highest Average</option>
+              <option value="points">Sort: League Points</option>
+              <option value="active">Sort: Active in Division</option>
+            </select>
+          </div>
+
           <div style={{ display: 'flex', gap: '8px', background: 'rgba(255,255,255,0.03)', padding: '4px', borderRadius: '12px' }}>
             <button
               className={`division-tab ${!showFriendsOnly ? 'active' : ''}`}
@@ -141,7 +175,7 @@ export default function Players() {
           Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="card glass skeleton" style={{ height: '280px' }} />
           ))
-        ) : filteredPlayers.length === 0 ? (
+        ) : sortedPlayers.length === 0 ? (
           <div className="card glass" style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '80px 20px' }}>
             <div style={{ fontSize: '4rem', marginBottom: '20px', opacity: 0.3 }}>👤</div>
             <h3 style={{ color: 'white', marginBottom: '8px' }}>No Players Found</h3>
@@ -150,7 +184,7 @@ export default function Players() {
             </p>
           </div>
         ) : (
-          filteredPlayers.map((player) => {
+          sortedPlayers.map((player) => {
             const isOnline = player.isOnline && player.lastSeen && (Date.now() - new Date(player.lastSeen).getTime()) < 5 * 60 * 1000;
             const isFriend = (user.friends || []).includes(player.id);
 

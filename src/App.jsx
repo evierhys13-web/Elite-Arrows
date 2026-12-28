@@ -42,6 +42,7 @@ const Contact = lazy(() => import('./pages/Contact'))
 const Support = lazy(() => import('./pages/Support'))
 const Tournaments = lazy(() => import('./pages/Tournaments'))
 const Cups = lazy(() => import('./pages/Cups'))
+const Community = lazy(() => import('./pages/Community'))
 const CupBracket = lazy(() => import('./pages/CupBrackets'))
 const Leaderboards = lazy(() => import('./pages/Leaderboards'))
 const Rewards = lazy(() => import('./pages/Rewards'))
@@ -654,6 +655,7 @@ function AppRoutes() {
       <Route path="/support" element={<ProtectedRoute><AppLayout><Support /></AppLayout></ProtectedRoute>} />
       <Route path="/tournaments" element={<ProtectedRoute><AppLayout><Tournaments /></AppLayout></ProtectedRoute>} />
       <Route path="/cups" element={<ProtectedRoute><AppLayout><Cups /></AppLayout></ProtectedRoute>} />
+      <Route path="/community" element={<ProtectedRoute><MemberOnlyRoute><AppLayout><Community /></AppLayout></MemberOnlyRoute></ProtectedRoute>} />
       <Route path="/championship" element={<ProtectedRoute><AppLayout><Cups defaultTab="championship" /></AppLayout></ProtectedRoute>} />
       <Route path="/cups/:cupId" element={<ProtectedRoute><AppLayout><CupBracket /></AppLayout></ProtectedRoute>} />
       <Route path="/leaderboards" element={<ProtectedRoute><AppLayout><Leaderboards /></AppLayout></ProtectedRoute>} />

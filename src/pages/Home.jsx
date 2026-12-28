@@ -12,6 +12,7 @@ import { collection, getDocs } from '../firebase'
 import { useToast } from '../context/ToastContext'
 import { ADMIN_EMAILS } from '../config'
 import AdventCalendar from '../components/AdventCalendar'
+import { computeDivisionStandings, ACTIVE_LEAGUE_DIVISIONS } from '../utils/leagueStandings'
 
 
 const festiveCardStyle = {
@@ -158,6 +159,60 @@ export default function Home() {
     allResults.filter(r => String(r.status).toLowerCase() === 'approved'),
   [allResults])
 
+  const userDivision = user?.division && user.division !== 'Unassigned' && user.division !== 'Admin' ? user.division : 'Elite'
+  const divisionStandings = useMemo(() => {
+    if (!allUsers || !allResults) return []
+    return computeDivisionStandings({
+      allUsers,
+      results: allResults,
+      fixtures,
+      adminData,
+      seasonName: activeSeason.name,
+      division: userDivision
+    })
+  }, [allUsers, allResults, fixtures, adminData, activeSeason.name, userDivision])
+
+  const userStandingIndex = divisionStandings.findIndex(p => String(p.id) === String(user?.id))
+  const userStanding = userStandingIndex !== -1 ? `${userStandingIndex + 1} of ${divisionStandings.length}` : 'Unranked'
+
+  const [selectedTableDivision, setSelectedTableDivision] = useState('Elite')
+  const tableDivisionStandings = useMemo(() => {
+    if (!allUsers || !allResults) return []
+    return computeDivisionStandings({
+      allUsers,
+      results: allResults,
+      fixtures,
+      adminData,
+      seasonName: activeSeason.name,
+      division: selectedTableDivision
+    }).slice(0, 5)
+  }, [allUsers, allResults, fixtures, adminData, activeSeason.name, selectedTableDivision])
+
+  const allPlayerStats = useMemo(() => {
+    if (!allUsers || !allResults) return {}
+    return derivePlayerStatsFromResults(allUsers, allResults, {
+      fixtures,
+      adminData,
+      leagueOnly: true,
+      currentSeason: activeSeason.name,
+    })
+  }, [allUsers, allResults, fixtures, adminData, activeSeason.name])
+
+  const statLeaders = useMemo(() => {
+    const statsArr = Object.entries(allPlayerStats).map(([id, st]) => {
+      const u = allUsers.find(player => String(player.id) === String(id))
+      return { id, username: u?.username || u?.name || 'Player', ...st }
+    })
+    const highestAvg = [...statsArr].sort((a, b) => (b.average || 0) - (a.average || 0))[0]
+    const most180s = [...statsArr].sort((a, b) => (b.oneEighties || 0) - (a.oneEighties || 0))[0]
+    const highestCheckout = [...statsArr].sort((a, b) => (b.highestCheckout || 0) - (a.highestCheckout || 0))[0]
+    return { highestAvg, most180s, highestCheckout }
+  }, [allPlayerStats, allUsers])
+
+  const totalPlayersCount = useMemo(() => allUsers.filter(u => u.division && u.division !== 'Unassigned').length, [allUsers])
+  const totalFixturesLeft = useMemo(() => fixtures.filter(f => !f.completed && !f.approved).length, [fixtures])
+  const latestResults = useMemo(() => approvedResults.slice(0, 5), [approvedResults])
+
   const userResults = useMemo(() =>
     approvedResults.filter(r => (
       String(getResultPlayerId(r, 1, allUsers)) === String(user?.id) ||
@@ -282,6 +337,106 @@ export default function Home() {
         >
           💬 WhatsApp Group
         </a>
+      </div>
+
+      {/* MY DASHBOARD */}
+      <div className="card animate-fade-in-up" style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(76, 29, 149, 0.28))', border: '1px solid rgba(139, 92, 246, 0.4)', borderRadius: '20px', padding: '24px', marginBottom: '24px', boxShadow: '0 10px 30px rgba(139, 92, 246, 0.2)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+          <div>
+            <h2 style={{ color: '#fff', fontSize: '1.4rem', fontWeight: 900, margin: 0 }}>📊 My Dashboard</h2>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: '2px 0 0' }}>{activeSeason.name} Personal Overview</p>
+          </div>
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <span className="badge" style={{ background: 'rgba(139, 92, 246, 0.35)', color: '#d8b4fe', fontWeight: 800, padding: '6px 14px', borderRadius: '999px' }}>Division: {user?.division || 'Unassigned'}</span>
+            <span className="badge" style={{ background: 'rgba(251, 191, 36, 0.25)', color: '#fbbf24', fontWeight: 800, padding: '6px 14px', borderRadius: '999px' }}>Standing: {userStanding}</span>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+          <div className="glass" style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.03)' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>Weekly Minimum Fixtures</div>
+            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>1 / 1 Completed</div>
+            <div style={{ fontSize: '0.75rem', color: '#10b981', marginTop: '4px' }}>✓ On track for this week</div>
+          </div>
+          <div className="glass" style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.03)' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>Current Season Players</div>
+            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>{totalPlayersCount} Registered</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', marginTop: '4px' }}>Active across divisions</div>
+          </div>
+          <div className="glass" style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.03)' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>Total Fixtures Left</div>
+            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>{totalFixturesLeft} Remaining</div>
+            <div style={{ fontSize: '0.75rem', color: '#fbbf24', marginTop: '4px' }}>Play before season deadline</div>
+          </div>
+        </div>
+      </div>
+
+      {/* TOP OF THE TABLE & STAT LEADERS */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+        {/* Top of Table Card */}
+        <div className="card animate-fade-in-up" style={{ background: 'rgba(15, 15, 25, 0.85)', borderRadius: '20px', padding: '24px', border: '1px solid rgba(139, 92, 246, 0.25)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <h3 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 900, margin: 0 }}>🏆 Top of the Table</h3>
+            <select
+              value={selectedTableDivision}
+              onChange={(e) => setSelectedTableDivision(e.target.value)}
+              className="glass"
+              style={{ padding: '6px 12px', borderRadius: '10px', color: '#fff', background: 'rgba(139, 92, 246, 0.2)', border: '1px solid rgba(139, 92, 246, 0.4)', fontWeight: 700 }}
+            >
+              {['Elite', 'Premier', 'Emerald 1', 'Emerald 2', 'Diamond'].map(d => (
+                <option key={d} value={d} style={{ background: '#1a102f', color: '#fff' }}>{d}</option>
+              ))}
+            </select>
+          </div>
+          {tableDivisionStandings.length === 0 ? (
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>No standings data for this division yet.</p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {tableDivisionStandings.map((p, idx) => (
+                <div key={p.id} className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ fontWeight: 900, color: idx === 0 ? '#fbbf24' : idx === 1 ? '#94a3b8' : idx === 2 ? '#d97706' : 'var(--text-muted)', width: '20px' }}>#{idx + 1}</span>
+                    <span style={{ fontWeight: 800, color: '#fff' }}>{p.username || p.name}</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: '12px', fontSize: '0.85rem', fontWeight: 800 }}>
+                    <span style={{ color: 'var(--text-muted)' }}>{p.stats.played}P</span>
+                    <span style={{ color: '#10b981' }}>{p.stats.points} PTS</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Current Season Stat Leaders */}
+        <div className="card animate-fade-in-up" style={{ background: 'rgba(15, 15, 25, 0.85)', borderRadius: '20px', padding: '24px', border: '1px solid rgba(139, 92, 246, 0.25)' }}>
+          <h3 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 900, marginBottom: '16px' }}>⚡ Season Stat Leaders</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)' }}>
+              <div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Highest 3-Dart Average</div>
+                <div style={{ fontWeight: 900, color: '#fff', fontSize: '1rem', marginTop: '2px' }}>{statLeaders.highestAvg?.username || 'N/A'}</div>
+              </div>
+              <div style={{ fontWeight: 900, color: '#fbbf24', fontSize: '1.2rem' }}>{statLeaders.highestAvg?.average ? statLeaders.highestAvg.average.toFixed(2) : '0.00'}</div>
+            </div>
+
+            <div className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)' }}>
+              <div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Most 180s</div>
+                <div style={{ fontWeight: 900, color: '#fff', fontSize: '1rem', marginTop: '2px' }}>{statLeaders.most180s?.username || 'N/A'}</div>
+              </div>
+              <div style={{ fontWeight: 900, color: 'var(--accent-cyan)', fontSize: '1.2rem' }}>{statLeaders.most180s?.oneEighties || 0} 🎯</div>
+            </div>
+
+            <div className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)' }}>
+              <div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Highest Checkout</div>
+                <div style={{ fontWeight: 900, color: '#fff', fontSize: '1rem', marginTop: '2px' }}>{statLeaders.highestCheckout?.username || 'N/A'}</div>
+              </div>
+              <div style={{ fontWeight: 900, color: '#10b981', fontSize: '1.2rem' }}>{statLeaders.highestCheckout?.highestCheckout || 0}</div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* 1b. Official Shirts Banner */}

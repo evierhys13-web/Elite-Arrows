@@ -62,6 +62,7 @@ export default function Table() {
   const [selectedSeason, setSelectedSeason] = useState(adminData?.currentSeason || "Elite Arrows Season 6");
 
   const isFestiveSeason8 = selectedSeason.toLowerCase().includes('season 8') || selectedSeason.toLowerCase().includes('festive');
+  const [tableMode, setTableMode] = useState('detailed');
 
   const [loadingSeason, setLoadingSeason] = useState(
     () => allUsers.length > 0 || results.length > 0 ? false : true,
@@ -645,6 +646,59 @@ export default function Table() {
           }
         `}</style>
       )}
+
+      {/* Summary Details & View Controls Bar */}
+      <div className="card glass" style={{ padding: '16px 20px', borderRadius: '14px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', border: '1px solid rgba(139, 92, 246, 0.3)' }}>
+        <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Min Fixtures / Week</div>
+            <div style={{ fontWeight: 800, color: '#fff', fontSize: '0.9rem' }}>1 Match / Week</div>
+          </div>
+          <div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Match Rules</div>
+            <Link to="/rules" style={{ color: 'var(--accent-cyan)', fontWeight: 800, fontSize: '0.9rem', textDecoration: 'none' }}>View DartCounter Rules ➔</Link>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', background: 'rgba(0,0,0,0.4)', borderRadius: '10px', padding: '3px' }}>
+            <button
+              onClick={() => setTableMode('compact')}
+              className={`btn btn-sm ${tableMode === 'compact' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ fontWeight: 800, fontSize: '0.75rem', border: 'none' }}
+            >
+              Compact
+            </button>
+            <button
+              onClick={() => setTableMode('detailed')}
+              className={`btn btn-sm ${tableMode === 'detailed' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ fontWeight: 800, fontSize: '0.75rem', border: 'none' }}
+            >
+              Detailed (180s & Checkouts)
+            </button>
+          </div>
+
+          <button
+            onClick={() => window.print()}
+            className="btn btn-secondary btn-sm"
+            style={{ fontWeight: 800, fontSize: '0.75rem' }}
+          >
+            🖨️ Print
+          </button>
+
+          <button
+            onClick={() => {
+              const textSummary = `Elite Arrows - ${selectedSeason} (${activeDivision} Division)\nCheck out standings on Elite Arrows!`;
+              navigator.clipboard?.writeText(textSummary);
+              showToast('Table summary copied to clipboard for sharing!', 'success');
+            }}
+            className="btn btn-secondary btn-sm"
+            style={{ fontWeight: 800, fontSize: '0.75rem', background: 'rgba(139,92,246,0.2)', color: '#d8b4fe' }}
+          >
+            📸 Share Table
+          </button>
+        </div>
+      </div>
 
       <div
         className="card glass animate-fade-in"
