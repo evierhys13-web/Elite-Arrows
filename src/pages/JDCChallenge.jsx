@@ -278,7 +278,7 @@ export default function JDCChallenge() {
     return list
   }, [currentMonthSubmissions, leaguePlayers, selectedDivision])
 
-  const divisions = ['all', 'Premier', 'Elite', 'Emerald 1', 'Emerald 2', 'Diamond', 'Platinum']
+  const divisions = ['all', 'Premier', 'Elite', 'Emerald 1', 'Emerald 2', 'Diamond']
   const formattedMonthName = new Date().toLocaleString('default', { month: 'long', year: 'numeric' })
   const podiumPlayers = leaderboard.slice(0, 3)
 

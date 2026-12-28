@@ -849,7 +849,7 @@ export default function Table() {
               <span>👑 ▲</span> Premier Title contenders (top 2)
             </div>
           )}
-          {activeDivision !== "Diamond" && activeDivision !== "Platinum" && (
+          {activeDivision !== "Diamond" && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ef4444', fontWeight: 800 }}>
               <span>🔻 ▼</span> Relegation places (bottom 2)
             </div>

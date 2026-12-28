@@ -26,7 +26,7 @@ const DIVISION_COLORS = {
   'Unassigned': '#6B7280'
 }
 
-const DIVISIONS = ['Premier', 'Elite', 'Emerald 1', 'Emerald 2', 'Diamond', 'Platinum']
+const DIVISIONS = ['Premier', 'Elite', 'Emerald 1', 'Emerald 2', 'Diamond']
 
 const TOOLTIP_STYLE = {
   background: 'rgba(15, 23, 42, 0.92)',

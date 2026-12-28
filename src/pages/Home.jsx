@@ -199,11 +199,22 @@ export default function Home() {
   const statLeaders = useMemo(() => {
     const statsArr = Object.entries(allPlayerStats).map(([id, st]) => {
       const u = allUsers.find(player => String(player.id) === String(id))
-      return { id, username: u?.username || u?.name || 'Player', ...st }
-    })
-    const highestAvg = [...statsArr].sort((a, b) => (b.average || 0) - (a.average || 0))[0]
-    const most180s = [...statsArr].sort((a, b) => (b.oneEighties || 0) - (a.oneEighties || 0))[0]
-    const highestCheckout = [...statsArr].sort((a, b) => (b.highestCheckout || 0) - (a.highestCheckout || 0))[0]
+      const uname = u?.username || u?.name || 'Player'
+      const rawDiv = u?.division || 'Unassigned'
+      const divName = rawDiv === 'Premier' ? 'Premier Division' : rawDiv === 'Elite' ? 'Elite Division' : rawDiv === 'Emerald 1' ? 'Emerald 1 Division' : rawDiv === 'Emerald 2' ? 'Emerald 2 Division' : rawDiv === 'Diamond' ? 'Diamond Division' : `${rawDiv} Division`
+      return {
+        id,
+        username: uname,
+        divisionName: divName,
+        average: st.average || 0,
+        oneEighties: st['180s'] || st.oneEighties || 0,
+        highestCheckout: st.highestCheckout || 0
+      }
+    }).filter(p => p.username && p.username.toLowerCase() !== 'player 8' && p.username.toLowerCase() !== 'blank' && p.username.toLowerCase() !== 'tom beaumont')
+
+    const highestAvg = [...statsArr].sort((a, b) => b.average - a.average).slice(0, 3)
+    const most180s = [...statsArr].filter(p => p.oneEighties > 0).sort((a, b) => b.oneEighties - a.oneEighties).slice(0, 3)
+    const highestCheckout = [...statsArr].filter(p => p.highestCheckout > 0).sort((a, b) => b.highestCheckout - a.highestCheckout).slice(0, 3)
     return { highestAvg, most180s, highestCheckout }
   }, [allPlayerStats, allUsers])
 
@@ -258,12 +269,10 @@ export default function Home() {
   const opponentsToPlay = useMemo(() => {
     if (!user || !user.id || user.division === 'Unassigned' || user.division === 'Admin') return []
 
-    // Specifically clear "To Play" list for Tom Beaumont in Season 4 as requested
     if (currentSeasonName === "Season 4" && (user.username === "Tom Beaumont" || user.name === "Tom Beaumont")) {
       return []
     }
 
-    // 1. Get competition results for the current season to see who is already played
     const playedOpponentCounts = {}
     allResults
       .filter(r => {
@@ -283,7 +292,6 @@ export default function Home() {
 
     const remaining = []
 
-    // Standard League ONLY
     if (user.division && user.division !== 'Unassigned') {
       const divisionOpponents = allUsers
         .map(u => {
@@ -318,26 +326,17 @@ export default function Home() {
   }, [user, allUsers, allResults, fixtures, getSeasons, currentSeasonName])
 
   const stats = useMemo(() => {
-    const playerStatsMap = derivePlayerStatsFromResults(
-      user ? [user] : [],
-      userResults,
-      {
-        fixtures,
-        adminData,
-        leagueOnly: true,
-        currentSeason: activeSeason.name,
-        includePlayoffs: false,
-      },
-    );
-    return playerStatsMap[String(user?.id)] || {
-      played: 0,
-      wins: 0,
-      draws: 0,
-      losses: 0,
-      points: 0,
-      average: 0,
-    };
-  }, [user, userResults, fixtures, adminData, activeSeason.name])
+    if (!user?.id) return { played: 0, wins: 0, draws: 0, losses: 0, points: 0, average: 0 }
+    const st = allPlayerStats[String(user.id)]
+    return {
+      played: st?.played || 0,
+      wins: st?.wins || 0,
+      draws: st?.draws || 0,
+      losses: st?.losses || 0,
+      points: st?.points || 0,
+      average: (st?.average && st.average > 0) ? st.average : (user.threeDartAverage ? Number(user.threeDartAverage) : 0),
+    }
+  }, [allPlayerStats, user])
 
   if (loading) return <div className="page glass"><div style={{ padding: '60px', textAlign: 'center' }}><div className="spinner"></div></div></div>
   if (!user) return <div className="page glass"><div style={{ padding: '60px', textAlign: 'center' }}>Please sign in.</div></div>
@@ -348,7 +347,7 @@ export default function Home() {
       <Breadcrumbs items={[{ label: 'Home', path: '/home' }]} />
 
       {/* 1. Welcome Back (Top Header) */}
-      <div className={`animate-fade-in-up ${visible ? '' : 'opacity-0'}`} style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+      <div className={`animate-fade-in-up ${visible ? '' : 'opacity-0'}`} style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h1 style={{ color: 'var(--accent-cyan)', fontSize: '2rem', fontWeight: 800, margin: 0 }}>Welcome back, {user.username}!</h1>
           <p style={{ color: 'var(--text-muted)', marginTop: '4px' }}>Here's your darts overview</p>
@@ -397,25 +396,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
-          <div className="glass" style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.03)' }}>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>Weekly Minimum Fixtures</div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>1 / 2 Completed</div>
-            <div style={{ fontSize: '0.75rem', color: '#fbbf24', marginTop: '4px' }}>1 match remaining this week</div>
-          </div>
-          <div className="glass" style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.03)' }}>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>Current Season Players</div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>{totalPlayersCount} Registered</div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', marginTop: '4px' }}>Active across divisions</div>
-          </div>
-          <div className="glass" style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.03)' }}>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>Total Fixtures Left</div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>{totalFixturesLeft} Remaining</div>
-            <div style={{ fontSize: '0.75rem', color: '#fbbf24', marginTop: '4px' }}>Play before season deadline</div>
-          </div>
-        </div>
-
-        {/* Recent League Activity (Personal) */}
+        {/* Recent Personal Activity */}
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '14px' }}>
           <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#fff', marginBottom: '8px' }}>⚡ Recent Personal League Activity</div>
           {userRecentActivity.length === 0 ? (
@@ -436,69 +417,195 @@ export default function Home() {
         </div>
       </div>
 
-      {/* TOP OF THE TABLE & STAT LEADERS */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-        {/* Top of Table Card */}
-        <div className="card animate-fade-in-up" style={{ background: 'rgba(15, 15, 25, 0.85)', borderRadius: '20px', padding: '24px', border: '1px solid rgba(139, 92, 246, 0.25)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 900, margin: 0 }}>🏆 Top of the Table</h3>
-            <select
-              value={selectedTableDivision}
-              onChange={(e) => setSelectedTableDivision(e.target.value)}
-              className="glass"
-              style={{ padding: '6px 12px', borderRadius: '10px', color: '#fff', background: 'rgba(139, 92, 246, 0.2)', border: '1px solid rgba(139, 92, 246, 0.4)', fontWeight: 700 }}
-            >
-              {['Elite', 'Premier', 'Emerald 1', 'Emerald 2', 'Diamond'].map(d => (
-                <option key={d} value={d} style={{ background: '#1a102f', color: '#fff' }}>{d}</option>
-              ))}
-            </select>
+      {/* TOP KPI CARDS (3 Cards) */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+        {/* Card 1: Active divisions */}
+        <div className="card glass animate-fade-in-up" style={{ padding: '20px', borderRadius: '16px', background: 'rgba(17, 24, 39, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700 }}>Active divisions</span>
+            <span style={{ fontSize: '1.1rem' }}>🏆</span>
           </div>
-          {tableDivisionStandings.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>No standings data for this division yet.</p>
-          ) : (
+          <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>5</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>Premier, Elite, Emerald 1 & 2, Diamond</div>
+        </div>
+
+        {/* Card 2: Season 8 players */}
+        <div className="card glass animate-fade-in-up" style={{ padding: '20px', borderRadius: '16px', background: 'rgba(17, 24, 39, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700 }}>Season 8 players</span>
+            <span style={{ fontSize: '1.1rem' }}>👥</span>
+          </div>
+          <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>{totalPlayersCount}</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>Across 5 competitive divisions</div>
+        </div>
+
+        {/* Card 3: Fixtures left to play */}
+        <div className="card glass animate-fade-in-up" style={{ padding: '20px', borderRadius: '16px', background: 'rgba(17, 24, 39, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700 }}>Fixtures left to play</span>
+            <span style={{ fontSize: '1.1rem' }}>📅</span>
+          </div>
+          <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>{totalFixturesLeft}</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>Before Season 8 closes 29 Dec</div>
+        </div>
+      </div>
+
+      {/* TOP OF THE TABLE & LATEST RESULTS (2 Cards Grid) */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+        {/* Top of table */}
+        <div className="card glass animate-fade-in-up" style={{ padding: '24px', borderRadius: '20px', background: 'rgba(17, 24, 39, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '1.2rem' }}>🏆</span>
+                <h3 style={{ color: '#fff', fontSize: '1.2rem', fontWeight: 900, margin: 0 }}>Top of the table</h3>
+              </div>
+              <Link to="/table" style={{ fontSize: '0.85rem', color: '#38bdf8', fontWeight: 700, textDecoration: 'none' }}>Full table</Link>
+            </div>
+
+            <div style={{ marginBottom: '14px' }}>
+              <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '6px' }}>Division</label>
+              <select
+                value={selectedTableDivision}
+                onChange={(e) => setSelectedTableDivision(e.target.value)}
+                style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', color: '#fff', background: 'rgba(30, 41, 59, 0.9)', border: '1px solid rgba(255, 255, 255, 0.12)', fontWeight: 700, outline: 'none' }}
+              >
+                {['Premier', 'Elite', 'Emerald 1', 'Emerald 2', 'Diamond'].map(d => (
+                  <option key={d} value={d} style={{ background: '#111827', color: '#fff' }}>{d}</option>
+                ))}
+              </select>
+            </div>
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {tableDivisionStandings.map((p, idx) => (
-                <div key={p.id} className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)' }}>
+              {tableDivisionStandings.length === 0 ? (
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No standings data for this division yet.</p>
+              ) : (
+                tableDivisionStandings.map((p, idx) => (
+                  <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)', borderLeft: idx < 2 ? '3px solid #10b981' : '3px solid transparent' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ fontWeight: 800, fontSize: '0.85rem', color: idx < 2 ? '#34d399' : 'var(--text-muted)', width: '20px' }}>{idx + 1}</span>
+                      <span style={{ fontWeight: 800, color: '#fff', fontSize: '0.95rem' }}>{p.username || p.name}</span>
+                    </div>
+                    <span style={{ fontWeight: 900, color: '#fff', fontSize: '0.95rem' }}>{p.stats.points} <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>pts</span></span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.06)', fontSize: '0.78rem', color: '#34d399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span>▲</span> Green edge marks promotion places (top 2)
+          </div>
+        </div>
+
+        {/* Latest results */}
+        <div className="card glass animate-fade-in-up" style={{ padding: '24px', borderRadius: '20px', background: 'rgba(17, 24, 39, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '1.2rem' }}>📊</span>
+              <h3 style={{ color: '#fff', fontSize: '1.2rem', fontWeight: 900, margin: 0 }}>Latest results</h3>
+            </div>
+            <Link to="/results" style={{ fontSize: '0.85rem', color: '#38bdf8', fontWeight: 700, textDecoration: 'none' }}>All results</Link>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {latestResults.length === 0 ? (
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No recent results.</p>
+            ) : (
+              latestResults.map(res => {
+                const p1 = allUsers.find(u => String(u.id) === String(getResultPlayerId(res, 1, allUsers)))
+                const p2 = allUsers.find(u => String(u.id) === String(getResultPlayerId(res, 2, allUsers)))
+                const name1 = p1?.username || p1?.name || res.player1Name || 'Player 1'
+                const name2 = p2?.username || p2?.name || res.player2Name || 'Player 2'
+                const rawDiv = res.division || p1?.division || 'League'
+                return (
+                  <div key={res.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                    <div>
+                      <div style={{ fontWeight: 800, color: '#fff', fontSize: '0.92rem' }}>
+                        <span>{name1}</span> <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>v</span> <span>{name2}</span>
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                        {rawDiv} · Verified
+                      </div>
+                    </div>
+                    <div style={{ padding: '6px 14px', borderRadius: '8px', background: 'rgba(30, 41, 59, 0.9)', color: '#fff', fontWeight: 900, fontSize: '0.95rem', border: '1px solid rgba(255,255,255,0.1)' }}>
+                      {res.score1}–{res.score2}
+                    </div>
+                  </div>
+                )
+              })
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Season 8 stat leaders */}
+      <div style={{ marginBottom: '24px' }}>
+        <h2 style={{ color: '#fff', fontSize: '1.4rem', fontWeight: 900, marginBottom: '16px' }}>Season 8 stat leaders</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+          {/* Highest Average */}
+          <div className="card glass animate-fade-in-up" style={{ padding: '20px', borderRadius: '20px', background: 'rgba(17, 24, 39, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+              <span style={{ fontSize: '1.1rem' }}>📊</span>
+              <h3 style={{ color: '#fff', fontSize: '1.05rem', fontWeight: 900, margin: 0 }}>Highest Average</h3>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {statLeaders.highestAvg.map((p, idx) => (
+                <div key={p.id || idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ fontWeight: 900, color: idx === 0 ? '#fbbf24' : idx === 1 ? '#94a3b8' : idx === 2 ? '#d97706' : 'var(--text-muted)', width: '20px' }}>#{idx + 1}</span>
-                    <span style={{ fontWeight: 800, color: '#fff' }}>{p.username || p.name}</span>
+                    <span style={{ fontWeight: 800, color: '#38bdf8', fontSize: '0.85rem' }}>{idx + 1}</span>
+                    <div>
+                      <div style={{ fontWeight: 800, color: '#fff', fontSize: '0.9rem', textDecoration: 'underline' }}>{p.username}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{p.divisionName}</div>
+                    </div>
                   </div>
-                  <div style={{ display: 'flex', gap: '12px', fontSize: '0.85rem', fontWeight: 800 }}>
-                    <span style={{ color: 'var(--text-muted)' }}>{p.stats.played}P</span>
-                    <span style={{ color: '#10b981' }}>{p.stats.points} PTS</span>
-                  </div>
+                  <span style={{ fontWeight: 900, color: '#38bdf8', fontSize: '1.05rem' }}>{p.average.toFixed(2)}</span>
                 </div>
               ))}
             </div>
-          )}
-        </div>
+          </div>
 
-        {/* Current Season Stat Leaders */}
-        <div className="card animate-fade-in-up" style={{ background: 'rgba(15, 15, 25, 0.85)', borderRadius: '20px', padding: '24px', border: '1px solid rgba(139, 92, 246, 0.25)' }}>
-          <h3 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 900, marginBottom: '16px' }}>⚡ Season Stat Leaders</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)' }}>
-              <div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Highest 3-Dart Average</div>
-                <div style={{ fontWeight: 900, color: '#fff', fontSize: '1rem', marginTop: '2px' }}>{statLeaders.highestAvg?.username || 'N/A'}</div>
-              </div>
-              <div style={{ fontWeight: 900, color: '#fbbf24', fontSize: '1.2rem' }}>{statLeaders.highestAvg?.average ? statLeaders.highestAvg.average.toFixed(2) : '0.00'}</div>
+          {/* Most 180s */}
+          <div className="card glass animate-fade-in-up" style={{ padding: '20px', borderRadius: '20px', background: 'rgba(17, 24, 39, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+              <span style={{ fontSize: '1.1rem' }}>⚡</span>
+              <h3 style={{ color: '#fff', fontSize: '1.05rem', fontWeight: 900, margin: 0 }}>Most 180s</h3>
             </div>
-
-            <div className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)' }}>
-              <div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Most 180s</div>
-                <div style={{ fontWeight: 900, color: '#fff', fontSize: '1rem', marginTop: '2px' }}>{statLeaders.most180s?.username || 'N/A'}</div>
-              </div>
-              <div style={{ fontWeight: 900, color: 'var(--accent-cyan)', fontSize: '1.2rem' }}>{statLeaders.most180s?.oneEighties || 0} 🎯</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {statLeaders.most180s.map((p, idx) => (
+                <div key={p.id || idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ fontWeight: 800, color: '#38bdf8', fontSize: '0.85rem' }}>{idx + 1}</span>
+                    <div>
+                      <div style={{ fontWeight: 800, color: '#fff', fontSize: '0.9rem', textDecoration: 'underline' }}>{p.username}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{p.divisionName}</div>
+                    </div>
+                  </div>
+                  <span style={{ fontWeight: 900, color: '#38bdf8', fontSize: '1.1rem' }}>{p.oneEighties}</span>
+                </div>
+              ))}
             </div>
+          </div>
 
-            <div className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)' }}>
-              <div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Highest Checkout</div>
-                <div style={{ fontWeight: 900, color: '#fff', fontSize: '1rem', marginTop: '2px' }}>{statLeaders.highestCheckout?.username || 'N/A'}</div>
-              </div>
-              <div style={{ fontWeight: 900, color: '#10b981', fontSize: '1.2rem' }}>{statLeaders.highestCheckout?.highestCheckout || 0}</div>
+          {/* Highest Checkout */}
+          <div className="card glass animate-fade-in-up" style={{ padding: '20px', borderRadius: '20px', background: 'rgba(17, 24, 39, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+              <span style={{ fontSize: '1.1rem' }}>🎯</span>
+              <h3 style={{ color: '#fff', fontSize: '1.05rem', fontWeight: 900, margin: 0 }}>Highest Checkout</h3>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {statLeaders.highestCheckout.map((p, idx) => (
+                <div key={p.id || idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{ fontWeight: 800, color: '#38bdf8', fontSize: '0.85rem' }}>{idx + 1}</span>
+                    <div>
+                      <div style={{ fontWeight: 800, color: '#fff', fontSize: '0.9rem', textDecoration: 'underline' }}>{p.username}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{p.divisionName}</div>
+                    </div>
+                  </div>
+                  <span style={{ fontWeight: 900, color: '#38bdf8', fontSize: '1.05rem' }}>{p.highestCheckout}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

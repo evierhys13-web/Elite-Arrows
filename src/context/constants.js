@@ -4,7 +4,6 @@ export const DIVISIONS = [
   "Emerald 1",
   "Emerald 2",
   "Diamond",
-  "Platinum",
 ];
 
 export const DIVISION_FORMATS = {
@@ -35,7 +34,7 @@ export const getDivisionFormat = (division, adminData) => {
 export const getDivisionFormatLabel = (fmt, division) => {
   if (!fmt) return null
   if (division === 'Overall') {
-    return `Elite (BO${DIVISION_FORMATS.Elite.bestOf}) • Emerald (BO${DIVISION_FORMATS['Emerald 1'].bestOf}) • Diamond/Platinum (BO${DIVISION_FORMATS.Diamond.bestOf})`
+    return `Premier (BO${DIVISION_FORMATS.Premier.bestOf}) • Elite (BO${DIVISION_FORMATS.Elite.bestOf}) • Emerald (BO${DIVISION_FORMATS['Emerald 1'].bestOf}) • Diamond (BO${DIVISION_FORMATS.Diamond.bestOf})`
   }
   return fmt.noDraw
     ? `Best of ${fmt.bestOf} Legs (First to ${fmt.firstTo} / No Draws)`
