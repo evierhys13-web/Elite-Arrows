@@ -35,17 +35,17 @@ export default function Community() {
     <div className="container" style={{ padding: '30px 20px', maxWidth: '1200px', margin: '0 auto' }}>
       <div style={{ marginBottom: '30px', textAlign: 'center' }}>
         <h1 className="text-gradient" style={{ fontSize: '2.5rem', fontWeight: 900, marginBottom: '10px' }}>Elite Arrows Community Hub</h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem' }}>Your members-only central for league rules, news, hall of fame, support, and Elite Pass benefits.</p>
+        <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem' }}>Your members-only central for official league rules, handbook guidelines, news, hall of fame, support, and Elite Pass benefits.</p>
       </div>
 
       {/* Tabs */}
       <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginBottom: '30px', flexWrap: 'wrap' }}>
         {[
-          { id: 'handbook', label: 'League Handbook & Rules' },
-          { id: 'news', label: 'League News' },
-          { id: 'hof', label: 'Hall of Fame & POTM' },
-          { id: 'support', label: 'Support & Contact' },
-          { id: 'membership', label: 'Elite Pass' },
+          { id: 'handbook', label: '📖 League Rules & Handbook' },
+          { id: 'news', label: '📰 League News' },
+          { id: 'hof', label: '⭐ Hall of Fame & POTM' },
+          { id: 'support', label: '🛟 Support & Contact' },
+          { id: 'membership', label: '👑 Elite Pass (£10/season)' },
         ].map(tab => (
           <button
             key={tab.id}
@@ -59,46 +59,115 @@ export default function Community() {
       </div>
 
       {/* Tab Content */}
-      <div className="glass-card" style={{ padding: '30px', borderRadius: '20px', border: '1px solid rgba(139, 92, 246, 0.2)', background: 'rgba(15, 15, 25, 0.85)' }}>
+      <div className="glass-card" style={{ padding: '35px', borderRadius: '20px', border: '1px solid rgba(139, 92, 246, 0.2)', background: 'rgba(15, 15, 25, 0.88)' }}>
         {activeTab === 'handbook' && (
-          <div>
-            <h2 style={{ color: 'var(--accent-purple)', fontWeight: 900, marginBottom: '20px', fontSize: '1.8rem' }}>📖 Official League Handbook</h2>
+          <div style={{ display: 'grid', gap: '30px', color: '#e2e8f0', lineHeight: '1.7' }}>
+            <div style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '15px' }}>
+              <h2 style={{ color: 'var(--accent-purple)', fontWeight: 900, fontSize: '1.8rem', marginBottom: '8px' }}>Official Match Guidelines, Division Formats, & League Regulations</h2>
+              <p style={{ color: 'var(--text-muted)' }}>Complete rulebook for Elite Arrows competitors.</p>
+            </div>
 
-            <div style={{ display: 'grid', gap: '24px' }}>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '22px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
-                <h3 style={{ fontWeight: 900, marginBottom: '10px', color: '#fff', fontSize: '1.2rem' }}>🎯 1. The Basics</h3>
-                <p style={{ color: 'var(--text-muted)', lineHeight: '1.7' }}>
-                  Elite Arrows is a full darts league in your pocket. You play real matches against real people, results are checked by admins, and everything feeds into your stats, division and league table — season after season.
-                </p>
+            {/* 1. Division Match Formats & Settings */}
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '24px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
+              <h3 style={{ fontWeight: 900, marginBottom: '14px', color: '#fff', fontSize: '1.25rem' }}>🎯 Division Match Formats & Settings</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '20px' }}>
+                <div className="glass" style={{ padding: '16px', borderRadius: '12px' }}>
+                  <div style={{ fontWeight: 800, color: '#ec4899', marginBottom: '4px' }}>⚡ Pro League Division</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Best of 12 Legs</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>First to 7 wins, or 6–6 Draw. Filled by top finishers each season.</div>
+                </div>
+                <div className="glass" style={{ padding: '16px', borderRadius: '12px' }}>
+                  <div style={{ fontWeight: 800, color: '#fbbf24', marginBottom: '4px' }}>👑 Elite Division</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Best of 12 Legs</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>First to 7 wins, or 6–6 Draw.</div>
+                </div>
+                <div className="glass" style={{ padding: '16px', borderRadius: '12px' }}>
+                  <div style={{ fontWeight: 800, color: '#10b981', marginBottom: '4px' }}>❇️ Emerald Division</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Best of 10 Legs</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>First to 6 wins, or 5–5 Draw.</div>
+                </div>
+                <div className="glass" style={{ padding: '16px', borderRadius: '12px' }}>
+                  <div style={{ fontWeight: 800, color: '#38bdf8', marginBottom: '4px' }}>💎 Diamond Division</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Best of 8 Legs</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>First to 5 wins, or 4–4 Draw.</div>
+                </div>
+                <div className="glass" style={{ padding: '16px', borderRadius: '12px' }}>
+                  <div style={{ fontWeight: 800, color: '#818cf8', marginBottom: '4px' }}>💿 Platinum Division</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Best of 8 Legs</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>First to 5 wins, or 4–4 Draw.</div>
+                </div>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '22px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
-                <h3 style={{ fontWeight: 900, marginBottom: '10px', color: '#fff', fontSize: '1.2rem' }}>🗓️ 2. A Season in 5 Steps</h3>
-                <ol style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', margin: 0 }}>
-                  <li><strong>Join & get placed:</strong> Create your account and enter your 3-dart average to be placed in a fair division.</li>
-                  <li><strong>Meet your division:</strong> Play one league match against every other player in your division each season.</li>
-                  <li><strong>Arrange & play:</strong> Use the schedule or chat to agree a time, step up to the oche, and play out the legs.</li>
-                  <li><strong>Submit the result:</strong> Add legs won for both players, attach your proof screenshot, and hit submit.</li>
-                  <li><strong>Watch the table move:</strong> Win your division or an official cup and your name goes into the Hall of Fame and prize pool.</li>
-                </ol>
-              </div>
+              <h4 style={{ color: '#fff', fontWeight: 800, marginTop: '16px', marginBottom: '8px' }}>⚙️ Universal Game Rules</h4>
+              <ul style={{ paddingLeft: '20px', lineHeight: '1.8', color: 'var(--text-muted)' }}>
+                <li><strong>Start Score:</strong> 501 SIDO (Straight In, Double Out).</li>
+                <li><strong>First Throw:</strong> Players must Bull Up every time to decide who throws first in all league fixtures.</li>
+                <li><strong>Game Timer:</strong> Match scorer/timer must be set to a minimum of 60 seconds.</li>
+                <li><strong>Platform:</strong> Primary league platform is DartCounter. When creating games on DartCounter, you must select <strong>'Allow Spectators'</strong> so community members can watch your match if they wish to do so.</li>
+              </ul>
+            </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '22px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
-                <h3 style={{ fontWeight: 900, marginBottom: '10px', color: '#fff', fontSize: '1.2rem' }}>⚖️ 3. Fair Play, DartCounter & Rules</h3>
-                <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', margin: 0 }}>
-                  <li><strong>Cameras ON at all times:</strong> Bullseye height, ~1m away, clearly showing board and player.</li>
-                  <li><strong>Allow Spectators:</strong> When creating games on DartCounter, you must select <strong>'Allow Spectators'</strong> so community members can watch matches.</li>
-                  <li><strong>Strict Prohibition:</strong> No practice throws during your opponent's turn.</li>
-                  <li><strong>Result Proof:</strong> Every league result requires a screenshot proof attachment.</li>
-                </ul>
-              </div>
+            {/* 2. Fixture Planning & Division Captains */}
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '24px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
+              <h3 style={{ fontWeight: 900, marginBottom: '14px', color: '#fff', fontSize: '1.25rem' }}>💬 Fixture Planning & Division Captains</h3>
+              <ul style={{ paddingLeft: '20px', lineHeight: '1.8', color: 'var(--text-muted)' }}>
+                <li><strong>Division Captains:</strong> Assigned Admins responsible for scheduling overwatch and dispute handling. Captains are prominently displayed at the top banner of each division's Standings Table.</li>
+                <li><strong>Match Planning:</strong> Arrange matches through WhatsApp division chats or dedicated planning channels by tagging your opponent (@theirname).</li>
+                <li><strong>Non-Responsive Opponents:</strong> If an opponent is tagged on 3 separate days without reply, inform your Division Captain for an official warning.</li>
+                <li><strong>Late Arrivals & No-Shows:</strong> Give at least 1 hour notice if running late or unable to play. Unnotified no-shows result in disputes resolved by Division Captains.</li>
+              </ul>
+            </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '22px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
-                <h3 style={{ fontWeight: 900, marginBottom: '10px', color: '#fff', fontSize: '1.2rem' }}>🏆 4. Cups & Tournaments</h3>
-                <p style={{ color: 'var(--text-muted)', lineHeight: '1.7', margin: 0 }}>
-                  Cups are knockout tournaments. You pay an entry fee which goes directly into the prize pot, win your tie to advance through the rounds, and the last player standing takes the pot.
-                </p>
-              </div>
+            {/* 3. Weekly Fixture Requirement */}
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '24px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
+              <h3 style={{ fontWeight: 900, marginBottom: '14px', color: '#fff', fontSize: '1.25rem' }}>🗓️ Weekly Fixture Requirement</h3>
+              <ul style={{ paddingLeft: '20px', lineHeight: '1.8', color: 'var(--text-muted)' }}>
+                <li>Every player must play at least <strong>2 fixtures per week</strong> (weekday or weekend).</li>
+                <li>Playing fewer than 2 games in a week without a valid reason results in a warning.</li>
+                <li><strong>3 warnings = 1 Strike.</strong> 1 strike puts you on a final warning; 2 strikes results in immediate removal from the league and an official season ban. Serious offences result in an instant ban.</li>
+              </ul>
+            </div>
+
+            {/* 4. Camera Setup & In-Game Etiquette */}
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '24px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
+              <h3 style={{ fontWeight: 900, marginBottom: '14px', color: '#fff', fontSize: '1.25rem' }}>📷 Camera Setup & In-Game Etiquette</h3>
+              <ul style={{ paddingLeft: '20px', lineHeight: '1.8', color: 'var(--text-muted)' }}>
+                <li><strong>No Camera = No Game:</strong> Cameras must remain ON at all times during matches.</li>
+                <li><strong>Camera Setup:</strong> Place camera at bullseye height approximately 1 meter away from the dartboard. Board and darts must be clearly visible.</li>
+                <li><strong>High Scores & Checkouts:</strong> Darts over 100 and all double finishes must be shown clearly on camera.</li>
+                <li><strong>No Practice Throwing:</strong> Throwing practice darts during your opponent's turn is strictly prohibited.</li>
+              </ul>
+            </div>
+
+            {/* 5. Evaluated Forfeit Policy & Points System */}
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '24px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
+              <h3 style={{ fontWeight: 900, marginBottom: '14px', color: '#fff', fontSize: '1.25rem' }}>📊 Scoring, Points, & Forfeit Policy</h3>
+              <ul style={{ paddingLeft: '20px', lineHeight: '1.8', color: 'var(--text-muted)', marginBottom: '16px' }}>
+                <li><strong>Leg Won:</strong> 1 Point | <strong>Match Win:</strong> 3 Points | <strong>Match Draw:</strong> 1 Point | <strong>Match Loss:</strong> 0 Points.</li>
+                <li><strong>Example:</strong> Diamond Division BO8 5–3 win awards 5 (legs) + 3 (win) = 8 total points.</li>
+                <li><strong>Forfeits:</strong> Unplayed fixtures from a dropout award max draw points for the winner's division (Elite 7 • Emerald 6 • Diamond 5 • Platinum 5 points), with 0 legs to the offender. Personal stats (180s, averages) are preserved.</li>
+              </ul>
+            </div>
+
+            {/* 6. Player of the Month & Code of Conduct */}
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '24px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
+              <h3 style={{ fontWeight: 900, marginBottom: '14px', color: '#fff', fontSize: '1.25rem' }}>🏆 Player of the Month & Code of Conduct</h3>
+              <ul style={{ paddingLeft: '20px', lineHeight: '1.8', color: 'var(--text-muted)' }}>
+                <li><strong>Voting Rules:</strong> Members vote for POTM in their own division. Zero tolerance for asking, begging, or campaigning for votes (results in disqualification or strike).</li>
+                <li><strong>Zero Tolerance Policy:</strong> Absolute zero tolerance for racism, discrimination, bullying, harassment, cheating, score manipulation, or intentional rage-quitting. Serious offences result in an instant permanent ban.</li>
+                <li><strong>Prize Eligibility:</strong> Players must complete at least 75% of division fixtures to be eligible for end-of-season prize pots.</li>
+              </ul>
+            </div>
+
+            {/* 7. Privacy Policy & Terms */}
+            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '24px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
+              <h3 style={{ fontWeight: 900, marginBottom: '14px', color: '#fff', fontSize: '1.25rem' }}>🔒 Privacy Policy & Terms of Participation</h3>
+              <p style={{ color: 'var(--text-muted)', lineHeight: '1.7', marginBottom: '10px' }}>
+                Elite Arrows ("we", "our") protects your personal and match data securely via Firebase with industry-standard encryption in compliance with GDPR rights (Access, Rectification, Erasure, Data Portability).
+              </p>
+              <p style={{ color: 'var(--text-muted)', lineHeight: '1.7', margin: 0 }}>
+                <strong>Refund Policy:</strong> Elite Pass subscriptions are eligible for a full refund within 14 days of purchase, provided the user has not won tournament prizes. Contact: <strong>Rhyshowe2023@outlook.com</strong>.
+              </p>
             </div>
           </div>
         )}
@@ -165,7 +234,7 @@ export default function Community() {
             <h2 style={{ color: 'var(--accent-purple)', fontWeight: 900, marginBottom: '20px', fontSize: '1.8rem' }}>👑 Elite Pass Membership</h2>
             <p style={{ color: 'var(--text-muted)', marginBottom: '30px' }}>Unlock the ultimate competitive darts experience with full Elite Pass privileges.</p>
 
-            <div style={{ maxW: '600px', margin: '0 auto', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(76, 29, 149, 0.35))', padding: '35px', borderRadius: '24px', border: '2px solid var(--accent-purple)', boxShadow: '0 15px 40px rgba(139, 92, 246, 0.3)' }}>
+            <div style={{ maxWidth: '600px', margin: '0 auto', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(76, 29, 149, 0.35))', padding: '35px', borderRadius: '24px', border: '2px solid var(--accent-purple)', boxShadow: '0 15px 40px rgba(139, 92, 246, 0.3)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
                 <h3 style={{ color: '#fbbf24', fontWeight: 900, fontSize: '1.8rem', margin: 0 }}>Elite Pass</h3>
                 <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff' }}>£10 <span style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>/ season</span></div>
