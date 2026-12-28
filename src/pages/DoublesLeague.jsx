@@ -29,6 +29,12 @@ export default function DoublesLeague() {
   const [showAdminPanel, setShowAdminPanel] = useState(false);
   const [duoForm, setDuoForm] = useState({ p1: '', p2: '', teamName: '', captainId: '' });
 
+  const [tableMode, setTableMode] = useState('detailed');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortField, setSortField] = useState('pos');
+  const [sortOrder, setSortOrder] = useState('asc');
+  const [showInfoAccordion, setShowInfoAccordion] = useState(false);
+
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
@@ -216,6 +222,100 @@ export default function DoublesLeague() {
       return b.legsWon - a.legsWon;
     });
   }, [results, teams, allUsers]);
+
+  const originalRanks = useMemo(() => {
+    const map = new Map();
+    doublesStats.forEach((t, idx) => {
+      map.set(String(t.id), idx + 1);
+    });
+    return map;
+  }, [doublesStats]);
+
+  const filteredAndSortedTeams = useMemo(() => {
+    let list = doublesStats;
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter((t) => {
+        const name = (t.teamName || "").toLowerCase();
+        const captain = (t.captainName || "").toLowerCase();
+        return name.includes(q) || captain.includes(q);
+      });
+    }
+
+    if (sortField === "pos") {
+      return sortOrder === "asc" ? list : [...list].reverse();
+    }
+
+    return [...list].sort((a, b) => {
+      let valA, valB;
+      switch (sortField) {
+        case "team":
+          valA = (a.teamName || "").toLowerCase();
+          valB = (b.teamName || "").toLowerCase();
+          break;
+        case "played":
+          valA = a.played;
+          valB = b.played;
+          break;
+        case "wins":
+          valA = a.wins;
+          valB = b.wins;
+          break;
+        case "draws":
+          valA = a.draws;
+          valB = b.draws;
+          break;
+        case "losses":
+          valA = a.losses;
+          valB = b.losses;
+          break;
+        case "legDiff":
+          valA = a.legsWon - a.legsLost;
+          valB = b.legsWon - b.legsLost;
+          break;
+        case "points":
+          valA = a.points;
+          valB = b.points;
+          break;
+        default:
+          return 0;
+      }
+      if (valA < valB) return sortOrder === "asc" ? -1 : 1;
+      if (valA > valB) return sortOrder === "asc" ? 1 : -1;
+      return 0;
+    });
+  }, [doublesStats, searchQuery, sortField, sortOrder]);
+
+  const handleSort = (field) => {
+    if (sortField === field) {
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortOrder(field === "team" || field === "pos" ? "asc" : "desc");
+    }
+  };
+
+  const renderSortHeader = (label, field, style = {}) => {
+    const isActive = sortField === field;
+    const arrow = isActive ? (sortOrder === "asc" ? " ↑" : " ↓") : " ↕";
+    return (
+      <th
+        onClick={() => handleSort(field)}
+        style={{
+          cursor: "pointer",
+          userSelect: "none",
+          color: isActive ? "var(--accent-cyan)" : "white",
+          transition: "color 0.2s ease",
+          ...style,
+        }}
+        title={`Sort by ${label}`}
+      >
+        {label}
+        <span style={{ fontSize: "0.7rem", opacity: isActive ? 1 : 0.4, marginLeft: "2px" }}>{arrow}</span>
+      </th>
+    );
+  };
 
   const generatedSchedule = useMemo(() => {
     if (!teams || teams.length < 2) return [];
@@ -488,7 +588,6 @@ export default function DoublesLeague() {
       )}
 
       {/* TAB: STANDINGS */}
-      {/* TAB: STANDINGS */}
       {activeTab === 'table' && (
         <>
           <style>{`
@@ -508,6 +607,154 @@ export default function DoublesLeague() {
               100% { filter: hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,0.7)); }
             }
           `}</style>
+
+          {/* Rules Accordion */}
+          <div
+            className="card glass"
+            style={{
+              borderRadius: "14px",
+              marginBottom: "16px",
+              border: "1px solid rgba(255,255,255,0.08)",
+              overflow: "hidden"
+            }}
+          >
+            <button
+              onClick={() => setShowInfoAccordion(!showInfoAccordion)}
+              style={{
+                width: "100%",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "14px 20px",
+                background: "transparent",
+                border: "none",
+                color: "white",
+                fontWeight: 800,
+                fontSize: "0.92rem",
+                cursor: "pointer",
+                textAlign: "left"
+              }}
+            >
+              <span>Doubles League rules, tie-breakers & scoring — how to read this table</span>
+              <span style={{ fontSize: "1.2rem", color: "var(--accent-cyan)", fontWeight: 900 }}>{showInfoAccordion ? "−" : "+"}</span>
+            </button>
+            {showInfoAccordion && (
+              <div style={{ padding: "0 20px 18px", color: "var(--text-muted)", fontSize: "0.88rem", lineHeight: "1.7", borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+                <p style={{ margin: "10px 0 6px", color: "#fff", fontWeight: 700 }}>📊 Table Structure & Rankings</p>
+                <ul style={{ margin: 0, paddingLeft: "20px" }}>
+                  <li><strong>Points System:</strong> Every leg won in a doubles fixture earns 1 Leg Point for your team.</li>
+                  <li><strong>Tie-Breakers:</strong> Standings are ranked by Total Points (Leg Pts) &rarr; Leg Difference (+/-) &rarr; Legs Won.</li>
+                  <li><strong>Title Contenders:</strong> Top 2 teams at the end of the double round-robin compete for the Doubles Championship.</li>
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {/* Controls & Search Bar */}
+          <div className="card glass" style={{ padding: '18px 22px', borderRadius: '16px', marginBottom: '16px', border: '1px solid rgba(139, 92, 246, 0.3)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700 }}>Table detail</label>
+                <div style={{ display: 'flex', background: 'rgba(0,0,0,0.4)', borderRadius: '10px', padding: '3px' }}>
+                  <button
+                    onClick={() => setTableMode('compact')}
+                    className={`btn btn-sm ${tableMode === 'compact' ? 'btn-primary' : 'btn-secondary'}`}
+                    style={{ fontWeight: 800, fontSize: '0.8rem', padding: '8px 16px', border: 'none', borderRadius: '8px' }}
+                  >
+                    Compact
+                  </button>
+                  <button
+                    onClick={() => setTableMode('detailed')}
+                    className={`btn btn-sm ${tableMode === 'detailed' ? 'btn-primary' : 'btn-secondary'}`}
+                    style={{ fontWeight: 800, fontSize: '0.8rem', padding: '8px 16px', border: 'none', borderRadius: '8px' }}
+                  >
+                    Detailed
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1, maxWidth: '420px' }}>
+                <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700 }}>Filter by team / player name</label>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type="text"
+                    className="glass"
+                    placeholder="Type a team or player name..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '10px 36px 10px 14px',
+                      borderRadius: '10px',
+                      fontSize: '0.9rem',
+                      color: 'white',
+                      border: '1px solid rgba(255,255,255,0.18)',
+                      background: 'rgba(0,0,0,0.3)'
+                    }}
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery('')}
+                      style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '0.9rem' }}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
+                <button
+                  onClick={() => window.print()}
+                  className="btn btn-secondary btn-sm"
+                  style={{ fontWeight: 800, fontSize: '0.82rem', padding: '10px 16px', borderRadius: '10px' }}
+                >
+                  🖨️ Print
+                </button>
+
+                <button
+                  onClick={() => {
+                    const textSummary = `Elite Arrows - Doubles League Standings\nCheck out standings on Elite Arrows!`;
+                    navigator.clipboard?.writeText(textSummary);
+                    showToast('Doubles table summary copied to clipboard!', 'success');
+                  }}
+                  className="btn btn-secondary btn-sm"
+                  style={{ fontWeight: 800, fontSize: '0.82rem', padding: '10px 16px', borderRadius: '10px', background: 'rgba(139,92,246,0.2)', color: '#d8b4fe' }}
+                >
+                  📸 Share view
+                </button>
+              </div>
+            </div>
+
+            <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              Showing <strong>{filteredAndSortedTeams.length}</strong> {filteredAndSortedTeams.length === 1 ? 'team' : 'teams'} in <strong>Doubles League</strong>.
+            </div>
+          </div>
+
+          {/* Zone Legend Bar */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '12px',
+              padding: '12px 18px',
+              background: 'rgba(0,0,0,0.25)',
+              borderRadius: '12px',
+              marginBottom: '14px',
+              border: '1px solid rgba(255,255,255,0.06)'
+            }}
+          >
+            <div style={{ display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap', fontSize: '0.85rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#fbbf24', fontWeight: 800 }}>
+                <span>👑 ▲</span> Title Contenders (Top 2)
+              </div>
+            </div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              Click any team row to inspect match history
+            </div>
+          </div>
 
           <div
             className="card glass animate-fade-in"
@@ -595,21 +842,28 @@ export default function DoublesLeague() {
             <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%' }}>
               <table style={{ width: "100%", minWidth: "600px", borderCollapse: "collapse" }}>
                 <thead>
-                  <tr style={{ background: "rgba(0,0,0,0.35)", color: "white", fontSize: "0.7rem", textTransform: "uppercase", fontWeight: 900 }}>
-                    <th style={{ width: "40px", padding: "12px" }}>#</th>
-                    <th style={{ textAlign: "left", padding: "12px" }}>Team & Captain</th>
-                    <th style={{ width: "40px", textAlign: "center" }}>P</th>
-                    <th style={{ width: "40px", textAlign: "center" }}>W</th>
-                    <th style={{ width: "40px", textAlign: "center" }}>L</th>
-                    <th style={{ width: "60px", textAlign: "center" }}>+/-</th>
-                    <th style={{ width: "60px", textAlign: "center", color: "var(--accent-cyan)" }}>Leg Pts</th>
+                  <tr style={{ background: "rgba(0,0,0,0.45)", color: "white", fontSize: "0.72rem", textTransform: "uppercase", fontWeight: 900, borderBottom: "2px solid rgba(139, 92, 246, 0.35)", height: "44px" }}>
+                    {renderSortHeader("POS", "pos", { width: "70px", textAlign: "center", paddingLeft: "8px" })}
+                    {renderSortHeader("TEAM & CAPTAIN", "team", { textAlign: "left", paddingLeft: "16px" })}
+                    {renderSortHeader("P", "played", { width: "55px", textAlign: "center" })}
+                    {renderSortHeader("W", "wins", { width: "55px", textAlign: "center" })}
+                    {renderSortHeader("D", "draws", { width: "55px", textAlign: "center" })}
+                    {renderSortHeader("L", "losses", { width: "55px", textAlign: "center" })}
+                    {renderSortHeader("+/-", "legDiff", { width: "65px", textAlign: "center" })}
+                    {renderSortHeader("PTS", "points", { width: "75px", textAlign: "center", color: "var(--accent-cyan)" })}
                   </tr>
                 </thead>
                 <tbody>
-                  {doublesStats.length === 0 ? (
-                    <tr><td colSpan={7} style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>No doubles teams registered yet. Admins can click <strong>"Manage Teams & Captains"</strong> above to create pairings.</td></tr>
+                  {filteredAndSortedTeams.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                        {searchQuery ? `No teams match "${searchQuery}".` : 'No doubles teams registered yet.'}
+                      </td>
+                    </tr>
                   ) : (
-                    doublesStats.map((row, index) => {
+                    filteredAndSortedTeams.map((row) => {
+                      const origRank = originalRanks.get(String(row.id)) || 1;
+                      const index = origRank - 1;
                       const legDiff = row.legsWon - row.legsLost;
                       const isFirst = index === 0;
                       const isSecond = index === 1;
@@ -658,9 +912,9 @@ export default function DoublesLeague() {
                           onClick={() => setSelectedTeam(row)}
                         >
                           <td style={{ textAlign: 'center', fontWeight: 900, fontSize: '1rem', color: isFirst ? '#fbbf24' : isSecond ? '#cbd5e1' : isBronze ? '#d97706' : 'rgba(255,255,255,0.7)', textShadow: (isFirst || isSecond || isBronze) ? `0 0 14px ${isFirst ? '#fbbf24' : isSecond ? '#cbd5e1' : '#d97706'}` : 'none' }}>
-                            {medalBadge || index + 1}
+                            {medalBadge || origRank}
                           </td>
-                          <td style={{ padding: '12px' }}>
+                          <td style={{ padding: '12px 16px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                               {teamLogo ? (
                                 <img src={teamLogo} alt={row.teamName} style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--accent-cyan)', flexShrink: 0 }} />
@@ -686,17 +940,20 @@ export default function DoublesLeague() {
                                 <div style={{ fontWeight: 800, color: isFirst ? '#fbbf24' : isSecond ? '#cbd5e1' : isBronze ? '#d97706' : 'var(--accent-cyan)' }}>
                                   {row.teamName} 🔍
                                 </div>
-                                {row.captainName && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{row.captainName}</div>}
+                                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                                  {p1?.username || 'P1'} & {p2?.username || 'P2'} {row.captainName ? `• ${row.captainName}` : ''}
+                                </div>
                               </div>
                             </div>
                           </td>
-                          <td style={{ textAlign: 'center' }}>{row.played}</td>
-                          <td style={{ textAlign: 'center' }}>{row.wins}</td>
-                          <td style={{ textAlign: 'center' }}>{row.losses}</td>
-                          <td style={{ textAlign: 'center', color: legDiff > 0 ? 'var(--success)' : legDiff < 0 ? 'var(--error)' : 'inherit' }}>
+                          <td style={{ textAlign: 'center', fontWeight: 700 }}>{row.played}</td>
+                          <td style={{ textAlign: 'center', color: '#10b981', fontWeight: 700 }}>{row.wins}</td>
+                          <td style={{ textAlign: 'center', color: '#fbbf24', fontWeight: 700 }}>{row.draws}</td>
+                          <td style={{ textAlign: 'center', color: '#ef4444', fontWeight: 700 }}>{row.losses}</td>
+                          <td style={{ textAlign: 'center', fontWeight: 800, color: legDiff > 0 ? '#34d399' : legDiff < 0 ? '#ef4444' : 'inherit' }}>
                             {legDiff > 0 ? `+${legDiff}` : legDiff}
                           </td>
-                          <td style={{ textAlign: 'center', fontWeight: 900, color: isFirst ? '#fbbf24' : 'var(--accent-cyan)' }}>{row.points}</td>
+                          <td style={{ textAlign: 'center', fontWeight: 900, color: isFirst ? '#fbbf24' : 'var(--accent-cyan)', fontSize: '1rem' }}>{row.points}</td>
                         </tr>
                       );
                     })
@@ -706,7 +963,7 @@ export default function DoublesLeague() {
             </div>
 
             <div style={{ textAlign: 'center', padding: '14px', background: 'rgba(0,0,0,0.6)', borderTop: '1px solid rgba(255,255,255,0.15)', fontSize: '0.80rem', color: '#fca5a5', fontWeight: 800, letterSpacing: '0.5px', position: 'relative', zIndex: 11 }}>
-              🎄 May your trebles land true and your checkouts be high! Happy Holidays from Elite Arrows 🎯🎁
+              🎯 May your trebles land true and your checkouts be high! Best of luck in Doubles League! 🎯
             </div>
           </div>
         </>
