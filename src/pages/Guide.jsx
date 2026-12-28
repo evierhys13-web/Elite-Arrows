@@ -226,7 +226,7 @@ export default function Guide() {
             <li>League games are played <strong>within your division</strong> — one match per opponent per season.</li>
             <li>There are <strong>no automatic promotions</strong> — the Pro League is filled by the <strong>top 6 Elite players</strong> each season, and league winners are set by the admins.</li>
             <li>Admins can fine-tune placements, and results over time keep everyone honest.</li>
-            <li>Everyone must play <strong>at least 2 fixtures per week</strong> — on any day (weekday or weekend) unless a valid reason is given to the division captain and addressed to your division.</li>
+            <li>Everyone must play <strong>at least 3 fixtures per week</strong> — on any day (weekday or weekend) unless a valid reason is given to the division captain and addressed to your division.</li>
           </ul>
         </div>
 
