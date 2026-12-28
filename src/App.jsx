@@ -460,6 +460,153 @@ function PhonePromptModal({ user }) {
   )
 }
 
+function MaintenanceScreen({ reopenDate, user }) {
+  const navigate = useNavigate()
+  const { logout } = useAuth()
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const now = new Date()
+      const target = reopenDate || new Date('2027-01-01T00:00:00')
+      const diff = target - now
+
+      if (diff <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 })
+      } else {
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000)
+        setTimeLeft({ days, hours, minutes, seconds })
+      }
+    }
+
+    updateCountdown()
+    const timer = setInterval(updateCountdown, 1000)
+    return () => clearInterval(timer)
+  }, [reopenDate])
+
+  const format2Digits = (n) => String(n).padStart(2, '0')
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 99999,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '30px 20px',
+        overflowY: 'auto',
+        background: 'radial-gradient(circle at 50% 30%, rgba(139, 92, 246, 0.35), transparent 60%), linear-gradient(135deg, #090d16 0%, #0f172a 50%, #1e1b4b 100%)',
+        color: '#fff',
+        textAlign: 'center'
+      }}
+    >
+      <div
+        className="card animate-fade-in"
+        style={{
+          maxWidth: '620px',
+          width: '100%',
+          padding: '40px 28px',
+          borderRadius: '24px',
+          background: 'rgba(15, 23, 42, 0.85)',
+          border: '1px solid rgba(139, 92, 246, 0.5)',
+          boxShadow: '0 25px 80px rgba(139, 92, 246, 0.3), inset 0 0 30px rgba(139, 92, 246, 0.15)',
+          backdropFilter: 'blur(16px)'
+        }}
+      >
+        <div style={{ fontSize: '3.5rem', marginBottom: '12px' }}>🛠️</div>
+
+        <h1 style={{ fontSize: '2.2rem', fontWeight: 900, color: 'var(--accent-cyan)', marginBottom: '8px' }}>
+          Maintenance Mode
+        </h1>
+
+        <div
+          className="badge"
+          style={{
+            display: 'inline-block',
+            background: 'rgba(239, 68, 68, 0.2)',
+            color: '#fca5a5',
+            border: '1px solid rgba(239, 68, 68, 0.4)',
+            padding: '6px 16px',
+            borderRadius: '999px',
+            fontWeight: 800,
+            fontSize: '0.85rem',
+            marginBottom: '20px'
+          }}
+        >
+          Season 8 Concluded • Reopening 1st Jan 00:00 AM
+        </div>
+
+        <p style={{ color: '#cbd5e1', fontSize: '1rem', lineHeight: '1.6', marginBottom: '28px' }}>
+          Season 8 has officially closed at 11:59 PM. The app is currently under maintenance while we process standings and prepare for Season 9.
+        </p>
+
+        {/* Live Countdown Block */}
+        <div style={{ marginBottom: '32px' }}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '14px' }}>
+            ⏳ App Reopens In:
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div style={{ background: 'rgba(30, 20, 50, 0.85)', padding: '14px 16px', borderRadius: '16px', border: '1px solid rgba(139, 92, 246, 0.4)', minWidth: '75px' }}>
+              <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#38bdf8', fontFamily: 'monospace', lineHeight: 1 }}>{format2Digits(timeLeft.days)}</div>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginTop: '4px' }}>Days</div>
+            </div>
+            <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'rgba(255,255,255,0.3)', alignSelf: 'center' }}>:</div>
+            <div style={{ background: 'rgba(30, 20, 50, 0.85)', padding: '14px 16px', borderRadius: '16px', border: '1px solid rgba(139, 92, 246, 0.4)', minWidth: '75px' }}>
+              <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#38bdf8', fontFamily: 'monospace', lineHeight: 1 }}>{format2Digits(timeLeft.hours)}</div>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginTop: '4px' }}>Hours</div>
+            </div>
+            <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'rgba(255,255,255,0.3)', alignSelf: 'center' }}>:</div>
+            <div style={{ background: 'rgba(30, 20, 50, 0.85)', padding: '14px 16px', borderRadius: '16px', border: '1px solid rgba(139, 92, 246, 0.4)', minWidth: '75px' }}>
+              <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#38bdf8', fontFamily: 'monospace', lineHeight: 1 }}>{format2Digits(timeLeft.minutes)}</div>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginTop: '4px' }}>Mins</div>
+            </div>
+            <div style={{ fontSize: '1.8rem', fontWeight: 900, color: 'rgba(255,255,255,0.3)', alignSelf: 'center' }}>:</div>
+            <div style={{ background: 'rgba(30, 20, 50, 0.85)', padding: '14px 16px', borderRadius: '16px', border: '1px solid rgba(139, 92, 246, 0.4)', minWidth: '75px' }}>
+              <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fbbf24', fontFamily: 'monospace', lineHeight: 1 }}>{format2Digits(timeLeft.seconds)}</div>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginTop: '4px' }}>Secs</div>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '20px', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center' }}>
+          <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', margin: 0 }}>
+            App will be fully available on <strong>1st January 2027 at 00:00 AM</strong>.
+          </p>
+
+          <div style={{ display: 'flex', gap: '12px', marginTop: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <button
+              className="btn btn-secondary btn-sm"
+              onClick={() => navigate('/auth')}
+              style={{ fontWeight: 800, padding: '10px 20px', borderRadius: '10px' }}
+            >
+              🔐 Admin Sign In
+            </button>
+            {user && (
+              <button
+                className="btn btn-secondary btn-sm"
+                onClick={async () => {
+                  if (logout) await logout()
+                  window.location.reload()
+                }}
+                style={{ fontWeight: 800, padding: '10px 20px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.2)', color: '#fca5a5' }}
+              >
+                Sign Out ({user.username || 'User'})
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function AdminRoute({ children }) {
   const { user, isAuthenticated, loading } = useAuth()
   const navigate = useNavigate()
@@ -527,7 +674,19 @@ function AppLayout({ children }) {
   const { showOnboarding, completeOnboarding } = useOnboarding()
   const { showWhatsNew } = useWhatsNew()
   const [whatsNewOpen, setWhatsNewOpen] = useState(showWhatsNew)
-  const hasMaintenance = adminData?.isMaintenanceMode
+  const [now, setNow] = useState(new Date())
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  // Maintenance Window: 11:59 PM today (Dec 28 2026) -> Jan 1st 2027 00:00 AM
+  const maintenanceStart = new Date('2026-12-28T23:59:00')
+  const maintenanceEnd = new Date('2027-01-01T00:00:00')
+
+  const isTimeLocked = now >= maintenanceStart && now < maintenanceEnd
+  const isMaintenanceActive = isTimeLocked || adminData?.isMaintenanceMode === true
 
   // Full reload rather than a data-only refresh: it pulls the latest build
   // from the service worker/network so stale bundles and stale data both go.
@@ -537,7 +696,9 @@ function AppLayout({ children }) {
   const isDbAdmin = user?.isAdmin || user?.isTournamentAdmin || user?.isCupAdmin
   const isAdmin = isEmailAdmin || isDbAdmin
 
-  // Maintenance gate disabled so the site stays accessible for everyone.
+  if (isMaintenanceActive && !isAdmin) {
+    return <MaintenanceScreen reopenDate={maintenanceEnd} user={user} />
+  }
 
   return (
     <div className="app-layout">
@@ -571,7 +732,7 @@ function AppLayout({ children }) {
         </PullToRefresh>
       </main>
 
-      {hasMaintenance && (
+      {isMaintenanceActive && isAdmin && (
         <div style={{
           background: 'var(--warning)',
           color: '#000',
@@ -592,7 +753,7 @@ function AppLayout({ children }) {
           gap: '8px'
         }}>
           <span>⚠️</span>
-          {adminData.maintenanceMessage || 'Maintenance mode is active — players are locked out.'}
+          {adminData?.maintenanceMessage || 'Maintenance mode is active — non-admins are locked out until Jan 1st 00:00 AM.'}
         </div>
       )}
 
