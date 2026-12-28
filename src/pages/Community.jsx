@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 
 export default function Community() {
   const [activeTab, setActiveTab] = useState('handbook')
-  const { user } = useAuth()
+  const { user, adminData } = useAuth()
   const navigate = useNavigate()
 
   const [news, setNews] = useState([])
@@ -45,7 +45,7 @@ export default function Community() {
           { id: 'news', label: 'League News' },
           { id: 'hof', label: 'Hall of Fame & POTM' },
           { id: 'support', label: 'Support & Contact' },
-          { id: 'membership', label: 'Elite Pass & Membership' },
+          { id: 'membership', label: 'Elite Pass' },
         ].map(tab => (
           <button
             key={tab.id}
@@ -62,37 +62,42 @@ export default function Community() {
       <div className="glass-card" style={{ padding: '30px', borderRadius: '20px', border: '1px solid rgba(139, 92, 246, 0.2)', background: 'rgba(15, 15, 25, 0.85)' }}>
         {activeTab === 'handbook' && (
           <div>
-            <h2 style={{ color: 'var(--accent-purple)', fontWeight: 900, marginBottom: '20px', fontSize: '1.8rem' }}>📖 League Handbook & Guidelines</h2>
+            <h2 style={{ color: 'var(--accent-purple)', fontWeight: 900, marginBottom: '20px', fontSize: '1.8rem' }}>📖 Official League Handbook</h2>
 
-            <div style={{ display: 'grid', gap: '20px' }}>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '20px', borderRadius: '14px', borderLeft: '4px solid var(--accent-purple)' }}>
-                <h3 style={{ fontWeight: 800, marginBottom: '8px', color: '#fff' }}>1. Divisions & Match Formats</h3>
-                <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>Players compete in structured divisions (Elite, Premier, Championship, etc.). Each season consists of home/away matches or round-robin fixtures as outlined per season structure. Game format is best of legs / sets on DartCounter.</p>
+            <div style={{ display: 'grid', gap: '24px' }}>
+              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '22px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
+                <h3 style={{ fontWeight: 900, marginBottom: '10px', color: '#fff', fontSize: '1.2rem' }}>🎯 1. The Basics</h3>
+                <p style={{ color: 'var(--text-muted)', lineHeight: '1.7' }}>
+                  Elite Arrows is a full darts league in your pocket. You play real matches against real people, results are checked by admins, and everything feeds into your stats, division and league table — season after season.
+                </p>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '20px', borderRadius: '14px', borderLeft: '4px solid var(--accent-purple)' }}>
-                <h3 style={{ fontWeight: 800, marginBottom: '8px', color: '#fff' }}>2. Match Rules on DartCounter</h3>
-                <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>All league matches must be played online via DartCounter with video/cam verification recommended. Match timer must be set to minimum 60 seconds per throw.</p>
+              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '22px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
+                <h3 style={{ fontWeight: 900, marginBottom: '10px', color: '#fff', fontSize: '1.2rem' }}>🗓️ 2. A Season in 5 Steps</h3>
+                <ol style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', margin: 0 }}>
+                  <li><strong>Join & get placed:</strong> Create your account and enter your 3-dart average to be placed in a fair division.</li>
+                  <li><strong>Meet your division:</strong> Play one league match against every other player in your division each season.</li>
+                  <li><strong>Arrange & play:</strong> Use the schedule or chat to agree a time, step up to the oche, and play out the legs.</li>
+                  <li><strong>Submit the result:</strong> Add legs won for both players, attach your proof screenshot, and hit submit.</li>
+                  <li><strong>Watch the table move:</strong> Win your division or an official cup and your name goes into the Hall of Fame and prize pool.</li>
+                </ol>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '20px', borderRadius: '14px', borderLeft: '4px solid var(--accent-purple)' }}>
-                <h3 style={{ fontWeight: 800, marginBottom: '8px', color: '#fff' }}>3. Arranging Fixtures & Deadlines</h3>
-                <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>Players are responsible for scheduling weekly fixtures with their division opponents via WhatsApp or Discord. All league fixtures must be played and submitted by the official season end date.</p>
+              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '22px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
+                <h3 style={{ fontWeight: 900, marginBottom: '10px', color: '#fff', fontSize: '1.2rem' }}>⚖️ 3. Fair Play, DartCounter & Rules</h3>
+                <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px', margin: 0 }}>
+                  <li><strong>Cameras ON at all times:</strong> Bullseye height, ~1m away, clearly showing board and player.</li>
+                  <li><strong>Allow Spectators:</strong> When creating games on DartCounter, you must select <strong>'Allow Spectators'</strong> so community members can watch matches.</li>
+                  <li><strong>Strict Prohibition:</strong> No practice throws during your opponent's turn.</li>
+                  <li><strong>Result Proof:</strong> Every league result requires a screenshot proof attachment.</li>
+                </ul>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '20px', borderRadius: '14px', borderLeft: '4px solid var(--accent-purple)' }}>
-                <h3 style={{ fontWeight: 800, marginBottom: '8px', color: '#fff' }}>4. Points, Promotions & Relegations</h3>
-                <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>Win = 3 points, Draw = 1 point, Loss = 0 points. At the conclusion of each season, top 2 players promote and bottom 2 players relegate (subject to division sizing rules).</p>
-              </div>
-
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '20px', borderRadius: '14px', borderLeft: '4px solid var(--accent-purple)' }}>
-                <h3 style={{ fontWeight: 800, marginBottom: '8px', color: '#fff' }}>5. Code of Conduct & Fair Play</h3>
-                <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>Respect among all competitors is paramount. Abusive language, unsportsmanlike conduct, or deliberate score manipulation will result in warnings, strikes, or immediate bans.</p>
-              </div>
-
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '20px', borderRadius: '14px', borderLeft: '4px solid var(--accent-purple)' }}>
-                <h3 style={{ fontWeight: 800, marginBottom: '8px', color: '#fff' }}>6. Result Proof & Verification</h3>
-                <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>Submit scores immediately after match completion using the Submit Score portal. Attach DartCounter screenshots as proof. Admins review and approve results daily.</p>
+              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '22px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
+                <h3 style={{ fontWeight: 900, marginBottom: '10px', color: '#fff', fontSize: '1.2rem' }}>🏆 4. Cups & Tournaments</h3>
+                <p style={{ color: 'var(--text-muted)', lineHeight: '1.7', margin: 0 }}>
+                  Cups are knockout tournaments. You pay an entry fee which goes directly into the prize pot, win your tie to advance through the rounds, and the last player standing takes the pot.
+                </p>
               </div>
             </div>
           </div>
@@ -157,33 +162,28 @@ export default function Community() {
 
         {activeTab === 'membership' && (
           <div>
-            <h2 style={{ color: 'var(--accent-purple)', fontWeight: 900, marginBottom: '20px', fontSize: '1.8rem' }}>👑 Elite Pass & Membership</h2>
-            <p style={{ color: 'var(--text-muted)', marginBottom: '30px' }}>Unlock the ultimate competitive darts experience with Elite Pass privileges.</p>
+            <h2 style={{ color: 'var(--accent-purple)', fontWeight: 900, marginBottom: '20px', fontSize: '1.8rem' }}>👑 Elite Pass Membership</h2>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '30px' }}>Unlock the ultimate competitive darts experience with full Elite Pass privileges.</p>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '25px' }}>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '30px', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                <h3 style={{ color: '#94a3b8', fontWeight: 900, fontSize: '1.5rem', marginBottom: '10px' }}>Free Member</h3>
-                <div style={{ fontSize: '2rem', fontWeight: 900, color: '#fff', marginBottom: '20px' }}>£0 <span style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>/ season</span></div>
-                <ul style={{ color: 'var(--text-muted)', lineHeight: '2', listStyleType: 'disc', paddingLeft: '20px', marginBottom: '30px' }}>
-                  <li>Standard League Access</li>
-                  <li>Basic Match Submission</li>
-                  <li>Leaderboard Viewing</li>
-                  <li>Public Community Chat</li>
-                </ul>
-                <button disabled className="btn btn-secondary" style={{ width: '100%', fontWeight: 800, opacity: 0.6 }}>Current Plan</button>
+            <div style={{ maxW: '600px', margin: '0 auto', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(76, 29, 149, 0.35))', padding: '35px', borderRadius: '24px', border: '2px solid var(--accent-purple)', boxShadow: '0 15px 40px rgba(139, 92, 246, 0.3)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
+                <h3 style={{ color: '#fbbf24', fontWeight: 900, fontSize: '1.8rem', margin: 0 }}>Elite Pass</h3>
+                <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff' }}>£10 <span style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>/ season</span></div>
               </div>
 
-              <div style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(76, 29, 149, 0.35))', padding: '30px', borderRadius: '20px', border: '2px solid var(--accent-purple)', boxShadow: '0 10px 30px rgba(139, 92, 246, 0.3)' }}>
-                <h3 style={{ color: '#fbbf24', fontWeight: 900, fontSize: '1.5rem', marginBottom: '10px' }}>Elite Pass</h3>
-                <div style={{ fontSize: '2rem', fontWeight: 900, color: '#fff', marginBottom: '20px' }}>£4.99 <span style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>/ season</span></div>
-                <ul style={{ color: '#fff', lineHeight: '2', listStyleType: 'disc', paddingLeft: '20px', marginBottom: '30px' }}>
-                  <li>Priority Division Seeding</li>
-                  <li>Exclusive Elite Pass Badge & Crown</li>
-                  <li>Advanced Statistics & Heatmaps</li>
-                  <li>VIP Support & Tournament Entry</li>
-                </ul>
-                <button onClick={() => navigate('/subscription')} className="btn btn-primary" style={{ width: '100%', fontWeight: 900, background: 'var(--accent-purple)' }}>Get Elite Pass</button>
-              </div>
+              <p style={{ color: '#e2e8f0', lineHeight: '1.7', marginBottom: '20px' }}>
+                The Elite Pass is your all-access key to competitive league matches, official cups, and advanced player analytics.
+              </p>
+
+              <h4 style={{ color: '#fff', fontWeight: 800, marginBottom: '12px' }}>What You Get:</h4>
+              <ul style={{ color: '#e2e8f0', lineHeight: '2', listStyleType: 'disc', paddingLeft: '20px', marginBottom: '30px' }}>
+                <li><strong>Priority Division Seeding:</strong> Guaranteed placement in competitive skill-matched tiers.</li>
+                <li><strong>Exclusive Elite Pass Badge & Crown:</strong> Stand out on leaderboards and profile cards with golden crown styling.</li>
+                <li><strong>Advanced Statistics & Heatmaps:</strong> Deep dive into your scoring trends, leg conversion rates, and match stats.</li>
+                <li><strong>VIP Support & Tournament Entry:</strong> Direct support line and priority access to all prize-pot cup tournaments.</li>
+              </ul>
+
+              <button onClick={() => navigate('/subscription')} className="btn btn-primary" style={{ width: '100%', fontWeight: 900, background: 'var(--accent-purple)', padding: '14px', borderRadius: '14px', fontSize: '1.1rem' }}>Get Elite Pass (£10 / season)</button>
             </div>
           </div>
         )}

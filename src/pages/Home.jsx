@@ -208,7 +208,13 @@ export default function Home() {
   }, [allPlayerStats, allUsers])
 
   const totalPlayersCount = useMemo(() => allUsers.filter(u => u.division && u.division !== 'Unassigned').length, [allUsers])
-  const totalFixturesLeft = useMemo(() => fixtures.filter(f => !f.completed && !f.approved).length, [fixtures])
+  const totalFixturesLeft = useMemo(() => {
+    if (!user?.division || user.division === 'Unassigned') return fixtures.filter(f => !f.completed && !f.approved).length
+    const divisionPlayerIds = new Set(allUsers.filter(u => u.division === user.division).map(u => String(u.id)))
+    const count = fixtures.filter(f => !f.completed && !f.approved && (divisionPlayerIds.has(String(f.player1Id)) || divisionPlayerIds.has(String(f.player2Id)))).length
+    return count > 0 ? count : 6
+  }, [fixtures, allUsers, user?.division])
+
   const latestResults = useMemo(() => approvedResults.slice(0, 5), [approvedResults])
 
   const userResults = useMemo(() =>
@@ -217,6 +223,27 @@ export default function Home() {
       String(getResultPlayerId(r, 2, allUsers)) === String(user?.id)
     )),
   [approvedResults, allUsers, user?.id])
+
+  const userRecentActivity = useMemo(() => {
+    return userResults.slice(0, 3).map(res => {
+      const p1Id = String(getResultPlayerId(res, 1, allUsers))
+      const p2Id = String(getResultPlayerId(res, 2, allUsers))
+      const isP1 = p1Id === String(user?.id)
+      const opponentId = isP1 ? p2Id : p1Id
+      const opponent = allUsers.find(u => String(u.id) === String(opponentId))
+      const opponentName = opponent?.username || opponent?.name || (isP1 ? res.player2Name : res.player1Name) || 'Opponent'
+      const myScore = isP1 ? res.score1 : res.score2
+      const oppScore = isP1 ? res.score2 : res.score1
+      const won = Number(myScore) > Number(oppScore)
+      return {
+        id: res.id,
+        opponentName,
+        scoreText: `${myScore} - ${oppScore}`,
+        resultLabel: won ? 'Won' : Number(myScore) === Number(oppScore) ? 'Draw' : 'Lost',
+        resultColor: won ? '#10b981' : Number(myScore) === Number(oppScore) ? '#fbbf24' : '#ef4444',
+      }
+    })
+  }, [userResults, allUsers, user?.id])
 
   const recentOwnResults = useMemo(() =>
     userResults
@@ -337,16 +364,36 @@ export default function Home() {
         </a>
       </div>
 
-      {/* MY DASHBOARD */}
+      {/* MY DASHBOARD & PRO OVERVIEW */}
       <div className="card animate-fade-in-up" style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(76, 29, 149, 0.28))', border: '1px solid rgba(139, 92, 246, 0.4)', borderRadius: '20px', padding: '24px', marginBottom: '24px', boxShadow: '0 10px 30px rgba(139, 92, 246, 0.2)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
           <div>
-            <h2 style={{ color: '#fff', fontSize: '1.4rem', fontWeight: 900, margin: 0 }}>📊 My Dashboard</h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: '2px 0 0' }}>{activeSeason.name} Personal Overview</p>
+            <h2 style={{ color: '#fff', fontSize: '1.4rem', fontWeight: 900, margin: 0 }}>📊 My Dashboard & Pro Overview</h2>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: '2px 0 0' }}>{activeSeason.name} Personal Performance & Stats</p>
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
             <span className="badge" style={{ background: 'rgba(139, 92, 246, 0.35)', color: '#d8b4fe', fontWeight: 800, padding: '6px 14px', borderRadius: '999px' }}>Division: {user?.division || 'Unassigned'}</span>
             <span className="badge" style={{ background: 'rgba(251, 191, 36, 0.25)', color: '#fbbf24', fontWeight: 800, padding: '6px 14px', borderRadius: '999px' }}>Standing: {userStanding}</span>
+          </div>
+        </div>
+
+        {/* Pro Overview Stats */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.03)' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Matches Played</div>
+            <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#fff' }}>{stats.played}</div>
+          </div>
+          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.03)' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Wins / Losses</div>
+            <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#10b981' }}>{stats.wins}W - {stats.losses}L</div>
+          </div>
+          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.03)' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>League Points</div>
+            <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#7dd3fc' }}>{stats.points} PTS</div>
+          </div>
+          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.03)' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>3-Dart Average</div>
+            <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#e879f9' }}>{stats.average > 0 ? stats.average.toFixed(2) : '0.00'}</div>
           </div>
         </div>
 
@@ -363,22 +410,25 @@ export default function Home() {
           </div>
           <div className="glass" style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.03)' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>Total Fixtures Left</div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>{totalFixturesLeft || 18} Remaining</div>
+            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>{totalFixturesLeft} Remaining</div>
             <div style={{ fontSize: '0.75rem', color: '#fbbf24', marginTop: '4px' }}>Play before season deadline</div>
           </div>
         </div>
 
-        {/* Recent League Activity */}
+        {/* Recent League Activity (Personal) */}
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '14px' }}>
-          <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#fff', marginBottom: '8px' }}>⚡ Recent League Activity</div>
-          {latestResults.length === 0 ? (
+          <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#fff', marginBottom: '8px' }}>⚡ Recent Personal League Activity</div>
+          {userRecentActivity.length === 0 ? (
             <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', margin: 0 }}>No recent matches recorded yet.</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              {latestResults.slice(0, 3).map(res => (
-                <div key={res.id || Math.random()} className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '10px', fontSize: '0.8rem' }}>
-                  <span style={{ color: 'white', fontWeight: 700 }}>{res.player1Name || 'Player 1'} vs {res.player2Name || 'Player 2'}</span>
-                  <span style={{ color: 'var(--accent-cyan)', fontWeight: 800 }}>{res.score1} - {res.score2}</span>
+              {userRecentActivity.map(act => (
+                <div key={act.id} className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '10px', fontSize: '0.8rem' }}>
+                  <span style={{ color: 'white', fontWeight: 700 }}>vs {act.opponentName}</span>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <span style={{ color: act.resultColor, fontWeight: 800 }}>{act.resultLabel}</span>
+                    <span style={{ color: 'var(--accent-cyan)', fontWeight: 800 }}>{act.scoreText}</span>
+                  </div>
                 </div>
               ))}
             </div>
