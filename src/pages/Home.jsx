@@ -229,53 +229,6 @@ export default function Home() {
 
   const totalPlayersCount = useMemo(() => allUsers.filter(u => u.division && u.division !== 'Unassigned' && u.division !== 'Admin').length, [allUsers])
 
-  const totalFixturesLeft = useMemo(() => {
-    const activePlayerIds = new Set(
-      usersWithCorrectDivisions
-        .filter(u => u.division && u.division !== 'Unassigned' && u.division !== 'Admin' && ACTIVE_LEAGUE_DIVISIONS.includes(u.division))
-        .map(u => String(u.id))
-    )
-
-    const playedPairKeys = new Set()
-    allResults
-      .filter(r => {
-        if (String(r.status || '').toLowerCase() === 'rejected') return false
-        const rSeason = String(r.season || '').trim()
-        return !rSeason || rSeason === currentSeasonName || rSeason.includes(currentSeasonName) || currentSeasonName.includes(rSeason)
-      })
-      .forEach(r => {
-        const p1 = String(r.player1Id || '')
-        const p2 = String(r.player2Id || '')
-        if (p1 && p2) {
-          playedPairKeys.add([p1, p2].sort().join('_'))
-        }
-      })
-
-    const remaining = fixtures.filter(f => {
-      if (f.completed || f.approved || f._deleted) return false
-      const status = String(f.status || '').toLowerCase()
-      if (status === 'approved' || status === 'completed') return false
-
-      if (f.cupId || f.tournamentId) return false
-      const gt = String(f.gameType || '').toLowerCase().trim()
-      if (gt && gt !== 'league' && gt !== 'singles league' && gt !== 'singles') return false
-
-      const fSeason = String(f.season || '').trim()
-      if (fSeason && fSeason !== currentSeasonName && !fSeason.includes(currentSeasonName) && !currentSeasonName.includes(fSeason)) return false
-
-      const p1 = String(f.player1Id || '')
-      const p2 = String(f.player2Id || '')
-      if (!p1 || !p2 || !activePlayerIds.has(p1) || !activePlayerIds.has(p2)) return false
-
-      const pairKey = [p1, p2].sort().join('_')
-      if (playedPairKeys.has(pairKey)) return false
-
-      return true
-    })
-
-    return remaining.length
-  }, [fixtures, allResults, usersWithCorrectDivisions, currentSeasonName])
-
   const latestResults = useMemo(() => approvedResults.slice(0, 5), [approvedResults])
 
   const userResults = useMemo(() =>
@@ -420,14 +373,14 @@ export default function Home() {
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>Across 5 competitive divisions</div>
         </div>
 
-        {/* Card 3: Fixtures left to play */}
+        {/* Card 3: Division Prize Pool */}
         <div className="card animate-fade-in-up" style={{ padding: '20px', borderRadius: '16px', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(76, 29, 149, 0.25))', border: '1px solid rgba(139, 92, 246, 0.35)', boxShadow: '0 8px 25px rgba(139, 92, 246, 0.15)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700 }}>Fixtures left to play</span>
-            <span style={{ fontSize: '1.1rem' }}>📅</span>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700 }}>Division prize pool</span>
+            <span style={{ fontSize: '1.1rem' }}>💰</span>
           </div>
-          <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>{totalFixturesLeft}</div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>Before {seasonLabel} closes</div>
+          <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>£48</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>£30 for 1st & £18 for 2nd</div>
         </div>
       </div>
 
