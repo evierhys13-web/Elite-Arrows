@@ -124,7 +124,7 @@ export default function Home() {
         name: 'Elite Arrows Season 8',
         label: 'Season 8',
         startDate: '2026-12-01T00:00:00',
-        endDate: '2026-12-29T18:00:00'
+        endDate: '2026-12-28T23:59:59'
       }
     }
     return {
