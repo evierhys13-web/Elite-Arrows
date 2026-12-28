@@ -226,7 +226,7 @@ export default function Guide() {
             <li>League games are played <strong>within your division</strong> — one match per opponent per season.</li>
             <li>There are <strong>no automatic promotions</strong> — the Pro League is filled by the <strong>top 6 Elite players</strong> each season, and league winners are set by the admins.</li>
             <li>Admins can fine-tune placements, and results over time keep everyone honest.</li>
-            <li>Everyone must play <strong>at least 3 fixtures per week</strong> — on any day (weekday or weekend) unless a valid reason is given to the division captain and addressed to your division.</li>
+            <li>Everyone must play <strong>at least 2 fixtures per week</strong> — on any day (weekday or weekend) unless a valid reason is given to the division captain and addressed to your division.</li>
           </ul>
         </div>
 
@@ -357,7 +357,7 @@ export default function Guide() {
             <li>When a player forfeits or drops out, unplayed fixtures award the <strong>maximum draw points for your division</strong> (Elite 7, Emerald 6, Diamond 5, Platinum 5) to the winner (non-offenders) with 0 legs.</li>
             <li>All previously played matches remain saved in <strong>Match Logs & Stats</strong> — 180s, checkouts, and averages are fully preserved.</li>
             <li><strong>Warnings & Strike Policy:</strong> 3 Warnings = 1 Strike. Receiving 2 Strikes results in immediate league removal and season ban. Serious offences result in an instant ban.</li>
-            <li><strong>Weekly fixtures:</strong> Everyone must play at least 3 fixtures per week (on any day, weekday or weekend). Fewer than 3 without a valid reason given to the division captain = a warning.</li>
+            <li><strong>Weekly fixtures:</strong> Everyone must play at least 2 fixtures per week (on any day, weekday or weekend). Fewer than 2 without a valid reason given to the division captain = a warning.</li>
             <li>Non-responsive opponents (3 tags without reply) receive a warning from Division Captains. No-shows without 1 hour notice must be disputed with the Division Captain.</li>
           </ul>
         </div>

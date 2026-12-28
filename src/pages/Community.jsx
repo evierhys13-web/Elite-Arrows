@@ -125,10 +125,10 @@ export default function Community() {
             <div style={{ background: 'rgba(255,255,255,0.03)', padding: '24px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
               <h3 style={{ fontWeight: 900, marginBottom: '14px', color: '#fff', fontSize: '1.25rem' }}>🗓️ Weekly Fixture Requirement</h3>
               <ul style={{ paddingLeft: '20px', lineHeight: '1.8', color: 'var(--text-muted)' }}>
-                <li>Every player must play at least <strong>3 fixtures per week</strong>.</li>
-                <li>Fixtures can be played on <strong>any day of the week – weekday or weekend</strong>, as long as you complete at least 3 games every week.</li>
-                <li>If you have a valid reason for playing fewer than 3 fixtures in a week, you must notify your <strong>Division Captain</strong> and it must be addressed to all players in your division.</li>
-                <li>Playing fewer than 3 games in a week without a valid reason results in a warning. <strong>3 warnings = 1 Strike.</strong></li>
+                <li>Every player must play at least <strong>2 fixtures per week</strong>.</li>
+                <li>Fixtures can be played on <strong>any day of the week – weekday or weekend</strong>, as long as you complete at least 2 games every week.</li>
+                <li>If you have a valid reason for playing fewer than 2 fixtures in a week, you must notify your <strong>Division Captain</strong> and it must be addressed to all players in your division.</li>
+                <li>Playing fewer than 2 games in a week without a valid reason results in a warning. <strong>3 warnings = 1 Strike.</strong></li>
                 <li><strong>1 strike</strong> puts you on a final official warning; <strong>2 strikes</strong> results in immediate removal from the league and an official season ban.</li>
                 <li><strong>Serious (major) offences result in an instant ban</strong> (see the Warnings & Strike Policy below).</li>
               </ul>
@@ -170,7 +170,7 @@ export default function Community() {
             <div style={{ background: 'rgba(255,255,255,0.03)', padding: '24px', borderRadius: '16px', borderLeft: '4px solid var(--accent-purple)' }}>
               <h3 style={{ fontWeight: 900, marginBottom: '14px', color: '#fff', fontSize: '1.25rem' }}>⚠️ Warnings & Strike Policy</h3>
               <ul style={{ paddingLeft: '20px', lineHeight: '1.8', color: 'var(--text-muted)' }}>
-                <li><strong>3 Warnings = 1 Strike.</strong> Warnings are issued for playing fewer than 3 fixtures in a week without a valid reason (see Weekly Fixture Requirement) plus conduct offences.</li>
+                <li><strong>3 Warnings = 1 Strike.</strong> Warnings are issued for playing fewer than 2 fixtures in a week without a valid reason (see Weekly Fixture Requirement) plus conduct offences.</li>
                 <li><strong>Strike Policy:</strong> Receiving 1 strike results in immediate removal from the league and a 1-month ban. (1 strike puts you on a final official warning; 2 strikes results in immediate removal from the league and an official season ban).</li>
                 <li><strong>Serious offences (cheating, score manipulation, abuse, harassment, rage-quitting) result in an instant ban.</strong></li>
               </ul>

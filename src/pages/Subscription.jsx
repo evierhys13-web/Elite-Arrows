@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContextInternal";
 import { DIVISION_COLORS } from "../utils/leagueStandings";
 
-const MONTHLY_PRICE = 6;
+const MONTHLY_PRICE = 10;
 
 const PASS_FEATURES = [
   'Official league entry & fixtures',
@@ -42,7 +42,7 @@ const RULES_SUMMARY = [
   'You play one league match against every other player in your division each season.',
   'All league fixtures must be played by the season end date.',
   'The winner submits the result within 4 hours; disputes go to an admin within 48 hours.',
-  'Everyone must play at least 3 fixtures per week (unless a valid reason is given).',
+  'Everyone must play at least 2 fixtures per week (unless a valid reason is given).',
   '3 warnings = 1 strike; 1 strike results in an immediate season ban.',
   'Zero tolerance for cheating, score manipulation, toxic behaviour and rage-quitting.',
 ];
@@ -52,9 +52,9 @@ export default function Subscription() {
   const [rulesAccepted, setRulesAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const currentSeasonName = adminData?.currentSeason || 'Elite Arrows Season 6';
+  const currentSeasonName = adminData?.currentSeason || 'Elite Arrows Season 8';
   const seasons = typeof getSeasons === 'function' ? getSeasons() : [];
-  const [targetSeason, setTargetSeason] = useState('Elite Arrows Season 7');
+  const [targetSeason, setTargetSeason] = useState('Elite Arrows Season 9');
 
   const isPending = Boolean(user?.paymentPending);
   const paidSeason = user?.requestedSeason || '';
@@ -114,9 +114,9 @@ export default function Subscription() {
           disabled={isPending}
           style={{ width: '100%', padding: '14px 16px', borderRadius: '12px', fontSize: '1rem', fontWeight: 700 }}
         >
-          <option value="Elite Arrows Season 7">Elite Arrows Season 7 (Upcoming)</option>
+          <option value="Elite Arrows Season 9">Elite Arrows Season 9 (Upcoming)</option>
           <option value={currentSeasonName}>{currentSeasonName} (Current Active)</option>
-          {seasons.filter(s => s.name !== currentSeasonName && s.name !== 'Elite Arrows Season 7' && !s.isArchived).map(s => (
+          {seasons.filter(s => s.name !== currentSeasonName && s.name !== 'Elite Arrows Season 9' && !s.isArchived).map(s => (
             <option key={s.id} value={s.name}>{s.name} (Upcoming)</option>
           ))}
         </select>

@@ -90,10 +90,10 @@ export default function Rules() {
           <div style={{ background: 'rgba(251, 191, 36, 0.08)', padding: '20px', borderRadius: '12px', border: '1px solid rgba(251, 191, 36, 0.25)' }}>
             <h3 style={{ fontSize: '1.05rem', marginBottom: '10px', color: 'white' }}>🗓️ Weekly Fixture Requirement</h3>
             <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px' }}>
-              <li>Every player must play <strong>at least 3 fixtures per week</strong>.</li>
-              <li>Fixtures can be played on <strong>any day of the week – weekday or weekend</strong>, as long as you complete <strong>at least 3 games every week</strong>.</li>
-              <li>If you have a valid reason for playing fewer than 3 fixtures in a week, you must notify your <strong>Division Captain</strong> and it must be <strong>addressed to all players in your division</strong>.</li>
-              <li>Playing <strong>fewer than 3 games in a week without a valid reason</strong> results in a <strong>warning</strong>.</li>
+              <li>Every player must play <strong>at least 2 fixtures per week</strong>.</li>
+              <li>Fixtures can be played on <strong>any day of the week – weekday or weekend</strong>, as long as you complete <strong>at least 2 games every week</strong>.</li>
+              <li>If you have a valid reason for playing fewer than 2 fixtures in a week, you must notify your <strong>Division Captain</strong> and it must be <strong>addressed to all players in your division</strong>.</li>
+              <li>Playing <strong>fewer than 2 games in a week without a valid reason</strong> results in a <strong>warning</strong>.</li>
               <li><strong>3 warnings = 1 Strike.</strong></li>
               <li><strong>1 strike</strong> puts you on a <strong>final official warning</strong>; <strong>2 strikes</strong> results in <strong>immediate removal from the league and an official season ban</strong>.</li>
               <li><strong>Serious (major) offences result in an instant ban</strong> (see the Warnings & Strike Policy below).</li>

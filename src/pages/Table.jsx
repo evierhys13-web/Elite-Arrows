@@ -652,7 +652,7 @@ export default function Table() {
         <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
           <div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Min Fixtures / Week</div>
-            <div style={{ fontWeight: 800, color: '#fff', fontSize: '0.9rem' }}>1 Match / Week</div>
+            <div style={{ fontWeight: 800, color: '#fff', fontSize: '0.9rem' }}>2 Matches / Week</div>
           </div>
           <div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Match Rules</div>

@@ -135,9 +135,9 @@ export default function Admin() {
   const [surveyForm, setSurveyForm] = useState({ title: '', description: '', targetType: 'all', targetUserIds: [] })
   const [surveyQuestions, setSurveyQuestions] = useState([{ id: 'q1', text: '', type: 'text', options: '' }])
   const [approvalDivisions, setApprovalDivisions] = useState({})
-  const [paymentAllocations, setPaymentAllocations] = useState({ prizePool: 5, potm: 0.4, highout: 0.3, sitePot: 0.3 })
+  const [paymentAllocations, setPaymentAllocations] = useState({ prizePool: 8, potm: 0.5, highout: 0.5, sitePot: 1.0 })
   const [financeView, setFinanceView] = useState('pending')
-  const [financeSeasonFilter, setFinanceSeasonFilter] = useState('Elite Arrows Season 7')
+  const [financeSeasonFilter, setFinanceSeasonFilter] = useState('Elite Arrows Season 9')
 
   const categories = [
     { id: 'overview', label: '📊 Overview', tabIds: ['dashboard', 'audit'] },
@@ -1199,19 +1199,19 @@ export default function Admin() {
       }
 
       await updateAdminData({
-        subscriptionPot: (pot.subscriptionPot || 0) + 6,
-        potLeaguePrizePool: (pot.potLeaguePrizePool || 0) + 5,
+        subscriptionPot: (pot.subscriptionPot || 0) + 10,
+        potLeaguePrizePool: (pot.potLeaguePrizePool || 0) + toPrize,
         potHighout: currentHighout + toHighout,
         potPlayerOfMonth: currentPOTM + toPOTM,
         potSitePot: (pot.potSitePot || 0) + toSite
       })
-      addToMoneyHistory('subscription', 6, `Approved payment: ${u.username}${division ? ` (${division})` : ''} for ${finalSeason}`)
-      await logAudit('APPROVE_PAYMENT', `Approved £6 payment for ${u.username}${division ? ` — ${division} division` : ''} (${finalSeason})`)
+      addToMoneyHistory('subscription', 10, `Approved payment: ${u.username}${division ? ` (${division})` : ''} for ${finalSeason}`)
+      await logAudit('APPROVE_PAYMENT', `Approved £10 payment for ${u.username}${division ? ` — ${division} division` : ''} (${finalSeason})`)
       try {
         await notifyUser(
           u.id,
           'Payment approved',
-          `Your £6 payment has been approved.${validDivision ? ` You'll be playing in the ${division} division this season.` : ''}`,
+          `Your £10 payment has been approved.${validDivision ? ` You'll be playing in the ${division} division this season.` : ''}`,
           'payment',
           { division: validDivision ? division : null, season: finalSeason }
         )
@@ -3948,9 +3948,9 @@ const isLegacyLabel = ['2026', 'Legacy', 'legacy', '', 'undefined', 'null', 'Sea
             </div>
 
             <div className="card glass" style={{ padding: '20px', borderRadius: '14px', marginTop: '24px', border: '1px solid var(--accent-cyan)' }}>
-              <h4 style={{ color: 'var(--accent-cyan)', marginBottom: '10px' }}>⚙️ Payment Allocation Settings (£6 Split per Approval)</h4>
+              <h4 style={{ color: 'var(--accent-cyan)', marginBottom: '10px' }}>⚙️ Payment Allocation Settings (£10 Split per Approval)</h4>
               <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Set how each £6 payment is allocated across your pots when approved:
+                Set how each £10 payment is allocated across your pots when approved:
               </p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '16px' }}>
                 <div>
@@ -3994,8 +3994,8 @@ const isLegacyLabel = ['2026', 'Legacy', 'legacy', '', 'undefined', 'null', 'Sea
                   />
                 </div>
               </div>
-              <div style={{ fontSize: '0.8rem', color: Number((paymentAllocations.prizePool + paymentAllocations.potm + paymentAllocations.highout + paymentAllocations.sitePot).toFixed(2)) === 6 ? 'var(--success)' : 'var(--warning)', fontWeight: 800 }}>
-                Total per payment: £{(paymentAllocations.prizePool + paymentAllocations.potm + paymentAllocations.highout + paymentAllocations.sitePot).toFixed(2)} (Target: £6.00)
+              <div style={{ fontSize: '0.8rem', color: Number((paymentAllocations.prizePool + paymentAllocations.potm + paymentAllocations.highout + paymentAllocations.sitePot).toFixed(2)) === 10 ? 'var(--success)' : 'var(--warning)', fontWeight: 800 }}>
+                Total per payment: £{(paymentAllocations.prizePool + paymentAllocations.potm + paymentAllocations.highout + paymentAllocations.sitePot).toFixed(2)} (Target: £10.00)
               </div>
             </div>
 
@@ -4007,7 +4007,7 @@ const isLegacyLabel = ['2026', 'Legacy', 'legacy', '', 'undefined', 'null', 'Sea
                 onChange={e => setFinanceSeasonFilter(e.target.value)}
                 style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', fontSize: '1rem', fontWeight: 700 }}
               >
-                <option value="Elite Arrows Season 7">Elite Arrows Season 7</option>
+                <option value="Elite Arrows Season 9">Elite Arrows Season 9</option>
                 <option value={adminData?.currentSeason || 'Elite Arrows Season 6'}>{adminData?.currentSeason || 'Elite Arrows Season 6'} (Current)</option>
                 {getSeasons().map(s => (
                   <option key={s.id} value={s.name}>{s.name}</option>
