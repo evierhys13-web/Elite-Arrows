@@ -10,7 +10,7 @@ import GlobalHighlightReel from '../components/GlobalHighlightReel'
 import { collection, getDocs } from '../firebase'
 import { useToast } from '../context/ToastContext'
 import { ADMIN_EMAILS } from '../config'
-import { computeDivisionStandings, ACTIVE_LEAGUE_DIVISIONS } from '../utils/leagueStandings'
+import { computeDivisionStandings, ACTIVE_LEAGUE_DIVISIONS, getPlayersWithEffectiveDivisions } from '../utils/leagueStandings'
 
 
 const festiveCardStyle = {
