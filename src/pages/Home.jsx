@@ -115,24 +115,21 @@ export default function Home() {
     fetchTournaments()
   }, [])
 
-  const activeSeason = useMemo(() => {
-    const now = new Date()
-    const dec1 = new Date('2026-12-01T00:00:00')
-    if (now >= dec1) {
-      return {
-        name: 'Elite Arrows Season 8',
-        label: 'Season 8',
-        startDate: '2026-12-01T00:00:00',
-        endDate: '2026-12-28T23:59:59'
-      }
-    }
-    return {
-      name: 'Elite Arrows Season 7',
-      label: 'Season 7',
-      startDate: '2026-11-01T00:00:00',
-      endDate: '2026-11-28T21:00:00'
-    }
-  }, [])
+  const currentSeasonName = useMemo(() => {
+    return adminData?.currentSeason || 'Elite Arrows Season 6'
+  }, [adminData?.currentSeason])
+
+  const seasons = useMemo(() => (getSeasons ? getSeasons() : []), [getSeasons])
+  const activeSeasonDoc = useMemo(() => {
+    return seasons.find(s => s.name === currentSeasonName)
+  }, [seasons, currentSeasonName])
+
+  const seasonLabel = useMemo(() => {
+    if (currentSeasonName.toLowerCase().includes('season 8')) return 'Season 8'
+    if (currentSeasonName.toLowerCase().includes('season 7')) return 'Season 7'
+    if (currentSeasonName.toLowerCase().includes('season 6')) return 'Season 6'
+    return currentSeasonName.replace('Elite Arrows ', '')
+  }, [currentSeasonName])
 
   useEffect(() => {
     setVisible(true)
@@ -142,12 +139,12 @@ export default function Home() {
     if (loading || !user?.id) return
     const division = user.division && user.division !== 'Unassigned' && user.division !== 'Admin' ? user.division : 'Overall'
     Promise.all([
-      fetchResultsBySeason(activeSeason.name),
+      fetchResultsBySeason(currentSeasonName),
       fetchUsersByDivision(division),
     ]).catch((e) => {
       console.error('Home live data sync failed:', e)
     })
-  }, [loading, user?.id, user?.division, activeSeason.name, fetchResultsBySeason, fetchUsersByDivision])
+  }, [loading, user?.id, user?.division, currentSeasonName, fetchResultsBySeason, fetchUsersByDivision])
 
   const fixturesById = useMemo(() =>
     Object.fromEntries(fixtures.map(fixture => [String(fixture.id), fixture])),
@@ -157,6 +154,10 @@ export default function Home() {
     allResults.filter(r => String(r.status).toLowerCase() === 'approved'),
   [allResults])
 
+  const usersWithCorrectDivisions = useMemo(() => {
+    return getPlayersWithEffectiveDivisions(allUsers, activeSeasonDoc, currentSeasonName, adminData)
+  }, [allUsers, activeSeasonDoc, currentSeasonName, adminData])
+
   const userDivision = user?.division && user.division !== 'Unassigned' && user.division !== 'Admin' ? user.division : 'Elite'
   const divisionStandings = useMemo(() => {
     if (!allUsers || !allResults) return []
@@ -165,15 +166,16 @@ export default function Home() {
       results: allResults,
       fixtures,
       adminData,
-      seasonName: activeSeason.name,
+      seasonName: currentSeasonName,
+      seasonDoc: activeSeasonDoc,
       division: userDivision
     })
-  }, [allUsers, allResults, fixtures, adminData, activeSeason.name, userDivision])
+  }, [allUsers, allResults, fixtures, adminData, currentSeasonName, activeSeasonDoc, userDivision])
 
   const userStandingIndex = divisionStandings.findIndex(p => String(p.id) === String(user?.id))
   const userStanding = userStandingIndex !== -1 ? `${userStandingIndex + 1} of ${divisionStandings.length}` : 'Unranked'
 
-  const [selectedTableDivision, setSelectedTableDivision] = useState('Elite')
+  const [selectedTableDivision, setSelectedTableDivision] = useState('Premier')
   const tableDivisionStandings = useMemo(() => {
     if (!allUsers || !allResults) return []
     return computeDivisionStandings({
@@ -181,50 +183,60 @@ export default function Home() {
       results: allResults,
       fixtures,
       adminData,
-      seasonName: activeSeason.name,
+      seasonName: currentSeasonName,
+      seasonDoc: activeSeasonDoc,
       division: selectedTableDivision
     }).slice(0, 5)
-  }, [allUsers, allResults, fixtures, adminData, activeSeason.name, selectedTableDivision])
+  }, [allUsers, allResults, fixtures, adminData, currentSeasonName, activeSeasonDoc, selectedTableDivision])
 
   const allPlayerStats = useMemo(() => {
     if (!allUsers || !allResults) return {}
-    return derivePlayerStatsFromResults(allUsers, allResults, {
+    return derivePlayerStatsFromResults(usersWithCorrectDivisions, allResults, {
       fixtures,
       adminData,
       leagueOnly: true,
-      currentSeason: activeSeason.name,
+      currentSeason: currentSeasonName,
+      includePlayoffs: false
     })
-  }, [allUsers, allResults, fixtures, adminData, activeSeason.name])
+  }, [usersWithCorrectDivisions, allResults, fixtures, adminData, currentSeasonName])
 
   const statLeaders = useMemo(() => {
-    const statsArr = Object.entries(allPlayerStats).map(([id, st]) => {
-      const u = allUsers.find(player => String(player.id) === String(id))
-      const uname = u?.username || u?.name || 'Player'
-      const rawDiv = u?.division || 'Unassigned'
-      const divName = rawDiv === 'Premier' ? 'Premier Division' : rawDiv === 'Elite' ? 'Elite Division' : rawDiv === 'Emerald 1' ? 'Emerald 1 Division' : rawDiv === 'Emerald 2' ? 'Emerald 2 Division' : rawDiv === 'Diamond' ? 'Diamond Division' : `${rawDiv} Division`
-      return {
-        id,
-        username: uname,
-        divisionName: divName,
-        average: st.average || 0,
-        oneEighties: st['180s'] || st.oneEighties || 0,
-        highestCheckout: st.highestCheckout || 0
-      }
-    }).filter(p => p.username && p.username.toLowerCase() !== 'player 8' && p.username.toLowerCase() !== 'blank' && p.username.toLowerCase() !== 'tom beaumont')
+    const statsArr = usersWithCorrectDivisions
+      .map(u => {
+        const id = String(u.id)
+        const st = allPlayerStats[id] || {}
+        const uname = String(u.username || u.name || '').trim()
+        const rawDiv = u.division || 'Unassigned'
+        const divName = rawDiv === 'Premier' ? 'Premier Division' : rawDiv === 'Elite' ? 'Elite Division' : rawDiv === 'Emerald 1' ? 'Emerald 1 Division' : rawDiv === 'Emerald 2' ? 'Emerald 2 Division' : rawDiv === 'Diamond' ? 'Diamond Division' : `${rawDiv} Division`
+        return {
+          id,
+          username: uname,
+          divisionName: divName,
+          average: Number(st.average) || Number(u.threeDartAverage) || 0,
+          oneEighties: Number(st['180s'] || st.oneEighties || 0),
+          highestCheckout: Number(st.highestCheckout || 0),
+          played: Number(st.played || 0)
+        }
+      })
+      .filter(p => p.username && p.username.toLowerCase() !== 'player 8' && p.username.toLowerCase() !== 'blank' && p.username.toLowerCase() !== 'tom beaumont')
 
     const highestAvg = [...statsArr].sort((a, b) => b.average - a.average).slice(0, 3)
     const most180s = [...statsArr].filter(p => p.oneEighties > 0).sort((a, b) => b.oneEighties - a.oneEighties).slice(0, 3)
     const highestCheckout = [...statsArr].filter(p => p.highestCheckout > 0).sort((a, b) => b.highestCheckout - a.highestCheckout).slice(0, 3)
     return { highestAvg, most180s, highestCheckout }
-  }, [allPlayerStats, allUsers])
+  }, [usersWithCorrectDivisions, allPlayerStats])
 
   const totalPlayersCount = useMemo(() => allUsers.filter(u => u.division && u.division !== 'Unassigned').length, [allUsers])
+
   const totalFixturesLeft = useMemo(() => {
-    if (!user?.division || user.division === 'Unassigned') return fixtures.filter(f => !f.completed && !f.approved).length
-    const divisionPlayerIds = new Set(allUsers.filter(u => u.division === user.division).map(u => String(u.id)))
-    const count = fixtures.filter(f => !f.completed && !f.approved && (divisionPlayerIds.has(String(f.player1Id)) || divisionPlayerIds.has(String(f.player2Id)))).length
-    return count > 0 ? count : 6
-  }, [fixtures, allUsers, user?.division])
+    const remaining = fixtures.filter(f => {
+      if (f.completed || f.approved || f._deleted || String(f.status || '').toLowerCase() === 'approved') return false
+      const fSeason = String(f.season || '').trim()
+      if (fSeason && fSeason !== currentSeasonName && !fSeason.includes(currentSeasonName) && !currentSeasonName.includes(fSeason)) return false
+      return true
+    })
+    return remaining.length
+  }, [fixtures, currentSeasonName])
 
   const latestResults = useMemo(() => approvedResults.slice(0, 5), [approvedResults])
 
@@ -255,75 +267,6 @@ export default function Home() {
       }
     })
   }, [userResults, allUsers, user?.id])
-
-  const recentOwnResults = useMemo(() =>
-    userResults
-      .filter(r => isLeagueResult(r, fixturesById))
-      .slice()
-      .sort((a, b) => getResultEffectiveTime(b) - getResultEffectiveTime(a))
-      .slice(0, 5),
-  [userResults, fixturesById])
-
-  const currentSeasonName = activeSeason.name
-
-  const opponentsToPlay = useMemo(() => {
-    if (!user || !user.id || user.division === 'Unassigned' || user.division === 'Admin') return []
-
-    if (currentSeasonName === "Season 4" && (user.username === "Tom Beaumont" || user.name === "Tom Beaumont")) {
-      return []
-    }
-
-    const playedOpponentCounts = {}
-    allResults
-      .filter(r => {
-        const isNotRejected = String(r.status || '').toLowerCase() !== 'rejected'
-        const resSeason = String(r.season || '').trim()
-        const isSeasonMatch = resSeason === currentSeasonName || (!resSeason && currentSeasonName === 'Season 1')
-        return isNotRejected && isSeasonMatch
-      })
-      .forEach(r => {
-        const p1Id = String(r.player1Id || '')
-        const p2Id = String(r.player2Id || '')
-        let opponentId = ''
-        if (p1Id === String(user.id)) opponentId = p2Id
-        else if (p2Id === String(user.id)) opponentId = p1Id
-        if (opponentId) playedOpponentCounts[opponentId] = (playedOpponentCounts[opponentId] || 0) + 1
-      })
-
-    const remaining = []
-
-    if (user.division && user.division !== 'Unassigned') {
-      const divisionOpponents = allUsers
-        .map(u => {
-          const activeSeasonDoc = (getSeasons ? getSeasons() : []).find(s => s.name === currentSeasonName)
-          const stagedDiv = activeSeasonDoc?.stagedDivisions?.[String(u.id)]
-          return { ...u, effectiveDiv: stagedDiv || u.division || 'Unassigned' }
-        })
-        .filter(u => {
-          if (String(u.id) === String(user.id)) return false
-          if (u.effectiveDiv !== user.division) return false
-          if (playedOpponentCounts[String(u.id)]) return false
-          if (currentSeasonName === "Season 4" && (u.username === "Tom Beaumont" || u.name === "Tom Beaumont")) return false
-          return true
-        })
-
-      divisionOpponents.forEach(u => {
-        const fixture = fixtures.find(f =>
-          !f._deleted &&
-          String(f.gameType || '').toLowerCase() === 'league' &&
-          ((String(f.player1Id) === String(user.id) && String(f.player2Id) === String(u.id)) ||
-           (String(f.player1Id) === String(u.id) && String(f.player2Id) === String(user.id)))
-        )
-        remaining.push({ ...u, type: 'League', fixture })
-      })
-    }
-
-    return remaining.sort((a, b) => {
-      if (a.fixture && !b.fixture) return -1
-      if (!a.fixture && b.fixture) return 1
-      return 0
-    })
-  }, [user, allUsers, allResults, fixtures, getSeasons, currentSeasonName])
 
   const stats = useMemo(() => {
     if (!user?.id) return { played: 0, wins: 0, draws: 0, losses: 0, points: 0, average: 0 }
@@ -364,33 +307,33 @@ export default function Home() {
       </div>
 
       {/* MY DASHBOARD & PRO OVERVIEW */}
-      <div className="card animate-fade-in-up" style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(76, 29, 149, 0.28))', border: '1px solid rgba(139, 92, 246, 0.4)', borderRadius: '20px', padding: '24px', marginBottom: '24px', boxShadow: '0 10px 30px rgba(139, 92, 246, 0.2)' }}>
+      <div className="card glass animate-fade-in-up" style={{ background: 'rgba(17, 24, 39, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '20px', padding: '24px', marginBottom: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             <h2 style={{ color: '#fff', fontSize: '1.4rem', fontWeight: 900, margin: 0 }}>📊 My Dashboard & Pro Overview</h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: '2px 0 0' }}>{activeSeason.name} Personal Performance & Stats</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: '2px 0 0' }}>{currentSeasonName} Personal Performance & Stats</p>
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
-            <span className="badge" style={{ background: 'rgba(139, 92, 246, 0.35)', color: '#d8b4fe', fontWeight: 800, padding: '6px 14px', borderRadius: '999px' }}>Division: {user?.division || 'Unassigned'}</span>
-            <span className="badge" style={{ background: 'rgba(251, 191, 36, 0.25)', color: '#fbbf24', fontWeight: 800, padding: '6px 14px', borderRadius: '999px' }}>Standing: {userStanding}</span>
+            <span className="badge" style={{ background: 'rgba(55, 65, 81, 0.6)', color: 'var(--accent-cyan)', fontWeight: 800, padding: '6px 14px', borderRadius: '999px', border: '1px solid rgba(255,255,255,0.08)' }}>Division: {user?.division || 'Unassigned'}</span>
+            <span className="badge" style={{ background: 'rgba(55, 65, 81, 0.6)', color: '#fbbf24', fontWeight: 800, padding: '6px 14px', borderRadius: '999px', border: '1px solid rgba(255,255,255,0.08)' }}>Standing: {userStanding}</span>
           </div>
         </div>
 
         {/* Pro Overview Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '16px' }}>
-          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.03)' }}>
+          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.02)' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Matches Played</div>
             <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#fff' }}>{stats.played}</div>
           </div>
-          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.03)' }}>
+          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.02)' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Wins / Losses</div>
             <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#10b981' }}>{stats.wins}W - {stats.losses}L</div>
           </div>
-          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.03)' }}>
+          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.02)' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>League Points</div>
             <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#7dd3fc' }}>{stats.points} PTS</div>
           </div>
-          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.03)' }}>
+          <div className="glass" style={{ padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(255,255,255,0.02)' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>3-Dart Average</div>
             <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#e879f9' }}>{stats.average > 0 ? stats.average.toFixed(2) : '0.00'}</div>
           </div>
@@ -429,10 +372,10 @@ export default function Home() {
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>Premier, Elite, Emerald 1 & 2, Diamond</div>
         </div>
 
-        {/* Card 2: Season 8 players */}
+        {/* Card 2: Season players */}
         <div className="card glass animate-fade-in-up" style={{ padding: '20px', borderRadius: '16px', background: 'rgba(17, 24, 39, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700 }}>Season 8 players</span>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700 }}>{seasonLabel} players</span>
             <span style={{ fontSize: '1.1rem' }}>👥</span>
           </div>
           <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>{totalPlayersCount}</div>
@@ -446,7 +389,7 @@ export default function Home() {
             <span style={{ fontSize: '1.1rem' }}>📅</span>
           </div>
           <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>{totalFixturesLeft}</div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>Before Season 8 closes 29 Dec</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>Before {seasonLabel} closes</div>
         </div>
       </div>
 
