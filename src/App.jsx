@@ -63,6 +63,7 @@ const Giveaways = lazy(() => import('./pages/Giveaways'))
 const LiveMatch = lazy(() => import('./pages/LiveMatch'))
 const OpenLeague = lazy(() => import('./pages/OpenLeague'))
 const DoublesLeague = lazy(() => import('./pages/DoublesLeague'))
+const PlayerCareer = lazy(() => import('./pages/PlayerCareer'))
 const JDCChallenge = lazy(() => import('./pages/JDCChallenge'))
 const PlayOnline = lazy(() => import('./pages/PlayOnline'))
 const HallOfFame = lazy(() => import('./pages/HallOfFame'))
@@ -803,6 +804,7 @@ function AppRoutes() {
       <Route path="/subscription" element={<ProtectedRoute><AppLayout><Subscription /></AppLayout></ProtectedRoute>} />
       <Route path="/open-league" element={<ProtectedRoute><AppLayout><OpenLeague /></AppLayout></ProtectedRoute>} />
       <Route path="/doubles-league" element={<ProtectedRoute><AppLayout><DoublesLeague /></AppLayout></ProtectedRoute>} />
+      <Route path="/player-career" element={<ProtectedRoute><AdminRoute><AppLayout><PlayerCareer /></AppLayout></AdminRoute></ProtectedRoute>} />
       <Route path="/table" element={<ProtectedRoute><AppLayout><Table /></AppLayout></ProtectedRoute>} />
       <Route path="/match-log" element={<ProtectedRoute><AppLayout><MatchLog /></AppLayout></ProtectedRoute>} />
       <Route path="/results" element={<ProtectedRoute><AppLayout><Results /></AppLayout></ProtectedRoute>} />

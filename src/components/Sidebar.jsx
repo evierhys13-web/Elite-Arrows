@@ -106,6 +106,7 @@ export default function Sidebar() {
         title: 'Admin',
         items: [
           { path: '/admin', label: 'Admin Panel', icon: ShieldIcon },
+          { path: '/player-career', label: 'Player Career', icon: StarIcon },
           { path: '/season-management', label: 'Seasons', icon: CalendarIcon },
         ]
       }] : []),
