@@ -297,6 +297,9 @@ export default function Home() {
         </a>
       </div>
 
+      {/* SEASON 8 COUNTDOWN TIMER */}
+      <Season8CountdownCard />
+
       {/* MY DASHBOARD & PRO OVERVIEW */}
       <div className="card animate-fade-in-up" style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(76, 29, 149, 0.28))', border: '1px solid rgba(139, 92, 246, 0.4)', borderRadius: '20px', padding: '24px', marginBottom: '24px', boxShadow: '0 10px 30px rgba(139, 92, 246, 0.2)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
@@ -546,4 +549,88 @@ export default function Home() {
       </div>
     </div>
   )
+}
+
+function Season8CountdownCard() {
+  const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0, isEnded: false });
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const now = new Date();
+      const target = new Date();
+      target.setHours(23, 59, 0, 0);
+
+      const diff = target - now;
+      if (diff <= 0) {
+        setTimeLeft({ hours: 0, minutes: 0, seconds: 0, isEnded: true });
+      } else {
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        setTimeLeft({ hours, minutes, seconds, isEnded: false });
+      }
+    };
+
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const format2Digits = (n) => String(n).padStart(2, '0');
+
+  return (
+    <div className="card animate-fade-in-up" style={{
+      background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(76, 29, 149, 0.35))',
+      border: '1px solid rgba(139, 92, 246, 0.5)',
+      borderRadius: '20px',
+      padding: '20px 24px',
+      marginBottom: '24px',
+      boxShadow: '0 10px 30px rgba(139, 92, 246, 0.25)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      flexWrap: 'wrap',
+      gap: '16px'
+    }}>
+      <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+          <span style={{ fontSize: '1.2rem' }}>⏳</span>
+          <h3 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 900, margin: 0 }}>
+            Season 8 Countdown
+          </h3>
+          <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.25)', color: '#fca5a5', border: '1px solid rgba(239, 68, 68, 0.4)', fontWeight: 800 }}>
+            Ends 11:59 PM Today
+          </span>
+        </div>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0 }}>
+          Submit all remaining match results before the season officially closes tonight at 11:59 PM.
+        </p>
+      </div>
+
+      <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+        {timeLeft.isEnded ? (
+          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#ef4444' }}>
+            🏁 Season 8 Closed!
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+            <div style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '12px', padding: '10px 14px', textAlign: 'center', minWidth: '65px', border: '1px solid rgba(139, 92, 246, 0.4)' }}>
+              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#38bdf8', fontFamily: 'monospace', lineHeight: 1.1 }}>{format2Digits(timeLeft.hours)}</div>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px' }}>Hours</div>
+            </div>
+            <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'rgba(255,255,255,0.4)' }}>:</div>
+            <div style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '12px', padding: '10px 14px', textAlign: 'center', minWidth: '65px', border: '1px solid rgba(139, 92, 246, 0.4)' }}>
+              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#38bdf8', fontFamily: 'monospace', lineHeight: 1.1 }}>{format2Digits(timeLeft.minutes)}</div>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px' }}>Mins</div>
+            </div>
+            <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'rgba(255,255,255,0.4)' }}>:</div>
+            <div style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '12px', padding: '10px 14px', textAlign: 'center', minWidth: '65px', border: '1px solid rgba(139, 92, 246, 0.4)' }}>
+              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#fbbf24', fontFamily: 'monospace', lineHeight: 1.1 }}>{format2Digits(timeLeft.seconds)}</div>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px' }}>Secs</div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
