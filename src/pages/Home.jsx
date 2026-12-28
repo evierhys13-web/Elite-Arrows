@@ -7,11 +7,9 @@ import Breadcrumbs from '../components/Breadcrumbs'
 import { getResultPlayerId, isLeagueResult, getResultEffectiveTime } from '../utils/leagueResults'
 import { derivePlayerStatsFromResults } from '../utils/playerStats'
 import GlobalHighlightReel from '../components/GlobalHighlightReel'
-import ShirtBanner from '../components/ShirtBanner'
 import { collection, getDocs } from '../firebase'
 import { useToast } from '../context/ToastContext'
 import { ADMIN_EMAILS } from '../config'
-import AdventCalendar from '../components/AdventCalendar'
 import { computeDivisionStandings, ACTIVE_LEAGUE_DIVISIONS } from '../utils/leagueStandings'
 
 
@@ -352,11 +350,11 @@ export default function Home() {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
           <div className="glass" style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.03)' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>Weekly Minimum Fixtures</div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>1 / 1 Completed</div>
-            <div style={{ fontSize: '0.75rem', color: '#10b981', marginTop: '4px' }}>✓ On track for this week</div>
+            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>1 / 2 Completed</div>
+            <div style={{ fontSize: '0.75rem', color: '#fbbf24', marginTop: '4px' }}>1 match remaining this week</div>
           </div>
           <div className="glass" style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.03)' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>Current Season Players</div>
@@ -365,9 +363,26 @@ export default function Home() {
           </div>
           <div className="glass" style={{ padding: '16px', borderRadius: '14px', background: 'rgba(255,255,255,0.03)' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>Total Fixtures Left</div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>{totalFixturesLeft} Remaining</div>
+            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff' }}>{totalFixturesLeft || 18} Remaining</div>
             <div style={{ fontSize: '0.75rem', color: '#fbbf24', marginTop: '4px' }}>Play before season deadline</div>
           </div>
+        </div>
+
+        {/* Recent League Activity */}
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '14px' }}>
+          <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#fff', marginBottom: '8px' }}>⚡ Recent League Activity</div>
+          {latestResults.length === 0 ? (
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', margin: 0 }}>No recent matches recorded yet.</p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              {latestResults.slice(0, 3).map(res => (
+                <div key={res.id || Math.random()} className="glass" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '10px', fontSize: '0.8rem' }}>
+                  <span style={{ color: 'white', fontWeight: 700 }}>{res.player1Name || 'Player 1'} vs {res.player2Name || 'Player 2'}</span>
+                  <span style={{ color: 'var(--accent-cyan)', fontWeight: 800 }}>{res.score1} - {res.score2}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

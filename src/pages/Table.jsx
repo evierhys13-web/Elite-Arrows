@@ -896,13 +896,19 @@ export default function Table() {
                 >
                   Pts
                 </th>
+                {tableMode === 'detailed' && (
+                  <>
+                    <th style={{ textAlign: "center", padding: "8px 2px", color: "#fbbf24" }}>180s</th>
+                    <th style={{ textAlign: "center", padding: "8px 2px", color: "#34d399" }}>Checkout</th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
               {loadingSeason ? (
                 <tr>
                   <td
-                    colSpan={isMobile ? 9 : 10}
+                    colSpan={isMobile ? (tableMode === 'detailed' ? 11 : 9) : (tableMode === 'detailed' ? 12 : 10)}
                     style={{ textAlign: "center", padding: "40px" }}
                   >
                     <div
@@ -921,7 +927,7 @@ export default function Table() {
               ) : playersInDivision.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={isMobile ? 9 : 10}
+                    colSpan={isMobile ? (tableMode === 'detailed' ? 11 : 9) : (tableMode === 'detailed' ? 12 : 10)}
                     style={{
                       textAlign: "center",
                       padding: "40px",
@@ -1174,6 +1180,16 @@ export default function Table() {
                       >
                         {player.stats.points}
                       </td>
+                      {tableMode === 'detailed' && (
+                        <>
+                          <td style={{ textAlign: "center", fontWeight: 700, color: "#fbbf24", padding: isMobile ? "4px 1px" : "7px 2px" }}>
+                            {player.stats['180s'] || 0}
+                          </td>
+                          <td style={{ textAlign: "center", fontWeight: 700, color: "#34d399", padding: isMobile ? "4px 1px" : "7px 2px" }}>
+                            {player.stats.highestCheckout || 0}
+                          </td>
+                        </>
+                      )}
                     </tr>
                   );
                 })
