@@ -193,7 +193,7 @@ export default function Table() {
       .filter((p) => {
         if (activeDivision !== "Overall") return true;
 
-        if (HIDDEN_LEAGUE_DIVISIONS.includes(p.division)) return false;
+        if (p.division === "Platinum" || HIDDEN_LEAGUE_DIVISIONS.includes(p.division)) return false;
 
         if (selectedSeason === "Season 4") {
           return p.division && p.division !== "Unassigned" && p.division !== "Admin";

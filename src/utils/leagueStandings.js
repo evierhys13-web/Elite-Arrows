@@ -28,8 +28,8 @@ export const LEAGUE_DIVISION_NAMES = {
   platinum: 'Platinum',
 }
 
-// Divisions not currently in use and hidden from public-facing lists
-export const HIDDEN_LEAGUE_DIVISIONS = []
+// Divisions not currently in use and hidden from public-facing lists / Overall table
+export const HIDDEN_LEAGUE_DIVISIONS = ['Platinum']
 
 // Divisions shown on the site (in order)
 export const ACTIVE_LEAGUE_DIVISIONS = ['Premier', 'Elite', 'Emerald 1', 'Emerald 2', 'Diamond']
@@ -105,7 +105,12 @@ export const computeDivisionStandings = ({ allUsers, results, fixtures, adminDat
   })
 
   return usersWithCorrectDivisions
-    .filter((p) => p.division === division)
+    .filter((p) => {
+      if (division === 'Overall') {
+        return !HIDDEN_LEAGUE_DIVISIONS.includes(p.division) && p.division !== 'Unassigned' && p.division !== 'Admin';
+      }
+      return p.division === division;
+    })
     .filter(p => {
       const uname = String(p.username || p.name || '').trim();
       if (!uname || uname.toLowerCase() === 'player 8' || uname.toLowerCase() === 'blank') return false;
