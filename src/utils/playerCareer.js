@@ -150,9 +150,24 @@ export function recordDrillResult(user, drillId, score, extraDetails = {}) {
       stats.scoreTrainingBestAvg = score
       isNewBest = true
     }
+  } else if (drillId === 'singles_training') {
+    if (score > (stats.singlesTrainingBestPct || 0)) {
+      stats.singlesTrainingBestPct = score
+      isNewBest = true
+    }
   } else if (drillId === 'around_the_clock') {
     if (score < (stats.aroundClockBestDarts || 999)) {
       stats.aroundClockBestDarts = score
+      isNewBest = true
+    }
+  } else if (drillId === 'doubles_training') {
+    if (score > (stats.doublesTrainingBestPct || 0)) {
+      stats.doublesTrainingBestPct = score
+      isNewBest = true
+    }
+  } else if (drillId === 'random_checkout') {
+    if (score > (stats.randomCheckoutBestCount || 0)) {
+      stats.randomCheckoutBestCount = score
       isNewBest = true
     }
   } else if (drillId === 'shanghai') {

@@ -11,7 +11,7 @@ import {
   recordBotMatchResult,
   addCareerXP
 } from '../utils/playerCareer'
-import TrainingDrillModal from '../components/TrainingDrillModal'
+import LogDrillModal from '../components/LogDrillModal'
 
 export default function PlayerCareer() {
   const { user, adminData } = useAuth()
@@ -101,6 +101,15 @@ export default function PlayerCareer() {
     savePlayerCareer(updated)
     setCareerState(updated)
     showToast('Match entry unverified and removed.', 'info')
+  }
+
+  const handleUnverifyDrill = (drillRecordId) => {
+    if (!window.confirm('Admin: Unverify and remove this drill result entry?')) return
+    const updated = { ...careerState }
+    updated.drillStats.history = updated.drillStats.history.filter(d => d.id !== drillRecordId)
+    savePlayerCareer(updated)
+    setCareerState(updated)
+    showToast('Drill result unverified and removed.', 'info')
   }
 
   return (
@@ -480,7 +489,7 @@ export default function PlayerCareer() {
                   onClick={() => setActiveDrillModalId(drill.id)}
                   style={{ fontWeight: 800, padding: '12px' }}
                 >
-                  Play Drill 🎯
+                  Log Drill Result 🎯
                 </button>
               </div>
             ))}
@@ -492,37 +501,71 @@ export default function PlayerCareer() {
       {activeTab === 'records' && (
         <div className="card glass" style={{ padding: '24px', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.08)' }}>
           <h3 style={{ margin: '0 0 16px', color: 'var(--accent-cyan)', fontSize: '1.2rem' }}>
-            🏆 Personal Bests & Drill High Scores
+            🏆 Personal Bests & All 9 Drill High Scores
           </h3>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
             <div className="glass" style={{ padding: '16px', borderRadius: '14px' }}>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>121 CHECKOUT BEST</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#38bdf8' }}>Target {careerState.drillStats.checkout121Best || 121}</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#38bdf8' }}>Target {careerState.drillStats.checkout121Best || 121}</div>
             </div>
             <div className="glass" style={{ padding: '16px', borderRadius: '14px' }}>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>BOB'S 27 HIGH SCORE</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#e879f9' }}>{careerState.drillStats.bobs27Best || 27} PTS</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#e879f9' }}>{careerState.drillStats.bobs27Best || 27} PTS</div>
             </div>
             <div className="glass" style={{ padding: '16px', borderRadius: '14px' }}>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>HALVE IT BEST SCORE</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#fbbf24' }}>{careerState.drillStats.halveItBest || 0} PTS</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#fbbf24' }}>{careerState.drillStats.halveItBest || 0} PTS</div>
             </div>
             <div className="glass" style={{ padding: '16px', borderRadius: '14px' }}>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>SCORE TRAINING BEST AVG</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#10b981' }}>{careerState.drillStats.scoreTrainingBestAvg || 0}</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#10b981' }}>{careerState.drillStats.scoreTrainingBestAvg || 0}</div>
+            </div>
+            <div className="glass" style={{ padding: '16px', borderRadius: '14px' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>SINGLES ACCURACY BEST</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#a78bfa' }}>{careerState.drillStats.singlesTrainingBestPct || 0}%</div>
+            </div>
+            <div className="glass" style={{ padding: '16px', borderRadius: '14px' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>AROUND CLOCK FEWEST DARTS</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#38bdf8' }}>
+                {careerState.drillStats.aroundClockBestDarts < 999 ? `${careerState.drillStats.aroundClockBestDarts} Darts` : 'None'}
+              </div>
+            </div>
+            <div className="glass" style={{ padding: '16px', borderRadius: '14px' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>DOUBLES ACCURACY BEST</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#f43f5e' }}>{careerState.drillStats.doublesTrainingBestPct || 0}%</div>
+            </div>
+            <div className="glass" style={{ padding: '16px', borderRadius: '14px' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>RANDOM CHECKOUTS MOST</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#34d399' }}>{careerState.drillStats.randomCheckoutBestCount || 0} Hit</div>
+            </div>
+            <div className="glass" style={{ padding: '16px', borderRadius: '14px' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>SHANGHAI BEST SCORE</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#fbbf24' }}>{careerState.drillStats.shanghaiBestScore || 0} PTS</div>
             </div>
           </div>
 
           <h4 style={{ color: '#fff', fontSize: '1rem', marginBottom: '12px' }}>Recent Drill Practice Sessions</h4>
           {careerState.drillStats.history.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No drill sessions completed yet.</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No drill sessions logged yet.</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {careerState.drillStats.history.map(h => (
                 <div key={h.id} className="glass" style={{ padding: '10px 14px', borderRadius: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
-                  <span><strong>{h.drillName}</strong> — Score: <span style={{ color: 'var(--accent-cyan)', fontWeight: 800 }}>{h.score}</span></span>
-                  {h.isNewBest && <span style={{ color: '#fbbf24', fontWeight: 800, fontSize: '0.75rem' }}>⭐ Personal Best</span>}
+                  <div>
+                    <span><strong>{h.drillName}</strong> — Score: <span style={{ color: 'var(--accent-cyan)', fontWeight: 800 }}>{h.score}</span></span>
+                    {h.isNewBest && <span style={{ color: '#fbbf24', fontWeight: 800, fontSize: '0.75rem', marginLeft: '8px' }}>⭐ Personal Best</span>}
+                  </div>
+                  {isAdmin && (
+                    <button
+                      className="btn btn-danger btn-sm"
+                      style={{ padding: '4px 8px', fontSize: '0.7rem' }}
+                      onClick={() => handleUnverifyDrill(h.id)}
+                      title="Admin: Unverify / Delete drill entry"
+                    >
+                      Unverify
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -530,10 +573,10 @@ export default function PlayerCareer() {
         </div>
       )}
 
-      {/* TRAINING DRILL MODAL */}
+      {/* LOG DRILL MODAL */}
       {activeDrillModalId && (
-        <TrainingDrillModal
-          drillId={activeDrillModalId}
+        <LogDrillModal
+          initialDrillId={activeDrillModalId}
           user={user}
           onClose={() => { setActiveDrillModalId(null); refreshState(); }}
           onComplete={() => refreshState()}
