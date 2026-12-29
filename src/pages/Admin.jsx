@@ -874,13 +874,18 @@ export default function Admin() {
     try {
       const res = allResults.find(r => String(r.id) === String(resultId))
       const targetId = res?.firestoreId || String(resultId)
-      await deleteDoc(doc(db, 'results', targetId))
+      await setDoc(doc(db, 'results', targetId), { status: 'deleted', _deleted: true, deletedAt: new Date().toISOString() }, { merge: true })
+      try {
+        await deleteDoc(doc(db, 'results', targetId))
+      } catch (delErr) {
+        // Soft delete succeeded
+      }
       removeResult(resultId)
       await logAudit('DELETE_RESULT', `Deleted result: ${res?.player1} vs ${res?.player2}`)
       showToast('Result Deleted', 'info')
       triggerDataRefresh('results')
       syncLeagueDigest()
-    } catch (e) { showToast(e.message, 'error') }
+    } catch (e) { showToast('Failed to delete: ' + e.message, 'error') }
   }
 
   const handleUpdateResult = async (e) => {
@@ -3076,11 +3081,23 @@ const isLegacyLabel = ['2026', 'Legacy', 'legacy', '', 'undefined', 'null', 'Sea
                       )}
                       {resultFilter !== 'pending' && (
                         <>
-                          <button className="btn btn-secondary btn-sm" onClick={() => setEditingResult({...r})}>✏️</button>
-                          <button className="btn btn-secondary btn-sm" onClick={() => handleApproveResult(r.id)}>🔄</button>
+                          <button className="btn btn-secondary btn-sm" onClick={() => setEditingResult({...r})}>✏️ Edit</button>
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            style={{
+                              background: r.excludeFromLeague ? 'rgba(239, 68, 68, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                              color: r.excludeFromLeague ? '#fca5a5' : '#fff',
+                              borderColor: r.excludeFromLeague ? 'rgba(239, 68, 68, 0.4)' : 'rgba(255, 255, 255, 0.1)'
+                            }}
+                            onClick={() => handleToggleExcludeFromLeague(r)}
+                            title="Toggle whether this match counts for league table standings"
+                          >
+                            {r.excludeFromLeague ? '🚫 Excluded from Table' : '📊 Count for Table'}
+                          </button>
+                          <button className="btn btn-secondary btn-sm" onClick={() => handleApproveResult(r.id)}>🔄 Sync</button>
                         </>
                       )}
-                      <button className="btn btn-danger btn-sm" onClick={() => handleDeleteResult(r.id)}>🗑️</button>
+                      <button className="btn btn-danger btn-sm" onClick={() => handleDeleteResult(r.id)}>🗑️ Delete</button>
                     </div>
                   </div>
                 </div>
