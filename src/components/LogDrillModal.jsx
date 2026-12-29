@@ -44,44 +44,75 @@ export default function LogDrillModal({ initialDrillId, user, onClose, onComplet
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-      <div className="card animate-fade-in" style={{ maxWidth: '480px', width: '100%', padding: '24px', borderRadius: '20px', background: 'linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(30, 20, 50, 0.95))', border: '1px solid rgba(139, 92, 246, 0.4)', boxShadow: '0 20px 60px rgba(0,0,0,0.7)', color: '#fff' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'rgba(5, 7, 13, 0.88)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+      <div className="card animate-fade-in" style={{
+        maxWidth: '500px',
+        width: '100%',
+        padding: '28px',
+        borderRadius: '24px',
+        background: 'linear-gradient(145deg, rgba(17, 24, 39, 0.95), rgba(24, 15, 45, 0.98))',
+        border: '1px solid rgba(192, 132, 252, 0.4)',
+        boxShadow: '0 25px 80px rgba(0, 0, 0, 0.85), 0 0 50px rgba(147, 51, 234, 0.25)',
+        color: '#fff'
+      }}>
 
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.4rem' }}>{drill.icon}</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(139, 92, 246, 0.25)', border: '1px solid rgba(139, 92, 246, 0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem' }}>
+              {drill.icon}
+            </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--accent-cyan)' }}>Log Training Drill Result</h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>From DartCounter Practice</span>
+              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 900, color: '#fff' }}>Log Training Result</h3>
+              <span style={{ fontSize: '0.75rem', color: '#c084fc', fontWeight: 700 }}>DartCounter Practice Session</span>
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
+          <button
+            onClick={onClose}
+            style={{
+              background: 'rgba(255,255,255,0.05)',
+              border: '1px solid rgba(255,255,255,0.1)',
+              color: 'var(--text-muted)',
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '1rem',
+              fontWeight: 800
+            }}
+          >
+            ✕
+          </button>
         </div>
 
-        <form onSubmit={handleLogDrill} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <form onSubmit={handleLogDrill} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
           <div className="form-group" style={{ margin: 0 }}>
-            <label style={{ fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', display: 'block' }}>Select Training Drill</label>
+            <label style={{ fontSize: '0.8rem', fontWeight: 800, marginBottom: '6px', display: 'block', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              Select Training Drill
+            </label>
             <select
               className="glass"
               value={selectedDrillId}
               onChange={e => { setSelectedDrillId(e.target.value); setScoreInput(''); }}
-              style={{ width: '100%', padding: '12px', fontWeight: 700 }}
+              style={{ width: '100%', padding: '12px 14px', fontWeight: 800, borderRadius: '12px', background: 'rgba(15, 23, 42, 0.9)', color: '#fff', border: '1px solid rgba(139, 92, 246, 0.4)', outline: 'none' }}
             >
               {DRILLS_INFO.map(d => (
-                <option key={d.id} value={d.id} style={{ background: '#111827', color: '#fff' }}>
+                <option key={d.id} value={d.id} style={{ background: '#0f172a', color: '#fff' }}>
                   {d.icon} {d.name} ({d.category})
                 </option>
               ))}
             </select>
           </div>
 
-          <div style={{ background: 'rgba(255,255,255,0.03)', padding: '12px 14px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.06)', fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: '1.5' }}>
+          <div style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(30, 20, 50, 0.3))', padding: '14px 16px', borderRadius: '14px', border: '1px solid rgba(139, 92, 246, 0.25)', fontSize: '0.84rem', color: '#e2e8f0', lineHeight: '1.5' }}>
             {drill.description}
           </div>
 
           <div className="form-group" style={{ margin: 0 }}>
-            <label style={{ fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', display: 'block' }}>
+            <label style={{ fontSize: '0.8rem', fontWeight: 800, marginBottom: '6px', display: 'block', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               {getDrillUnitLabel(selectedDrillId)} *
             </label>
             <input
@@ -91,28 +122,44 @@ export default function LogDrillModal({ initialDrillId, user, onClose, onComplet
               placeholder="Enter score achieved..."
               value={scoreInput}
               onChange={e => setScoreInput(e.target.value)}
-              style={{ width: '100%', padding: '12px', fontSize: '1.1rem', color: '#fff' }}
+              style={{ width: '100%', padding: '14px', fontSize: '1.15rem', fontWeight: 800, color: '#fff', borderRadius: '12px', background: 'rgba(15, 23, 42, 0.8)', border: '1px solid rgba(139, 92, 246, 0.4)' }}
               required
             />
           </div>
 
           <div className="form-group" style={{ margin: 0 }}>
-            <label style={{ fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', display: 'block' }}>Optional Notes</label>
+            <label style={{ fontSize: '0.8rem', fontWeight: 800, marginBottom: '6px', display: 'block', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              Optional Notes
+            </label>
             <input
               type="text"
               className="glass"
               placeholder="e.g. 180 hit in round 3..."
               value={notes}
               onChange={e => setNotes(e.target.value)}
-              style={{ width: '100%', padding: '12px' }}
+              style={{ width: '100%', padding: '12px 14px', borderRadius: '12px', background: 'rgba(15, 23, 42, 0.8)' }}
             />
           </div>
 
-          <div style={{ fontSize: '0.78rem', color: '#34d399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>⚡</span> Results are automatically approved and update your Personal Best statistics.
+          <div style={{ fontSize: '0.78rem', color: '#34d399', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(52, 211, 153, 0.1)', padding: '10px 12px', borderRadius: '10px', border: '1px solid rgba(52, 211, 153, 0.25)' }}>
+            <span>⚡</span> Auto-approved & updates your Personal Best high scores immediately.
           </div>
 
-          <button type="submit" className="btn btn-primary" style={{ padding: '14px', fontWeight: 900 }}>
+          <button
+            type="submit"
+            className="btn"
+            style={{
+              padding: '14px',
+              fontWeight: 900,
+              fontSize: '1rem',
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, #a855f7 0%, #6d28d9 100%)',
+              color: '#fff',
+              border: '1px solid rgba(192, 132, 252, 0.5)',
+              boxShadow: '0 8px 25px rgba(168, 85, 247, 0.35)',
+              cursor: 'pointer'
+            }}
+          >
             Submit & Approve Drill Result
           </button>
         </form>
