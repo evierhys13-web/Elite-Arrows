@@ -261,7 +261,7 @@ export default function PlayerCareer() {
                   onChange={e => setPersonaForm({ ...personaForm, favoriteDouble: e.target.value })}
                   style={{ width: '100%', padding: '12px' }}
                 >
-                  {['D20', 'D16', 'D10', 'D12', 'D8', 'D18', 'Bull'].map(d => (
+                  {['D20', 'D19', 'D18', 'D17', 'D16', 'D15', 'D14', 'D13', 'D12', 'D11', 'D10', 'D9', 'D8', 'D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'D1', 'Bull'].map(d => (
                     <option key={d} value={d} style={{ background: '#111827', color: '#fff' }}>{d}</option>
                   ))}
                 </select>
