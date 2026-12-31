@@ -11,6 +11,8 @@ import { collection, getDocs } from '../firebase'
 import { useToast } from '../context/ToastContext'
 import { ADMIN_EMAILS } from '../config'
 import { computeDivisionStandings, ACTIVE_LEAGUE_DIVISIONS, getPlayersWithEffectiveDivisions } from '../utils/leagueStandings'
+import FireworksFX from '../components/FireworksFX'
+import Confetti from '../components/Confetti'
 
 
 const festiveCardStyle = {
@@ -130,6 +132,15 @@ export default function Home() {
     if (currentSeasonName.toLowerCase().includes('season 6')) return 'Season 6'
     return currentSeasonName.replace('Elite Arrows ', '')
   }, [currentSeasonName])
+
+  const [now, setNow] = useState(new Date())
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const isNewYear = now >= new Date('2027-01-01T00:00:00')
 
   useEffect(() => {
     setVisible(true)
@@ -277,8 +288,31 @@ export default function Home() {
 
   return (
     <div className="page">
+      <FireworksFX isNewYear={isNewYear} />
+      <Confetti trigger={isNewYear} duration={12000} />
+
       <style>{`@keyframes twinkleBulb{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}@keyframes tinselShimmer{0%{filter:hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,.7))}50%{filter:hue-rotate(25deg) brightness(1.35) drop-shadow(0 0 28px rgba(16,185,129,.9))}100%{filter:hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,.7))}}`}</style>
       <Breadcrumbs items={[{ label: 'Home', path: '/home' }]} />
+
+      {isNewYear && (
+        <div className="card animate-fade-in-up" style={{
+          background: 'linear-gradient(135deg, rgba(234, 179, 8, 0.25), rgba(168, 85, 247, 0.35))',
+          border: '2px solid rgba(251, 191, 36, 0.6)',
+          borderRadius: '20px',
+          padding: '20px 24px',
+          marginBottom: '20px',
+          textAlign: 'center',
+          boxShadow: '0 0 35px rgba(251, 191, 36, 0.3)'
+        }}>
+          <div style={{ fontSize: '2.5rem', marginBottom: '4px' }}>🎆 🥳 🥂</div>
+          <h2 style={{ color: '#fbbf24', fontSize: '1.8rem', fontWeight: 900, margin: '0 0 6px' }}>
+            HAPPY NEW YEAR 2027!
+          </h2>
+          <p style={{ color: '#fff', fontSize: '0.95rem', margin: 0, fontWeight: 700 }}>
+            Welcome to 2027! Elite Arrows is officially open — Season 9 Opening Fixtures launch on Friday 29th January at 6:00 PM! 🎯
+          </p>
+        </div>
+      )}
 
       {/* 1. Welcome Back (Top Header) */}
       <div className={`animate-fade-in-up ${visible ? '' : 'opacity-0'}`} style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
@@ -297,8 +331,8 @@ export default function Home() {
         </a>
       </div>
 
-      {/* SEASON 8 COUNTDOWN TIMER */}
-      <Season8CountdownCard />
+      {/* SEASON 9 COUNTDOWN TIMER */}
+      <Season9CountdownCard />
 
       {/* MY DASHBOARD & PRO OVERVIEW */}
       <div className="card animate-fade-in-up" style={{ background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(76, 29, 149, 0.28))', border: '1px solid rgba(139, 92, 246, 0.4)', borderRadius: '20px', padding: '24px', marginBottom: '24px', boxShadow: '0 10px 30px rgba(139, 92, 246, 0.2)' }}>
@@ -551,23 +585,23 @@ export default function Home() {
   )
 }
 
-function Season8CountdownCard() {
-  const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0, isEnded: false });
+function Season9CountdownCard() {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0, isEnded: false });
 
   useEffect(() => {
     const updateCountdown = () => {
       const now = new Date();
-      const target = new Date();
-      target.setHours(23, 59, 0, 0);
+      const target = new Date('2027-01-29T18:00:00');
 
       const diff = target - now;
       if (diff <= 0) {
-        setTimeLeft({ hours: 0, minutes: 0, seconds: 0, isEnded: true });
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isEnded: true });
       } else {
-        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
         const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-        setTimeLeft({ hours, minutes, seconds, isEnded: false });
+        setTimeLeft({ days, hours, minutes, seconds, isEnded: false });
       }
     };
 
@@ -596,36 +630,41 @@ function Season8CountdownCard() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
           <span style={{ fontSize: '1.2rem' }}>⏳</span>
           <h3 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 900, margin: 0 }}>
-            Season 8 Countdown
+            Season 9 Launch Countdown
           </h3>
-          <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.25)', color: '#fca5a5', border: '1px solid rgba(239, 68, 68, 0.4)', fontWeight: 800 }}>
-            Ends 11:59 PM Today
+          <span className="badge" style={{ background: 'rgba(56, 189, 248, 0.25)', color: '#7dd3fc', border: '1px solid rgba(56, 189, 248, 0.4)', fontWeight: 800 }}>
+            Starts 29th Jan @ 6:00 PM
           </span>
         </div>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0 }}>
-          Submit all remaining match results before the season officially closes tonight at 11:59 PM.
+          Season 9 opening fixtures will launch on Friday 29th January 2027 at 6:00 PM.
         </p>
       </div>
 
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
         {timeLeft.isEnded ? (
-          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#ef4444' }}>
-            🏁 Season 8 Closed!
+          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#10b981' }}>
+            🚀 Season 9 Live!
           </div>
         ) : (
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <div style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '12px', padding: '10px 14px', textAlign: 'center', minWidth: '65px', border: '1px solid rgba(139, 92, 246, 0.4)' }}>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#38bdf8', fontFamily: 'monospace', lineHeight: 1.1 }}>{format2Digits(timeLeft.hours)}</div>
+            <div style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '12px', padding: '10px 14px', textAlign: 'center', minWidth: '60px', border: '1px solid rgba(139, 92, 246, 0.4)' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#38bdf8', fontFamily: 'monospace', lineHeight: 1.1 }}>{format2Digits(timeLeft.days)}</div>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px' }}>Days</div>
+            </div>
+            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'rgba(255,255,255,0.4)' }}>:</div>
+            <div style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '12px', padding: '10px 14px', textAlign: 'center', minWidth: '60px', border: '1px solid rgba(139, 92, 246, 0.4)' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#38bdf8', fontFamily: 'monospace', lineHeight: 1.1 }}>{format2Digits(timeLeft.hours)}</div>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px' }}>Hours</div>
             </div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'rgba(255,255,255,0.4)' }}>:</div>
-            <div style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '12px', padding: '10px 14px', textAlign: 'center', minWidth: '65px', border: '1px solid rgba(139, 92, 246, 0.4)' }}>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#38bdf8', fontFamily: 'monospace', lineHeight: 1.1 }}>{format2Digits(timeLeft.minutes)}</div>
+            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'rgba(255,255,255,0.4)' }}>:</div>
+            <div style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '12px', padding: '10px 14px', textAlign: 'center', minWidth: '60px', border: '1px solid rgba(139, 92, 246, 0.4)' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#38bdf8', fontFamily: 'monospace', lineHeight: 1.1 }}>{format2Digits(timeLeft.minutes)}</div>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px' }}>Mins</div>
             </div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 900, color: 'rgba(255,255,255,0.4)' }}>:</div>
-            <div style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '12px', padding: '10px 14px', textAlign: 'center', minWidth: '65px', border: '1px solid rgba(139, 92, 246, 0.4)' }}>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#fbbf24', fontFamily: 'monospace', lineHeight: 1.1 }}>{format2Digits(timeLeft.seconds)}</div>
+            <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'rgba(255,255,255,0.4)' }}>:</div>
+            <div style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '12px', padding: '10px 14px', textAlign: 'center', minWidth: '60px', border: '1px solid rgba(139, 92, 246, 0.4)' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#fbbf24', fontFamily: 'monospace', lineHeight: 1.1 }}>{format2Digits(timeLeft.seconds)}</div>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px' }}>Secs</div>
             </div>
           </div>

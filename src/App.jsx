@@ -670,6 +670,63 @@ function AdminRoute({ children }) {
   return children
 }
 
+function PlayerCareerRoute({ children }) {
+  const { user, isAuthenticated, loading } = useAuth()
+  const navigate = useNavigate()
+
+  if (loading) {
+    return <PageLoader />
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />
+  }
+
+  const isEmailAdmin = user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase())
+  const isAdmin = isEmailAdmin || user?.isAdmin || user?.isTournamentAdmin || user?.isCupAdmin
+  const isUnlockedDate = new Date() >= new Date('2027-01-03T00:00:00')
+
+  if (!isAdmin && !isUnlockedDate) {
+    return (
+      <div
+        style={{
+          padding: '40px',
+          textAlign: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '50vh'
+        }}
+      >
+        <div
+          style={{
+            background: 'var(--bg-secondary)',
+            padding: '30px',
+            borderRadius: '16px',
+            maxWidth: '440px',
+            border: '1px solid rgba(139, 92, 246, 0.4)'
+          }}
+        >
+          <div style={{ fontSize: '2.5rem', marginBottom: '10px' }}>🔒</div>
+          <h2 style={{ color: 'var(--accent-cyan)', marginBottom: '10px' }}>Player Career Locked</h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '20px', lineHeight: '1.5' }}>
+            Player Career Mode is currently locked for all members except admins while final preparation is completed. It will officially open on <strong>3rd January 2027</strong>!
+          </p>
+          <button
+            className="btn btn-secondary btn-block"
+            onClick={() => navigate('/home')}
+          >
+            Go Home
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return children
+}
+
 function AppLayout({ children }) {
   const { user, dataRefreshTrigger, adminData, forceFetchResults } = useAuth()
   const { showOnboarding, completeOnboarding } = useOnboarding()
@@ -804,7 +861,7 @@ function AppRoutes() {
       <Route path="/subscription" element={<ProtectedRoute><AppLayout><Subscription /></AppLayout></ProtectedRoute>} />
       <Route path="/open-league" element={<ProtectedRoute><AppLayout><OpenLeague /></AppLayout></ProtectedRoute>} />
       <Route path="/doubles-league" element={<ProtectedRoute><AppLayout><DoublesLeague /></AppLayout></ProtectedRoute>} />
-      <Route path="/player-career" element={<ProtectedRoute><AdminRoute><AppLayout><PlayerCareer /></AppLayout></AdminRoute></ProtectedRoute>} />
+      <Route path="/player-career" element={<ProtectedRoute><PlayerCareerRoute><AppLayout><PlayerCareer /></AppLayout></PlayerCareerRoute></ProtectedRoute>} />
       <Route path="/table" element={<ProtectedRoute><AppLayout><Table /></AppLayout></ProtectedRoute>} />
       <Route path="/match-log" element={<ProtectedRoute><AppLayout><MatchLog /></AppLayout></ProtectedRoute>} />
       <Route path="/results" element={<ProtectedRoute><AppLayout><Results /></AppLayout></ProtectedRoute>} />

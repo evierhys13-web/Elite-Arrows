@@ -61,7 +61,9 @@ export default function Sidebar() {
 
   const isAdmin = user?.isAdmin || user?.isTournamentAdmin || user?.isCupAdmin || ADMIN_EMAILS.includes(user?.email?.toLowerCase())
   const isSubscribed = user?.isSubscribed === true || isAdmin
-  
+  const isCareerUnlocked = new Date() >= new Date('2027-01-03T00:00:00')
+  const showCareer = isAdmin || isCareerUnlocked
+
   const navigationGroups = useMemo(() => {
     return [
       {
@@ -87,6 +89,7 @@ export default function Sidebar() {
           { path: '/tournaments', label: 'Tournaments', icon: TournamentIcon },
           { path: '/leaderboards', label: 'Leaderboards', icon: StarIcon },
           { path: '/statistics', label: 'Statistics', icon: BarChartIcon },
+          ...(showCareer ? [{ path: '/player-career', label: 'Player Career', icon: StarIcon }] : []),
         ]
       },
       {
@@ -106,12 +109,11 @@ export default function Sidebar() {
         title: 'Admin',
         items: [
           { path: '/admin', label: 'Admin Panel', icon: ShieldIcon },
-          { path: '/player-career', label: 'Player Career', icon: StarIcon },
           { path: '/season-management', label: 'Seasons', icon: CalendarIcon },
         ]
       }] : []),
     ]
-  }, [isAdmin])
+  }, [isAdmin, showCareer])
 
   return (
     <>
