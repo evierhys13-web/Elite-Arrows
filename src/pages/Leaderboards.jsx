@@ -576,8 +576,7 @@ export default function Leaderboards() {
             </div>
           </div>
 
-          <div className="card glass" style={{ ...festiveCardStyle, padding: 0, borderRadius: '22px' }}>
-            <FestiveLights count={8} />
+          <div className="card glass" style={{ ...cleanCardStyle, padding: 0, borderRadius: '22px' }}>
             <div style={{ padding: '26px', position: 'relative', zIndex: 2 }}>
               <h3 className="card-title" style={{ fontSize: '1.1rem', marginTop: 0 }}>✨ Earn Your Spot</h3>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
@@ -592,15 +591,6 @@ export default function Leaderboards() {
       <style>{`
         .leaderboard-grid > div { min-width: 0; }
         .leaderboard-grid .card { min-width: 0; max-width: 100%; }
-        @keyframes twinkleBulb {
-          0%, 100% { opacity: 0.35; transform: scale(0.9); box-shadow: 0 0 3px currentColor; }
-          50% { opacity: 1; transform: scale(1.15); box-shadow: 0 0 12px currentColor, 0 0 24px currentColor; }
-        }
-        @keyframes tinselShimmer {
-          0% { filter: hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,0.7)); }
-          50% { filter: hue-rotate(25deg) brightness(1.35) drop-shadow(0 0 28px rgba(16,185,129,0.9)); }
-          100% { filter: hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,0.7)); }
-        }
         @media (max-width: 900px) {
           .leaderboard-grid { grid-template-columns: 1fr !important; }
         }
