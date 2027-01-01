@@ -289,9 +289,6 @@ export default function Home() {
 
   return (
     <div className="page">
-      <FireworksFX isNewYear={isNewYear} />
-      <Confetti trigger={isNewYear} duration={12000} />
-
       <style>{`@keyframes twinkleBulb{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}@keyframes tinselShimmer{0%{filter:hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,.7))}50%{filter:hue-rotate(25deg) brightness(1.35) drop-shadow(0 0 28px rgba(16,185,129,.9))}100%{filter:hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,.7))}}`}</style>
       <Breadcrumbs items={[{ label: 'Home', path: '/home' }]} />
 
