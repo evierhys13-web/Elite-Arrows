@@ -286,8 +286,6 @@ const getDefaultSeason = () => {
       if (!cup) return false
       if (cup.status === 'completed') return false
 
-      if (isAdmin) return true
-
       // Only show matches for the currently active round of the cup
       const currentRound = cup.currentRound !== undefined ? cup.currentRound : 1
       if (currentRound !== undefined && currentRound !== null && fixture.round !== undefined && fixture.round !== null) {
