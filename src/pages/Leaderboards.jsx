@@ -536,55 +536,12 @@ export default function Leaderboards() {
       {/* PODIUM */}
       {renderPodium()}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: '32px', alignItems: 'start' }} className="leaderboard-grid">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          <div className="card glass" style={{ ...cleanCardStyle, padding: 0, borderRadius: '22px' }}>
-            <div style={{ padding: '24px', position: 'relative', zIndex: 2 }}>
-              {activeTab === 'league' && renderLeagueTable()}
-              {activeTab === '180s' && render180sTable()}
-              {activeTab === 'checkouts' && renderCheckoutsTable()}
-            </div>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          <div className="card glass" style={{ ...cleanCardStyle, padding: 0, borderRadius: '22px' }}>
-            <div style={{ padding: '24px', position: 'relative', zIndex: 2 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <h3 className="card-title" style={{ margin: 0, fontSize: '1.15rem' }}>🏅 Hall of Fame</h3>
-                <button className="btn btn-secondary btn-sm" style={{ fontSize: '0.7rem', padding: '5px 12px' }} onClick={() => navigate('/hall-of-fame')}>Full Page</button>
-              </div>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '20px' }}>Historical league and cup winners</p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {honoursList.length > 0 ? honoursList.map((honour, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '14px', background: 'rgba(255,255,255,0.04)', borderRadius: '14px', border: '1px solid var(--border)' }}>
-                    <div style={{ width: '44px', height: '44px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', background: 'linear-gradient(135deg, rgba(251,191,36,0.25), rgba(251,191,36,0.05))', border: '1px solid rgba(251,191,36,0.4)' }}>
-                      {honour.icon || '🏆'}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'white', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{honour.name}</div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--accent-cyan)', fontWeight: 700 }}>{honour.username}</div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>{honour.season}</div>
-                    </div>
-                  </div>
-                )) : (
-                  <div style={{ textAlign: 'center', padding: '30px', border: '1px dashed var(--border)', borderRadius: '12px' }}>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No honours recorded yet.</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="card glass" style={{ ...cleanCardStyle, padding: 0, borderRadius: '22px' }}>
-            <div style={{ padding: '26px', position: 'relative', zIndex: 2 }}>
-              <h3 className="card-title" style={{ fontSize: '1.1rem', marginTop: 0 }}>✨ Earn Your Spot</h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
-                Win your division league or any official cup tournament to have your name permanently etched in the Elite Arrows Hall of Fame.
-              </p>
-              <button className="btn btn-primary btn-sm btn-block" style={{ marginTop: '16px' }} onClick={() => navigate('/cups')}>View Active Cups</button>
-            </div>
-          </div>
+      {/* LEADERBOARD TABLE CARD (FULL WIDTH) */}
+      <div className="card glass" style={{ ...cleanCardStyle, padding: 0, borderRadius: '22px', marginBottom: '32px' }}>
+        <div style={{ padding: '24px', position: 'relative', zIndex: 2 }}>
+          {activeTab === 'league' && renderLeagueTable()}
+          {activeTab === '180s' && render180sTable()}
+          {activeTab === 'checkouts' && renderCheckoutsTable()}
         </div>
       </div>
 
