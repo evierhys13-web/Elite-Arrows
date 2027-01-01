@@ -466,7 +466,7 @@ export default function Home() {
           </div>
 
           <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.08)', fontSize: '0.78rem', color: '#34d399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>▲</span> Green: Auto Promote (Top 2) • ⚡ Cyan: Play-off (3rd)
+            <span>▲</span> Green: Promotion (Top 2) • 💰 Top 3 Earn Prize Money
           </div>
         </div>
 

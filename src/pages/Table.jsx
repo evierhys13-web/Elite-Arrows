@@ -734,8 +734,8 @@ export default function Table() {
             <ul style={{ margin: 0, paddingLeft: "20px" }}>
               <li><strong>Points System:</strong> 1 point per leg won + 3 points for a match win (+1 for draw, +0 for loss).</li>
               <li><strong>Tie-Breakers:</strong> Standings are ranked by Total Points &rarr; Leg Difference (+/-) &rarr; Legs Won &rarr; 3-Dart Average.</li>
-              <li><strong>Automatic Promotion (Top 2):</strong> Top 2 players at season end earn automatic promotion to the higher division (Except Premier Division).</li>
-              <li><strong>Promotion Play-Off (3rd Place):</strong> 3rd place finisher in each division earns a promotion play-off spot.</li>
+              <li><strong>Promotion (Top 2):</strong> Top 2 players at season end earn automatic promotion to the higher division (Except Premier Division).</li>
+              <li><strong>Prize Money (Top 3):</strong> Top 3 finishers in each division earn prize money rewards (TBD).</li>
               <li><strong>Relegation (Bottom 2):</strong> Bottom 2 players move down to the lower division at season end (Except Diamond Division which has no relegation).</li>
               <li><strong>Weekly Target:</strong> Every player must complete at least 2 fixtures per week to remain active and avoid warnings.</li>
             </ul>
@@ -841,20 +841,18 @@ export default function Table() {
       >
         <div style={{ display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap', fontSize: '0.85rem' }}>
           {activeDivision !== "Premier" && activeDivision !== "Pro League" && (
-            <>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#34d399', fontWeight: 800 }}>
-                <span>🟢 ▲</span> Auto Promotion (top 2)
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38bdf8', fontWeight: 800 }}>
-                <span>🔵 ⚡</span> Play-off spot (3rd place)
-              </div>
-            </>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#34d399', fontWeight: 800 }}>
+              <span>🟢 ▲</span> Promotion places (top 2)
+            </div>
           )}
           {activeDivision === "Premier" && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#fbbf24', fontWeight: 800 }}>
               <span>👑 ▲</span> Premier Title contenders (top 2)
             </div>
           )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#fbbf24', fontWeight: 800 }}>
+            <span>💰</span> Prize money places (top 3)
+          </div>
           {activeDivision !== "Diamond" && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ef4444', fontWeight: 800 }}>
               <span>🔻 ▼</span> Relegation places (bottom 2)
@@ -960,7 +958,7 @@ export default function Table() {
 
                   const isPremierContender = rankIdx < 2 && activeDivision === "Premier";
                   const isAutoPromotion = rankIdx < 2 && activeDivision !== "Premier" && activeDivision !== "Overall";
-                  const isPlayoffPromotion = rankIdx === 2 && activeDivision !== "Premier" && activeDivision !== "Overall";
+                  const isPrizeSpot = rankIdx < 3 && activeDivision !== "Overall";
                   let isRelegation = false;
 
                   if (activeDivision !== "Overall" && activeDivision !== "Diamond") {
@@ -973,8 +971,8 @@ export default function Table() {
                     ? "linear-gradient(90deg, rgba(251, 191, 36, 0.22) 0%, rgba(251, 191, 36, 0.05) 100%)"
                     : isAutoPromotion
                       ? "linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.05) 100%)"
-                      : isPlayoffPromotion
-                        ? "linear-gradient(90deg, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0.05) 100%)"
+                      : (rankIdx === 2 && activeDivision !== "Overall")
+                        ? "linear-gradient(90deg, rgba(251, 191, 36, 0.15) 0%, rgba(251, 191, 36, 0.03) 100%)"
                         : isRelegation
                           ? "linear-gradient(90deg, rgba(239, 68, 68, 0.22) 0%, rgba(239, 68, 68, 0.05) 100%)"
                           : (isMe
@@ -985,8 +983,8 @@ export default function Table() {
                     ? "inset 4px 0 0 0 #fbbf24"
                     : isAutoPromotion
                       ? "inset 4px 0 0 0 #34d399"
-                      : isPlayoffPromotion
-                        ? "inset 4px 0 0 0 #38bdf8"
+                      : (rankIdx === 2 && activeDivision !== "Overall")
+                        ? "inset 4px 0 0 0 #fbbf24"
                         : isRelegation
                           ? "inset 4px 0 0 0 #ef4444"
                           : (isMe ? "inset 4px 0 0 0 var(--accent-primary)" : "none");
@@ -1019,8 +1017,6 @@ export default function Table() {
                             <span style={{ color: "#fbbf24", fontWeight: 900 }}>👑 {originalRank}</span>
                           ) : isAutoPromotion ? (
                             <span style={{ color: "#34d399", fontWeight: 900 }}>▲ {originalRank}</span>
-                          ) : isPlayoffPromotion ? (
-                            <span style={{ color: "#38bdf8", fontWeight: 900 }}>⚡ {originalRank}</span>
                           ) : isRelegation ? (
                             <span style={{ color: "#ef4444", fontWeight: 900 }}>▼ {originalRank}</span>
                           ) : (
@@ -1086,12 +1082,12 @@ export default function Table() {
                                 </span>
                               )}
                             </span>
-                            {(isAutoPromotion || isPlayoffPromotion || isRelegation || isPremierContender) && (
+                            {(isAutoPromotion || isRelegation || isPremierContender || isPrizeSpot) && (
                               <span
                                 style={{
                                   fontSize: "0.6rem",
                                   fontWeight: "900",
-                                  color: isRelegation ? "#ef4444" : (isPremierContender ? "#fbbf24" : isPlayoffPromotion ? "#38bdf8" : "#34d399"),
+                                  color: isRelegation ? "#ef4444" : (isPremierContender ? "#fbbf24" : isAutoPromotion ? "#34d399" : "#fbbf24"),
                                   letterSpacing: "0.05em",
                                   marginTop: "1px"
                                 }}
@@ -1099,8 +1095,8 @@ export default function Table() {
                                 {isRelegation
                                   ? "RELEGATION ZONE"
                                   : (isPremierContender
-                                      ? "PREMIER TITLE CONTENDER"
-                                      : (isPlayoffPromotion ? "PROMOTION PLAY-OFF (3RD)" : "AUTO PROMOTION (TOP 2)"))}
+                                      ? "PREMIER TITLE CONTENDER + PRIZE"
+                                      : (isAutoPromotion ? "AUTO PROMOTION (TOP 2) + PRIZE" : "3RD PLACE (PRIZE MONEY)"))}
                               </span>
                             )}
                           </div>
