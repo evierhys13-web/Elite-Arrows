@@ -22,6 +22,93 @@ export default function PlayerCareer() {
   const [activeDrillModalId, setActiveDrillModalId] = useState(null)
 
   const isEmailAdmin = user?.email && ['evierhys13@gmail.com', 'admin@elitearrows.com'].includes(user.email.toLowerCase())
+  const isAdmin = Boolean(isEmailAdmin || user?.isAdmin || user?.isTournamentAdmin || user?.isCupAdmin)
+
+  const refreshState = () => {
+    setCareerState(loadPlayerCareer(user))
+  }
+
+  useEffect(() => {
+    refreshState()
+  }, [user])
+
+  const levelInfo = useMemo(() => {
+    return calculateLevelFromXP(careerState.persona.xp || 0)
+  }, [careerState.persona.xp])
+
+  const [botForm, setBotForm] = useState({
+    botLevel: 10,
+    won: true,
+    myScore: 4,
+    botScore: 2,
+    myAvg: '',
+    my180s: 0,
+    myHighestCheckout: ''
+  })
+
+  const [personaForm, setPersonaForm] = useState({
+    nickname: careerState.persona.nickname || 'The Arrow',
+    favoriteDouble: careerState.persona.favoriteDouble || 'D20'
+  })
+
+  const handleSavePersona = (e) => {
+    e.preventDefault()
+    const updated = { ...careerState }
+    updated.persona.nickname = personaForm.nickname.trim()
+    updated.persona.favoriteDouble = personaForm.favoriteDouble
+    savePlayerCareer(updated)
+    setCareerState(updated)
+    showToast('Persona preferences updated!', 'success')
+  }
+
+  const handleLogBotMatch = (e) => {
+    e.preventDefault()
+    const levelNum = Number(botForm.botLevel) || 1
+    const avg = parseFloat(botForm.myAvg) || 0
+    const checkout = parseInt(botForm.myHighestCheckout) || 0
+    const ones = parseInt(botForm.my180s) || 0
+
+    const result = recordBotMatchResult(user, {
+      botLevel: levelNum,
+      won: botForm.won,
+      myScore: Number(botForm.myScore),
+      botScore: Number(botForm.botScore),
+      myAvg: avg,
+      my180s: ones,
+      myHighestCheckout: checkout
+    })
+
+    showToast(`DartBot Match Logged & Approved! +${result.xpGained} XP 🎯`, 'success')
+    refreshState()
+    setBotForm({
+      botLevel: 10,
+      won: true,
+      myScore: 4,
+      botScore: 2,
+      myAvg: '',
+      my180s: 0,
+      myHighestCheckout: ''
+    })
+  }
+
+  const handleUnverifyMatch = (matchId) => {
+    if (!window.confirm('Admin: Unverify and remove this bot match entry?')) return
+    const updated = { ...careerState }
+    updated.botStats.history = updated.botStats.history.filter(m => m.id !== matchId)
+    savePlayerCareer(updated)
+    setCareerState(updated)
+    showToast('Match entry unverified and removed.', 'info')
+  }
+
+  const handleUnverifyDrill = (drillRecordId) => {
+    if (!window.confirm('Admin: Unverify and remove this drill result entry?')) return
+    const updated = { ...careerState }
+    updated.drillStats.history = updated.drillStats.history.filter(d => d.id !== drillRecordId)
+    savePlayerCareer(updated)
+    setCareerState(updated)
+    showToast('Drill result unverified and removed.', 'info')
+  }
+
   const ovrStats = useMemo(() => {
     const xp = careerState.persona.xp || 0
     const level = levelInfo.level || 1
