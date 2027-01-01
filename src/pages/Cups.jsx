@@ -1730,7 +1730,9 @@ export default function CupTournaments({ defaultTab = 'active' }) {
       )}
 
       {activeTab !== 'championship' && cups.filter(c => activeTab === 'active' ? (c.status !== 'completed') : (c.status === 'completed')).map(cup => {
-        const prizePot = cup.prizePool !== undefined ? cup.prizePool : cup.entryFee * (cup.players?.length || 0)
+        const cupNameLower = String(cup.name || '').toLowerCase()
+        const isJediOrPadawan = cupNameLower.includes('jedi') || cupNameLower.includes('padawan')
+        const prizePot = isJediOrPadawan ? 30 : (cup.prizePool !== undefined ? cup.prizePool : cup.entryFee * (cup.players?.length || 0))
         const isExpanded = expandedCups[cup.id]
 
         return (
@@ -1914,6 +1916,26 @@ export default function CupTournaments({ defaultTab = 'active' }) {
                   <p style={{ color: 'var(--text-muted)', margin: 0 }}>
                     Entry: £{cup.entryFee} | Players: {cup.players?.length || 0} | Prize Pot: £{prizePot}
                   </p>
+                  {isJediOrPadawan && (
+                    <div style={{
+                      background: 'rgba(56, 189, 248, 0.08)',
+                      border: '1px solid var(--accent-cyan)',
+                      borderRadius: '10px',
+                      padding: '12px',
+                      marginTop: '10px',
+                      marginBottom: '10px'
+                    }}>
+                      <div style={{ color: 'var(--accent-cyan)', fontSize: '0.85rem', fontWeight: 900, textTransform: 'uppercase', marginBottom: '6px' }}>
+                        🎯 Format: 501 • Double In, Double Out
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: '#cbd5e1', lineHeight: '1.5' }}>
+                        • <strong>Group Stage:</strong> Best of 3 legs (Top 2 progress)<br />
+                        • <strong>Last 8 (QF):</strong> Best of 5 legs<br />
+                        • <strong>Semi Final:</strong> Best of 7 legs<br />
+                        • <strong>Final:</strong> Best of 9 legs
+                      </div>
+                    </div>
+                  )}
                   {(cup.type === 'world_cup' || cup.type === 'season') && (
                     <div style={{ marginTop: '12px' }}>
                       <p style={{ color: '#fbbf24', fontSize: '0.8rem', fontWeight: 800, margin: 0, textTransform: 'uppercase' }}>

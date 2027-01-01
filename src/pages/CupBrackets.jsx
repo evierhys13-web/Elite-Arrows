@@ -345,7 +345,9 @@ export default function CupBracket() {
   const totalRounds = safeCupMatches.length > 0
     ? Math.max(...safeCupMatches.filter(m => m && m.round).map(m => m.round), 1)
     : 1
-  const prizePot = cup.prizePool !== undefined ? cup.prizePool : (cup.entryFee || 0) * (cup.players?.length || 0)
+  const cupNameLower = String(cup.name || '').toLowerCase()
+  const isJediOrPadawan = cupNameLower.includes('jedi') || cupNameLower.includes('padawan')
+  const prizePot = isJediOrPadawan ? 30 : (cup.prizePool !== undefined ? cup.prizePool : (cup.entryFee || 0) * (cup.players?.length || 0))
   const cupWinner = safeCupMatches.find(m => m && m.round === totalRounds)?.winner
 
   const getRoundName = (round) => {
@@ -949,6 +951,37 @@ export default function CupBracket() {
           fontWeight: 900,
           letterSpacing: '-1px'
         }}>{cup.name}</h1>
+
+        {isJediOrPadawan && (
+          <div style={{
+            background: 'linear-gradient(135deg, rgba(30, 27, 75, 0.95), rgba(15, 23, 42, 0.98))',
+            border: '2px solid var(--accent-cyan)',
+            borderRadius: '16px',
+            padding: '16px 20px',
+            maxWidth: '750px',
+            margin: '0 auto 20px',
+            boxShadow: '0 10px 30px rgba(56, 189, 248, 0.25)',
+            textAlign: 'center'
+          }}>
+            <div style={{ color: 'var(--accent-cyan)', fontSize: '0.95rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '8px' }}>
+              🎯 501 • Double In, Double Out
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <span className="badge" style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#7dd3fc', border: '1px solid rgba(56, 189, 248, 0.4)', padding: '6px 12px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 800 }}>
+                📊 Group Stage: Best of 3 Legs (Top 2 Progress)
+              </span>
+              <span className="badge" style={{ background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.4)', padding: '6px 12px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 800 }}>
+                ⚔️ Last 8 (QF): Best of 5 Legs
+              </span>
+              <span className="badge" style={{ background: 'rgba(192, 132, 252, 0.15)', color: '#c084fc', border: '1px solid rgba(192, 132, 252, 0.4)', padding: '6px 12px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 800 }}>
+                🥊 Semi Final: Best of 7 Legs
+              </span>
+              <span className="badge" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.4)', padding: '6px 12px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 800 }}>
+                👑 Final: Best of 9 Legs
+              </span>
+            </div>
+          </div>
+        )}
 
         {cup.deadlines && (
           <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
