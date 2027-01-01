@@ -698,6 +698,23 @@ export default function CupBracket() {
 
   const { sortedStandings, bestThirdIds, sortedThirdPlaced, numThirdNeeded, advanceCount = 2 } = groupStandings
 
+  const myGroupInfo = useMemo(() => {
+    if (!user?.id || !sortedStandings) return null
+    for (const [gId, players] of Object.entries(sortedStandings)) {
+      const pIdx = players.findIndex(p => String(p.id) === String(user.id))
+      if (pIdx !== -1) {
+        return {
+          groupId: gId,
+          rank: pIdx + 1,
+          points: players[pIdx].points,
+          played: players[pIdx].played,
+          won: players[pIdx].won
+        }
+      }
+    }
+    return null
+  }, [user, sortedStandings])
+
 
   const handleSwapPlayer = async () => {
     const finalPlayerToAdd = isManualSwap ? manualSwapName : playerToAdd
@@ -983,6 +1000,57 @@ export default function CupBracket() {
           </div>
         )}
 
+        {/* Player Personal Cup Status Banner */}
+        {myGroupInfo && (
+          <div style={{
+            background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(30, 27, 75, 0.95))',
+            border: '2px solid var(--accent-cyan)',
+            borderRadius: '16px',
+            padding: '16px 20px',
+            maxWidth: '750px',
+            margin: '0 auto 20px',
+            boxShadow: '0 10px 30px rgba(56, 189, 248, 0.25)',
+            display: 'flex',
+            justify: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '14px'
+          }}>
+            <div>
+              <div style={{ color: 'var(--accent-cyan)', fontSize: '0.8rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '1px' }}>
+                ⭐ MY CUP STATUS ({cup.name})
+              </div>
+              <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#fff', marginTop: '2px' }}>
+                Group {myGroupInfo.groupId} • Standing: <span style={{ color: '#fbbf24' }}>#{myGroupInfo.rank}</span> ({myGroupInfo.points} PTS)
+              </div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                Record: {myGroupInfo.won} Wins in {myGroupInfo.played} Matches
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setActiveStage('groups')
+                  setSelectedGroupTab(myGroupInfo.groupId)
+                }}
+                style={{ borderRadius: '10px', fontWeight: 800, background: 'rgba(56, 189, 248, 0.2)', borderColor: 'var(--accent-cyan)', color: 'var(--accent-cyan)' }}
+              >
+                🎯 Jump to My Group ({myGroupInfo.groupId})
+              </button>
+              <Link
+                to={`/submit-result?gameType=Cup&cupId=${cup.id}`}
+                className="btn btn-primary btn-sm"
+                style={{ borderRadius: '10px', fontWeight: 800, textDecoration: 'none' }}
+              >
+                📝 Submit Result
+              </Link>
+            </div>
+          </div>
+        )}
+
         {cup.deadlines && (
           <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
             {activeStage === 'groups' && cup.deadlines.groups && (
@@ -1198,7 +1266,21 @@ export default function CupBracket() {
           )}
 
           {Object.keys(sortedStandings).length > 1 && (
-            <div className="division-tabs" style={{ marginBottom: '20px', flexWrap: 'wrap' }}>
+            <div className="division-tabs" style={{ marginBottom: '20px', flexWrap: 'wrap', gap: '6px' }}>
+              {myGroupInfo && (
+                <button
+                  className={`division-tab ${selectedGroupTab === myGroupInfo.groupId ? 'active' : ''}`}
+                  onClick={() => setSelectedGroupTab(myGroupInfo.groupId)}
+                  style={{
+                    background: selectedGroupTab === myGroupInfo.groupId ? 'var(--accent-primary)' : 'rgba(251, 191, 36, 0.2)',
+                    borderColor: '#fbbf24',
+                    color: selectedGroupTab === myGroupInfo.groupId ? '#fff' : '#fbbf24',
+                    fontWeight: 900
+                  }}
+                >
+                  ⭐ My Group ({myGroupInfo.groupId})
+                </button>
+              )}
               <button
                 className={`division-tab ${selectedGroupTab === 'ALL' ? 'active' : ''}`}
                 onClick={() => setSelectedGroupTab('ALL')}
@@ -1258,15 +1340,22 @@ export default function CupBracket() {
                     const isDirectQualifier = idx < advanceCount
                     const isBestExtra = idx === advanceCount && bestThirdIds.includes(p.id)
                     const isQualifying = isDirectQualifier || isBestExtra
+                    const isMe = String(p.id) === String(user?.id)
 
                     return (
                       <tr key={p.id} style={{
                         borderBottom: '1px solid rgba(255,255,255,0.03)',
-                        background: isQualifying ? 'rgba(34, 197, 94, 0.03)' : 'transparent'
+                        background: isMe
+                          ? 'rgba(56, 189, 248, 0.16)'
+                          : (isQualifying ? 'rgba(34, 197, 94, 0.03)' : 'transparent'),
+                        borderLeft: isMe ? '4px solid var(--accent-cyan)' : 'none'
                       }}>
-                        <td style={{ padding: '12px 5px', fontWeight: 700 }}>
+                        <td style={{ padding: '12px 5px', fontWeight: 700, color: isMe ? '#38bdf8' : 'inherit' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                             {isQualifying && (
+                             {isMe && (
+                               <span style={{ color: '#38bdf8', fontSize: '0.75rem', fontWeight: 900 }}>⭐ YOU</span>
+                             )}
+                             {isQualifying && !isMe && (
                                <span
                                  title={isDirectQualifier ? "Automatic Qualifier" : "Best Next-Placed Qualifier"}
                                  style={{ color: isDirectQualifier ? 'var(--success)' : 'var(--accent-cyan)', fontSize: '0.7rem' }}
