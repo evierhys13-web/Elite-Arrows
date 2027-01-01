@@ -1086,21 +1086,21 @@ export default function Table() {
                                 </span>
                               )}
                             </span>
-                            {(isPromotion || isRelegation || isPrizeWinner) && (
+                            {(isAutoPromotion || isPlayoffPromotion || isRelegation || isPremierContender) && (
                               <span
                                 style={{
                                   fontSize: "0.6rem",
                                   fontWeight: "900",
-                                  color: isRelegation ? "#ef4444" : (isPrizeWinner ? "#fbbf24" : "#34d399"),
+                                  color: isRelegation ? "#ef4444" : (isPremierContender ? "#fbbf24" : isPlayoffPromotion ? "#38bdf8" : "#34d399"),
                                   letterSpacing: "0.05em",
                                   marginTop: "1px"
                                 }}
                               >
                                 {isRelegation
                                   ? "RELEGATION ZONE"
-                                  : (isPrizeWinner
-                                      ? (isPromotion ? "PRIZE + PROMOTION" : "PRIZE")
-                                      : "PROMOTION ZONE")}
+                                  : (isPremierContender
+                                      ? "PREMIER TITLE CONTENDER"
+                                      : (isPlayoffPromotion ? "PROMOTION PLAY-OFF (3RD)" : "AUTO PROMOTION (TOP 2)"))}
                               </span>
                             )}
                           </div>
