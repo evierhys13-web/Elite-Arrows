@@ -4,7 +4,7 @@
   /* Brand Palette - Cosmic Purple (Matched to your image) */
   --bg-primary: #0b051d; /* Deep Dark Space */
   --bg-secondary: #1e1b4b; /* Deep Indigo */
-  --bg-card: rgba(15, 7, 36, 0.75); /* Darker Purple Glass for Contrast */
+  --bg-card: rgba(15, 10, 36, 0.90); /* Dark Cosmic Indigo Glass for High Legibility & Contrast */
   --bg-hover: rgba(192, 38, 211, 0.2);
   --bg-active: rgba(192, 38, 211, 0.3);
 
@@ -94,22 +94,22 @@ body.fullscreen-match .main-content {
   height: 100vh !important;
 }
 
-/* Enhanced Glassmorphism */
+/* Enhanced Glassmorphism with High Legibility & Fallbacks */
 .glass {
-  background: rgba(15, 7, 36, 0.52);
-  backdrop-filter: blur(16px) saturate(190%);
-  -webkit-backdrop-filter: blur(16px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 40px rgba(217, 70, 239, 0.12), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  background: rgba(16, 12, 40, 0.88);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.5), 0 0 30px rgba(217, 70, 239, 0.08), 0 1px 0 rgba(255, 255, 255, 0.12) inset;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-deep {
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(24px) saturate(200%);
-  -webkit-backdrop-filter: blur(24px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  background: rgba(12, 16, 32, 0.94);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
 
 .glass-hover:hover {
@@ -328,13 +328,30 @@ body.fullscreen-match .main-content {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* Premium Cards */
+/* Premium Cards with Responsive Padding & Opaque Legibility */
 .card {
   background: var(--bg-card);
-  border: 1px solid var(--border);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--border-radius-lg);
-  padding: 28px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  padding: 24px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.12) inset;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@media (max-width: 1024px) {
+  .card {
+    padding: 20px;
+    border-radius: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 16px;
+    border-radius: 16px;
+  }
 }
 
 .card-title {

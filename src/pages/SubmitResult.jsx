@@ -100,6 +100,22 @@ export default function SubmitResult() {
   const [hlVideoUrl, setHlVideoUrl] = useState('')
   const [hlUploadProgress, setHlUploadProgress] = useState(0)
 
+  const adjustScore = (field, delta) => {
+    setFormData(prev => {
+      const current = parseInt(prev[field]) || 0
+      const nextVal = Math.max(0, current + delta)
+      return { ...prev, [field]: String(nextVal) }
+    })
+  }
+
+  const setQuickScore = (your, opp) => {
+    setFormData(prev => ({
+      ...prev,
+      yourScore: String(your),
+      opponentScore: String(opp)
+    }))
+  }
+
   const fixtureIdParam = searchParams.get('fixtureId')
   const opponentParam = searchParams.get('opponent')
   const gameTypeParam = searchParams.get('gameType')
@@ -1408,41 +1424,174 @@ const fmt = getDivisionFormat(userEffectiveDiv, adminData)
             </div>
           )}
 
+          {/* Quick 1-Tap Score Presets */}
+          <div style={{ marginBottom: '20px', background: 'rgba(255,255,255,0.03)', padding: '14px 16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
+            <label style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--accent-cyan)', fontWeight: 800, marginBottom: '10px', display: 'block' }}>
+              ⚡ Quick Score Presets (1-Tap Fill)
+            </label>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {[
+                [3, 0], [3, 1], [3, 2], [2, 3], [1, 3], [0, 3],
+                [4, 0], [4, 1], [4, 2], [4, 3], [3, 4], [2, 4], [1, 4], [0, 4]
+              ].map(([ys, os]) => {
+                const isSelected = String(formData.yourScore) === String(ys) && String(formData.opponentScore) === String(os);
+                return (
+                  <button
+                    key={`${ys}-${os}`}
+                    type="button"
+                    onClick={() => setQuickScore(ys, os)}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '10px',
+                      fontWeight: 800,
+                      fontSize: '0.85rem',
+                      cursor: 'pointer',
+                      background: isSelected
+                        ? 'linear-gradient(135deg, var(--accent-primary), #6344ef)'
+                        : 'rgba(255,255,255,0.06)',
+                      border: isSelected
+                        ? '1px solid var(--accent-primary)'
+                        : '1px solid rgba(255,255,255,0.12)',
+                      color: isSelected ? '#ffffff' : 'var(--text-primary)',
+                      boxShadow: isSelected ? '0 4px 12px rgba(217, 70, 239, 0.35)' : 'none',
+                      transition: 'all 0.15s ease'
+                    }}
+                  >
+                    {ys} - {os}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
           <div style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
-            gap: '20px',
+            gap: '16px',
             marginBottom: '30px'
           }}>
-            <div className="form-group">
-              <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block' }}>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontWeight: '700', marginBottom: '8px', display: 'block' }}>
                 {formData.gameType === 'Doubles League' ? 'Home Legs Won 🏠' : 'Your Legs Won'}
               </label>
-              <input
-                type="number"
-                name="yourScore"
-                value={formData.yourScore}
-                onChange={handleChange}
-                min="0"
-                required
-                style={{ fontSize: '1.2rem', textAlign: 'center', padding: '15px' }}
-                placeholder="0"
-              />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => adjustScore('yourScore', -1)}
+                  style={{
+                    width: '44px',
+                    height: '48px',
+                    borderRadius: '10px',
+                    background: 'rgba(255,255,255,0.08)',
+                    border: '1px solid rgba(255,255,255,0.15)',
+                    color: '#fff',
+                    fontSize: '1.4rem',
+                    fontWeight: 900,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    userSelect: 'none'
+                  }}
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  name="yourScore"
+                  value={formData.yourScore}
+                  onChange={handleChange}
+                  min="0"
+                  required
+                  style={{ fontSize: '1.4rem', fontWeight: 900, textAlign: 'center', padding: '10px', height: '48px' }}
+                  placeholder="0"
+                />
+                <button
+                  type="button"
+                  onClick={() => adjustScore('yourScore', 1)}
+                  style={{
+                    width: '44px',
+                    height: '48px',
+                    borderRadius: '10px',
+                    background: 'rgba(56, 189, 248, 0.25)',
+                    border: '1px solid rgba(56, 189, 248, 0.5)',
+                    color: '#38bdf8',
+                    fontSize: '1.4rem',
+                    fontWeight: 900,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    userSelect: 'none'
+                  }}
+                >
+                  +
+                </button>
+              </div>
             </div>
-            <div className="form-group">
-              <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block' }}>
+
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label style={{ fontWeight: '700', marginBottom: '8px', display: 'block' }}>
                 {formData.gameType === 'Doubles League' ? 'Away Legs Won ✈️' : 'Opponent Legs Won'}
               </label>
-              <input
-                type="number"
-                name="opponentScore"
-                value={formData.opponentScore}
-                onChange={handleChange}
-                min="0"
-                required
-                style={{ fontSize: '1.2rem', textAlign: 'center', padding: '15px' }}
-                placeholder="0"
-              />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => adjustScore('opponentScore', -1)}
+                  style={{
+                    width: '44px',
+                    height: '48px',
+                    borderRadius: '10px',
+                    background: 'rgba(255,255,255,0.08)',
+                    border: '1px solid rgba(255,255,255,0.15)',
+                    color: '#fff',
+                    fontSize: '1.4rem',
+                    fontWeight: 900,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    userSelect: 'none'
+                  }}
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  name="opponentScore"
+                  value={formData.opponentScore}
+                  onChange={handleChange}
+                  min="0"
+                  required
+                  style={{ fontSize: '1.4rem', fontWeight: 900, textAlign: 'center', padding: '10px', height: '48px' }}
+                  placeholder="0"
+                />
+                <button
+                  type="button"
+                  onClick={() => adjustScore('opponentScore', 1)}
+                  style={{
+                    width: '44px',
+                    height: '48px',
+                    borderRadius: '10px',
+                    background: 'rgba(56, 189, 248, 0.25)',
+                    border: '1px solid rgba(56, 189, 248, 0.5)',
+                    color: '#38bdf8',
+                    fontSize: '1.4rem',
+                    fontWeight: 900,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    userSelect: 'none'
+                  }}
+                >
+                  +
+                </button>
+              </div>
             </div>
           </div>
 

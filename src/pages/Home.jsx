@@ -612,12 +612,12 @@ function Season9CountdownCard() {
 
   return (
     <div className="card animate-fade-in-up" style={{
-      background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(76, 29, 149, 0.35))',
-      border: '1px solid rgba(139, 92, 246, 0.5)',
+      background: 'linear-gradient(135deg, rgba(28, 16, 56, 0.94), rgba(18, 11, 40, 0.96))',
+      border: '1px solid rgba(168, 85, 247, 0.45)',
       borderRadius: '20px',
       padding: '20px 24px',
       marginBottom: '24px',
-      boxShadow: '0 10px 30px rgba(139, 92, 246, 0.25)',
+      boxShadow: '0 12px 36px rgba(0, 0, 0, 0.5), 0 0 25px rgba(139, 92, 246, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
