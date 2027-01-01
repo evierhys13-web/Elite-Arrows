@@ -34,6 +34,7 @@ export default function Leaderboards() {
   const navigate = useNavigate()
   const [selectedDivision, setSelectedDivision] = useState('all')
   const [selectedYear, setSelectedYear] = useState('2027')
+  const [selectedSeasonFilter, setSelectedSeasonFilter] = useState('all')
   const [activeTab, setActiveTab] = useState('league')
   const [isSyncing, setIsSyncing] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
@@ -64,9 +65,9 @@ export default function Leaderboards() {
     adminData,
     leagueOnly: true,
     year: selectedYear,
-    currentSeason: selectedYear === '2027' ? currentSeasonName : null,
+    currentSeason: selectedSeasonFilter !== 'all' ? selectedSeasonFilter : (selectedYear === '2027' ? currentSeasonName : null),
     includePlayoffs: false
-  }), [allUsers, results, fixtures, adminData, currentSeasonName, selectedYear, refreshKey])
+  }), [allUsers, results, fixtures, adminData, currentSeasonName, selectedYear, selectedSeasonFilter, refreshKey])
 
   const divisions = ['all', 'Premier', 'Elite', 'Emerald', 'Diamond']
 
@@ -462,30 +463,74 @@ export default function Leaderboards() {
         ))}
       </div>
 
-      {/* Year Filter Chips */}
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', marginBottom: '24px', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase' }}>Tracking Year:</span>
-        {[
-          { key: '2027', label: '🗓️ 2027 (Current Year)' },
-          { key: '2026', label: '📅 2026' },
-          { key: 'all', label: '⭐ All-Time' }
-        ].map(y => (
-          <button
-            key={y.key}
-            className={`btn btn-sm ${selectedYear === y.key ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => setSelectedYear(y.key)}
-            style={{
-              fontWeight: 800,
-              fontSize: '0.78rem',
-              borderRadius: '999px',
-              padding: '6px 16px',
-              background: selectedYear === y.key ? 'linear-gradient(135deg, #38bdf8, #0284c7)' : undefined,
-              color: selectedYear === y.key ? '#fff' : undefined
-            }}
-          >
-            {y.label}
-          </button>
-        ))}
+      {/* Year & Ascending Season Filter Chips */}
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase' }}>Tracking Year:</span>
+          {[
+            { key: '2027', label: '🗓️ 2027 (Current Year)' },
+            { key: '2026', label: '📅 2026 Past Seasons' },
+            { key: 'all', label: '⭐ All-Time' }
+          ].map(y => (
+            <button
+              key={y.key}
+              className={`btn btn-sm ${selectedYear === y.key ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => {
+                setSelectedYear(y.key)
+                setSelectedSeasonFilter('all')
+              }}
+              style={{
+                fontWeight: 800,
+                fontSize: '0.78rem',
+                borderRadius: '999px',
+                padding: '6px 16px',
+                background: selectedYear === y.key ? 'linear-gradient(135deg, #38bdf8, #0284c7)' : undefined,
+                color: selectedYear === y.key ? '#fff' : undefined
+              }}
+            >
+              {y.label}
+            </button>
+          ))}
+        </div>
+
+        {/* 2026 Ascending Seasons Filter */}
+        {selectedYear === '2026' && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'center', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
+            <span style={{ fontSize: '0.72rem', color: '#fbbf24', fontWeight: 800, textTransform: 'uppercase', marginRight: '4px' }}>
+              2026 Seasons (Ascending):
+            </span>
+            {[
+              { key: 'all', label: 'All 2026' },
+              { key: 'Season 1', label: 'Season 1' },
+              { key: 'Season 2', label: 'Season 2' },
+              { key: 'Season 3', label: 'Season 3' },
+              { key: 'Season 4', label: 'Season 4' },
+              { key: 'Season 5', label: 'Season 5' },
+              { key: 'Season 6', label: 'Season 6' },
+              { key: 'Season 7', label: 'Season 7' },
+              { key: 'Season 8', label: 'Season 8' }
+            ].map(s => (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() => setSelectedSeasonFilter(s.key)}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: '8px',
+                  fontSize: '0.75rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  background: selectedSeasonFilter === s.key ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255,255,255,0.06)',
+                  color: selectedSeasonFilter === s.key ? '#fff' : 'var(--text-muted)',
+                  border: 'none',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* PODIUM */}
@@ -493,8 +538,7 @@ export default function Leaderboards() {
 
       <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: '32px', alignItems: 'start' }} className="leaderboard-grid">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          <div className="card glass" style={{ ...festiveCardStyle, padding: 0, borderRadius: '22px' }}>
-            <FestiveLights count={12} />
+          <div className="card glass" style={{ ...cleanCardStyle, padding: 0, borderRadius: '22px' }}>
             <div style={{ padding: '24px', position: 'relative', zIndex: 2 }}>
               {activeTab === 'league' && renderLeagueTable()}
               {activeTab === '180s' && render180sTable()}
@@ -504,8 +548,7 @@ export default function Leaderboards() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          <div className="card glass" style={{ ...festiveCardStyle, padding: 0, borderRadius: '22px' }}>
-            <FestiveLights count={10} />
+          <div className="card glass" style={{ ...cleanCardStyle, padding: 0, borderRadius: '22px' }}>
             <div style={{ padding: '24px', position: 'relative', zIndex: 2 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <h3 className="card-title" style={{ margin: 0, fontSize: '1.15rem' }}>🏅 Hall of Fame</h3>
