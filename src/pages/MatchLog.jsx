@@ -516,20 +516,8 @@ export default function MatchLog() {
 
   return (
     <div className="page animate-fade-in">
-      <style>{`
-        @keyframes twinkleBulb {
-          0%, 100% { opacity: 0.35; transform: scale(0.9); box-shadow: 0 0 3px currentColor; }
-          50% { opacity: 1; transform: scale(1.15); box-shadow: 0 0 12px currentColor, 0 0 24px currentColor; }
-        }
-        @keyframes tinselShimmer {
-          0% { filter: hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,0.7)); }
-          50% { filter: hue-rotate(25deg) brightness(1.35) drop-shadow(0 0 28px rgba(16,185,129,0.9)); }
-          100% { filter: hue-rotate(0deg) brightness(1) drop-shadow(0 0 15px rgba(239,68,68,0.7)); }
-        }
-      `}</style>
-
       <div className="page-header" style={{ marginBottom: '24px' }}>
-        <h1 className="page-title text-gradient">Match Log & Schedule 🎄</h1>
+        <h1 className="page-title text-gradient">Match Log & Schedule</h1>
         <p style={{ color: 'var(--text-muted)' }}>Track progress and remaining fixtures for {currentSeasonName}</p>
       </div>
 
@@ -585,38 +573,15 @@ export default function MatchLog() {
 
       {activeTab === 'played' && (
         <div className="card glass animate-fade-in" style={{
-          padding: '0',
+          padding: '16px',
           borderRadius: '20px',
           overflow: 'hidden',
           position: 'relative',
-          background: 'linear-gradient(135deg, rgba(26, 11, 11, 0.95), rgba(11, 41, 28, 0.95), rgba(26, 11, 11, 0.95))',
-          border: '4px solid',
-          borderImage: 'linear-gradient(90deg, #ef4444, #34d399, #fbbf24, #38bdf8, #ec4899, #ef4444) 1',
-          animation: 'tinselShimmer 3s ease-in-out infinite',
-          boxShadow: '0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(239, 68, 68, 0.3)'
+          background: 'var(--bg-card)',
+          border: '1px solid rgba(255,255,255,0.12)',
+          boxShadow: '0 14px 40px rgba(0, 0, 0, 0.5)'
         }}>
-          {/* Realistic Glowing Christmas Lights across top of schedule box */}
-          <div style={{ position: 'relative', background: 'rgba(5, 10, 8, 0.85)', padding: '8px 14px', borderBottom: '1px solid rgba(255,255,255,0.15)', overflow: 'hidden', zIndex: 11 }}>
-            <div style={{ position: 'absolute', top: '8px', left: 0, right: 0, height: '2px', background: 'rgba(255,255,255,0.25)' }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 2, padding: '0 6px' }}>
-              {['#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899', '#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899'].map((color, idx) => (
-                <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <div style={{ width: '2px', height: '4px', background: 'rgba(255,255,255,0.4)' }} />
-                  <div style={{
-                    width: '10px',
-                    height: '14px',
-                    borderRadius: '50% 50% 45% 45%',
-                    backgroundColor: color,
-                    boxShadow: '0 0 6px ' + color + ', 0 0 12px ' + color,
-                    animation: 'twinkleBulb 1.2s ease-in-out infinite',
-                    animationDelay: (idx * 0.12) + 's'
-                  }} />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div style={{ position: 'absolute', right: '20px', bottom: '20px', fontSize: '8rem', opacity: 0.04, pointerEvents: 'none', userSelect: 'none' }}>🎄</div>
-          <div style={{ padding: '16px', position: 'relative', zIndex: 2 }}>
+          <div style={{ position: 'relative', zIndex: 2 }}>
             {competitionResults.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
                 <p>No {competition} games recorded for this player.</p>
@@ -661,38 +626,15 @@ export default function MatchLog() {
 
       {activeTab === 'toPlay' && (
         <div className="card glass animate-fade-in" style={{
-          padding: '0',
+          padding: '16px',
           borderRadius: '20px',
           overflow: 'hidden',
           position: 'relative',
-          background: 'linear-gradient(135deg, rgba(26, 11, 11, 0.95), rgba(11, 41, 28, 0.95), rgba(26, 11, 11, 0.95))',
-          border: '4px solid',
-          borderImage: 'linear-gradient(90deg, #ef4444, #34d399, #fbbf24, #38bdf8, #ec4899, #ef4444) 1',
-          animation: 'tinselShimmer 3s ease-in-out infinite',
-          boxShadow: '0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(239, 68, 68, 0.3)'
+          background: 'var(--bg-card)',
+          border: '1px solid rgba(255,255,255,0.12)',
+          boxShadow: '0 14px 40px rgba(0, 0, 0, 0.5)'
         }}>
-          {/* Realistic Glowing Christmas Lights across top of schedule box */}
-          <div style={{ position: 'relative', background: 'rgba(5, 10, 8, 0.85)', padding: '8px 14px', borderBottom: '1px solid rgba(255,255,255,0.15)', overflow: 'hidden', zIndex: 11 }}>
-            <div style={{ position: 'absolute', top: '8px', left: 0, right: 0, height: '2px', background: 'rgba(255,255,255,0.25)' }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 2, padding: '0 6px' }}>
-              {['#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899', '#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899'].map((color, idx) => (
-                <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <div style={{ width: '2px', height: '4px', background: 'rgba(255,255,255,0.4)' }} />
-                  <div style={{
-                    width: '10px',
-                    height: '14px',
-                    borderRadius: '50% 50% 45% 45%',
-                    backgroundColor: color,
-                    boxShadow: '0 0 6px ' + color + ', 0 0 12px ' + color,
-                    animation: 'twinkleBulb 1.2s ease-in-out infinite',
-                    animationDelay: (idx * 0.12) + 's'
-                  }} />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div style={{ position: 'absolute', right: '20px', bottom: '20px', fontSize: '8rem', opacity: 0.04, pointerEvents: 'none', userSelect: 'none' }}>🎄</div>
-          <div style={{ padding: '16px', position: 'relative', zIndex: 2 }}>
+          <div style={{ position: 'relative', zIndex: 2 }}>
             {opponentsToPlay.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px' }}>
               <p style={{ color: 'var(--success)', fontWeight: 700 }}>{competition} schedule complete!</p>
