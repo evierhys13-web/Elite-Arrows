@@ -329,6 +329,23 @@ export default function CupBracket() {
       .sort((a, b) => (a.round || 0) - (b.round || 0))
   }, [safeCupMatches, fixtures, results, cup])
 
+  const myGroupInfo = useMemo(() => {
+    if (!user?.id || !groupStandings?.sortedStandings) return null
+    for (const [gId, players] of Object.entries(groupStandings.sortedStandings)) {
+      const pIdx = players.findIndex(p => String(p.id) === String(user.id))
+      if (pIdx !== -1) {
+        return {
+          groupId: gId,
+          rank: pIdx + 1,
+          points: players[pIdx].points,
+          played: players[pIdx].played,
+          won: players[pIdx].won
+        }
+      }
+    }
+    return null
+  }, [user, groupStandings])
+
   if (!cup) {
     return (
       <div className="page">
@@ -697,23 +714,6 @@ export default function CupBracket() {
   })
 
   const { sortedStandings, bestThirdIds, sortedThirdPlaced, numThirdNeeded, advanceCount = 2 } = groupStandings
-
-  const myGroupInfo = useMemo(() => {
-    if (!user?.id || !sortedStandings) return null
-    for (const [gId, players] of Object.entries(sortedStandings)) {
-      const pIdx = players.findIndex(p => String(p.id) === String(user.id))
-      if (pIdx !== -1) {
-        return {
-          groupId: gId,
-          rank: pIdx + 1,
-          points: players[pIdx].points,
-          played: players[pIdx].played,
-          won: players[pIdx].won
-        }
-      }
-    }
-    return null
-  }, [user, sortedStandings])
 
 
   const handleSwapPlayer = async () => {

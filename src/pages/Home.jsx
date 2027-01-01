@@ -408,14 +408,17 @@ export default function Home() {
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>Across 5 competitive divisions</div>
         </div>
 
-        {/* Card 3: Division Prize Pool */}
-        <div className="card animate-fade-in-up" style={{ padding: '20px', borderRadius: '16px', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(76, 29, 149, 0.25))', border: '1px solid rgba(139, 92, 246, 0.35)', boxShadow: '0 8px 25px rgba(139, 92, 246, 0.15)' }}>
+        {/* Card 3: Total Season Prize Pool */}
+        <div className="card animate-fade-in-up" style={{ padding: '20px', borderRadius: '16px', background: 'linear-gradient(135deg, rgba(22, 14, 46, 0.92), rgba(15, 9, 34, 0.94))', border: '1px solid rgba(16, 185, 129, 0.45)', boxShadow: '0 8px 25px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700 }}>Division prize pool</span>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700 }}>Total Season Prize Pool</span>
             <span style={{ fontSize: '1.1rem' }}>💰</span>
           </div>
-          <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>TBD</div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>Season 9 Prize Pool TBD</div>
+          <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#10b981', lineHeight: 1.1 }}>£355</div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '6px', lineHeight: '1.4' }}>
+            <strong>5 Leagues:</strong> 1st £30 · 2nd £15 · 3rd £10<br />
+            <strong>2 Cups:</strong> £30 winner each · <strong>Highout:</strong> £20 max
+          </div>
         </div>
       </div>
 
