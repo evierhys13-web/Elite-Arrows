@@ -12,16 +12,25 @@ android {
         applicationId "com.elitearrows.app"
         minSdk 24
         targetSdk 36
-        versionCode 2340
-        versionName "2.5.7"
+        versionCode 2341
+        versionName "2.5.8"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resConfigs "en"
     }
     
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
     java {
         toolchain {
-            languageVersion = JavaLanguageVersion.of(21)
+            languageVersion = JavaLanguageVersion.of(17)
         }
     }
 
@@ -56,15 +65,14 @@ android {
     tasks.configureEach { task ->
         if (task.name == 'bundleRelease') {
             task.doLast {
-                def buildBundle = file("${layout.buildDirectory.get().asFile}/outputs/bundle/release/app-release.aab")
-                def releaseDir = file("$projectDir/release")
+                File bDir = layout.buildDirectory.get().asFile
+                File buildBundle = new File(bDir, "outputs/bundle/release/app-release.aab")
+                File releaseDir = new File(bDir, "../release")
                 if (buildBundle.exists()) {
                     if (!releaseDir.exists()) releaseDir.mkdirs()
-                    copy {
-                        from buildBundle
-                        into releaseDir
-                    }
-                    println "Copied signed bundle to: ${releaseDir.absolutePath}"
+                    File targetFile = new File(releaseDir, "app-release.aab")
+                    java.nio.file.Files.copy(buildBundle.toPath(), targetFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                    println "Copied signed bundle to: ${targetFile.absolutePath}"
                 }
             }
         }
@@ -72,13 +80,13 @@ android {
 
     compileOptions {
         coreLibraryDesugaringEnabled true
-        sourceCompatibility JavaVersion.VERSION_21
-        targetCompatibility JavaVersion.VERSION_21
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     kotlin {
         compilerOptions {
-            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
         }
     }
 }
