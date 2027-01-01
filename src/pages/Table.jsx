@@ -734,8 +734,9 @@ export default function Table() {
             <ul style={{ margin: 0, paddingLeft: "20px" }}>
               <li><strong>Points System:</strong> 1 point per leg won + 3 points for a match win (+1 for draw, +0 for loss).</li>
               <li><strong>Tie-Breakers:</strong> Standings are ranked by Total Points &rarr; Leg Difference (+/-) &rarr; Legs Won &rarr; 3-Dart Average.</li>
-              <li><strong>Promotion (Top 2):</strong> Top 2 players at season end earn automatic promotion to the higher division.</li>
-              <li><strong>Relegation (Bottom 2):</strong> Bottom 2 players move down to the lower division at season end.</li>
+              <li><strong>Automatic Promotion (Top 2):</strong> Top 2 players at season end earn automatic promotion to the higher division (Except Premier Division).</li>
+              <li><strong>Promotion Play-Off (3rd Place):</strong> 3rd place finisher in each division earns a promotion play-off spot.</li>
+              <li><strong>Relegation (Bottom 2):</strong> Bottom 2 players move down to the lower division at season end (Except Diamond Division which has no relegation).</li>
               <li><strong>Weekly Target:</strong> Every player must complete at least 2 fixtures per week to remain active and avoid warnings.</li>
             </ul>
           </div>
@@ -840,9 +841,14 @@ export default function Table() {
       >
         <div style={{ display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap', fontSize: '0.85rem' }}>
           {activeDivision !== "Premier" && activeDivision !== "Pro League" && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#34d399', fontWeight: 800 }}>
-              <span>🟢 ▲</span> Promotion places (top 2)
-            </div>
+            <>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#34d399', fontWeight: 800 }}>
+                <span>🟢 ▲</span> Auto Promotion (top 2)
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38bdf8', fontWeight: 800 }}>
+                <span>🔵 ⚡</span> Play-off spot (3rd place)
+              </div>
+            </>
           )}
           {activeDivision === "Premier" && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#fbbf24', fontWeight: 800 }}>
@@ -952,44 +958,45 @@ export default function Table() {
                   const rankIdx = originalRank - 1;
                   const legDiff = player.stats.legsWon - player.stats.legsLost;
 
-                  let isPrizeWinner = rankIdx < 2 && activeDivision !== "Overall";
-                  let isPromotion = false;
+                  const isPremierContender = rankIdx < 2 && activeDivision === "Premier";
+                  const isAutoPromotion = rankIdx < 2 && activeDivision !== "Premier" && activeDivision !== "Overall";
+                  const isPlayoffPromotion = rankIdx === 2 && activeDivision !== "Premier" && activeDivision !== "Overall";
                   let isRelegation = false;
 
-                  if (activeDivision === "Premier") {
-                    isPrizeWinner = rankIdx < 2;
-                    isPromotion = false;
-                  } else if (activeDivision !== "Overall") {
-                    isPrizeWinner = rankIdx < 2;
-                    isPromotion = rankIdx < 2;
-                  }
-
-                  if (activeDivision !== "Overall") {
-                    if (activeDivision === "Diamond") {
-                      isRelegation = false;
-                    } else {
-                      isRelegation = rankIdx >= playersInDivision.length - 2 && playersInDivision.length > 2;
-                    }
+                  if (activeDivision !== "Overall" && activeDivision !== "Diamond") {
+                    isRelegation = rankIdx >= playersInDivision.length - 2 && playersInDivision.length > 2;
                   }
 
                   const isMe = player.id === user?.id;
+
+                  const rowBg = isPremierContender
+                    ? "linear-gradient(90deg, rgba(251, 191, 36, 0.22) 0%, rgba(251, 191, 36, 0.05) 100%)"
+                    : isAutoPromotion
+                      ? "linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.05) 100%)"
+                      : isPlayoffPromotion
+                        ? "linear-gradient(90deg, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0.05) 100%)"
+                        : isRelegation
+                          ? "linear-gradient(90deg, rgba(239, 68, 68, 0.22) 0%, rgba(239, 68, 68, 0.05) 100%)"
+                          : (isMe
+                              ? "linear-gradient(90deg, rgba(217, 70, 239, 0.2) 0%, rgba(217, 70, 239, 0.06) 100%)"
+                              : "transparent");
+
+                  const rowBoxShadow = isPremierContender
+                    ? "inset 4px 0 0 0 #fbbf24"
+                    : isAutoPromotion
+                      ? "inset 4px 0 0 0 #34d399"
+                      : isPlayoffPromotion
+                        ? "inset 4px 0 0 0 #38bdf8"
+                        : isRelegation
+                          ? "inset 4px 0 0 0 #ef4444"
+                          : (isMe ? "inset 4px 0 0 0 var(--accent-primary)" : "none");
 
                   return (
                     <tr
                       key={player.id}
                       style={{
-                        background: isPromotion
-                          ? "linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.05) 100%)"
-                          : isRelegation
-                            ? "linear-gradient(90deg, rgba(239, 68, 68, 0.22) 0%, rgba(239, 68, 68, 0.05) 100%)"
-                            : (isMe
-                                ? "linear-gradient(90deg, rgba(217, 70, 239, 0.2) 0%, rgba(217, 70, 239, 0.06) 100%)"
-                                : "transparent"),
-                        boxShadow: isPromotion
-                          ? "inset 4px 0 0 0 #34d399"
-                          : isRelegation
-                            ? "inset 4px 0 0 0 #ef4444"
-                            : (isMe ? "inset 4px 0 0 0 var(--accent-primary)" : "none"),
+                        background: rowBg,
+                        boxShadow: rowBoxShadow,
                         borderBottom: "1px solid rgba(255,255,255,0.06)",
                         fontSize: "0.88rem",
                         transition: "background 0.2s ease"
@@ -1008,8 +1015,12 @@ export default function Table() {
                           style={{ textDecoration: "none", color: "inherit", display: "inline-block" }}
                           title={`View ${player.username}'s profile`}
                         >
-                          {isPromotion ? (
+                          {isPremierContender ? (
+                            <span style={{ color: "#fbbf24", fontWeight: 900 }}>👑 {originalRank}</span>
+                          ) : isAutoPromotion ? (
                             <span style={{ color: "#34d399", fontWeight: 900 }}>▲ {originalRank}</span>
+                          ) : isPlayoffPromotion ? (
+                            <span style={{ color: "#38bdf8", fontWeight: 900 }}>⚡ {originalRank}</span>
                           ) : isRelegation ? (
                             <span style={{ color: "#ef4444", fontWeight: 900 }}>▼ {originalRank}</span>
                           ) : (

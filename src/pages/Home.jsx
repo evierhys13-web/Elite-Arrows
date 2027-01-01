@@ -417,8 +417,8 @@ export default function Home() {
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700 }}>Division prize pool</span>
             <span style={{ fontSize: '1.1rem' }}>💰</span>
           </div>
-          <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>£48</div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>£30 for 1st & £18 for 2nd</div>
+          <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#fff', lineHeight: 1.1 }}>TBD</div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px' }}>Season 9 Prize Pool TBD</div>
         </div>
       </div>
 
@@ -453,9 +453,9 @@ export default function Home() {
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>No standings data for this division yet.</p>
               ) : (
                 tableDivisionStandings.map((p, idx) => (
-                  <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', borderLeft: idx < 2 ? '3px solid #10b981' : '3px solid transparent' }}>
+                  <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', borderLeft: idx < 2 ? '3px solid #10b981' : idx === 2 ? '3px solid #38bdf8' : '3px solid transparent' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontWeight: 800, fontSize: '0.85rem', color: idx < 2 ? '#34d399' : 'var(--text-muted)', width: '20px' }}>{idx + 1}</span>
+                      <span style={{ fontWeight: 800, fontSize: '0.85rem', color: idx < 2 ? '#34d399' : idx === 2 ? '#38bdf8' : 'var(--text-muted)', width: '20px' }}>{idx + 1}</span>
                       <span style={{ fontWeight: 800, color: '#fff', fontSize: '0.95rem' }}>{p.username || p.name}</span>
                     </div>
                     <span style={{ fontWeight: 900, color: '#fff', fontSize: '0.95rem' }}>{p.stats.points} <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>pts</span></span>
@@ -466,7 +466,7 @@ export default function Home() {
           </div>
 
           <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.08)', fontSize: '0.78rem', color: '#34d399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>▲</span> Green edge marks promotion places (top 2)
+            <span>▲</span> Green: Auto Promote (Top 2) • ⚡ Cyan: Play-off (3rd)
           </div>
         </div>
 
