@@ -29,6 +29,21 @@ export default function Community() {
     fetchCommunityData()
   }, [])
 
+  const extractSeasonNum = (seasonStr) => {
+    if (!seasonStr) return 0
+    const match = String(seasonStr).match(/\d+/)
+    return match ? parseInt(match[0], 10) : 0
+  }
+
+  const sortedHallOfFame = useMemo(() => {
+    return [...hallOfFame].sort((a, b) => {
+      const numA = extractSeasonNum(a.season)
+      const numB = extractSeasonNum(b.season)
+      if (numA !== numB) return numB - numA
+      return new Date(b.awardedAt || 0) - new Date(a.awardedAt || 0)
+    })
+  }, [hallOfFame])
+
   return (
     <div className="page animate-fade-in" style={{ maxWidth: '1280px', margin: '0 auto', padding: '24px 16px' }}>
       <Breadcrumbs items={[{ label: 'Home', path: '/home' }, { label: 'Community Hub' }]} />
@@ -58,9 +73,6 @@ export default function Community() {
 
           {/* Quick Action Hub Shortcuts */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <Link to="/chat" className="btn btn-primary" style={{ padding: '10px 20px', borderRadius: '12px', fontWeight: 800 }}>
-              💬 Global Chat
-            </Link>
             <Link to="/hall-of-fame" className="btn btn-secondary" style={{ padding: '10px 20px', borderRadius: '12px', fontWeight: 800, background: 'rgba(251, 191, 36, 0.2)', color: '#fbbf24', borderColor: 'rgba(251, 191, 36, 0.4)' }}>
               🏆 Wall of Champions
             </Link>
@@ -127,14 +139,6 @@ export default function Community() {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
-                  <Link to="/chat" className="glass" style={{ padding: '14px 18px', borderRadius: '14px', textDecoration: 'none', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid rgba(255,255,255,0.08)' }}>
-                    <div>
-                      <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>💬 App Global Chat & Division Rooms</div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>Chat live with members & opponents</div>
-                    </div>
-                    <span style={{ color: 'var(--accent-cyan)', fontWeight: 800 }}>Open Chat →</span>
-                  </Link>
-
                   <Link to="/suggestions" className="glass" style={{ padding: '14px 18px', borderRadius: '14px', textDecoration: 'none', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid rgba(255,255,255,0.08)' }}>
                     <div>
                       <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>💡 Player Suggestions & Feedback</div>
@@ -176,7 +180,7 @@ export default function Community() {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-              {hallOfFame.slice(0, 4).map(h => (
+              {sortedHallOfFame.slice(0, 4).map(h => (
                 <Link key={h.id} to={`/profile/${h.userId}`} style={{ textDecoration: 'none' }}>
                   <div className="glass" style={{ padding: '16px', borderRadius: '16px', border: '1px solid rgba(251, 191, 36, 0.3)', display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.02)' }}>
                     <div style={{ fontSize: '2rem' }}>{h.icon || '🏆'}</div>

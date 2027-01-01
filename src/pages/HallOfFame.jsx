@@ -102,9 +102,21 @@ export default function HallOfFame() {
 
   const displayList = curated.length > 0 ? curated : fallbackChampions
 
+  const extractSeasonNum = (seasonStr) => {
+    if (!seasonStr) return 0
+    const match = String(seasonStr).match(/\d+/)
+    return match ? parseInt(match[0], 10) : 0
+  }
+
   const availableSeasons = useMemo(() => {
     const set = new Set(displayList.map(e => e.season).filter(Boolean))
-    return ['All', ...Array.from(set).sort((a, b) => b.localeCompare(a))]
+    const sorted = Array.from(set).sort((a, b) => {
+      const numA = extractSeasonNum(a)
+      const numB = extractSeasonNum(b)
+      if (numA !== numB) return numB - numA
+      return b.localeCompare(a)
+    })
+    return ['All', ...sorted]
   }, [displayList])
 
   const filteredList = useMemo(() => {
@@ -129,7 +141,14 @@ export default function HallOfFame() {
       if (!groups[key]) groups[key] = []
       groups[key].push(entry)
     })
-    return Object.entries(groups).sort((a, b) => b[0].localeCompare(a[0]))
+    return Object.entries(groups).sort((a, b) => {
+      if (a[0] === 'Other') return 1
+      if (b[0] === 'Other') return -1
+      const numA = extractSeasonNum(a[0])
+      const numB = extractSeasonNum(b[0])
+      if (numA !== numB) return numB - numA
+      return b[0].localeCompare(a[0])
+    })
   }, [filteredList])
 
   const handleAdd = async () => {
