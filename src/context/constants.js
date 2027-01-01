@@ -6,6 +6,16 @@ export const DIVISIONS = [
   "Diamond",
 ];
 
+export const DIVISION_CAPTAINS = {
+  Premier: 'David Duncan',
+  'Premier Division': 'David Duncan',
+  'Pro League': 'David Duncan',
+  Elite: 'David Duncan',
+  'Emerald 1': 'Rhys Howe',
+  'Emerald 2': 'Jay Chadwick',
+  Diamond: 'Simon Diplexcito',
+};
+
 export const DIVISION_FORMATS = {
   Premier: { bestOf: 12, firstTo: 7, noDraw: false },
   "Premier Division": { bestOf: 12, firstTo: 7, noDraw: false },

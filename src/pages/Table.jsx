@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContextInternal";
 import { derivePlayerStatsFromResults } from "../utils/playerStats";
 import { getPlayersWithEffectiveDivisions, getDivisionFilteredResults, LEAGUE_DIVISION_NAMES, HIDDEN_LEAGUE_DIVISIONS } from "../utils/leagueStandings";
-import { getDivisionFormat, getDivisionFormatLabel } from "../context/constants";
+import { getDivisionFormat, getDivisionFormatLabel, DIVISION_CAPTAINS } from "../context/constants";
 import Breadcrumbs from "../components/Breadcrumbs";
 import { useToast } from "../context/ToastContext";
 import { useSponsorship } from "../context/SponsorshipContext";
@@ -675,6 +675,24 @@ export default function Table() {
           >
             {activeDivision}
           </span>
+          {DIVISION_CAPTAINS[activeDivision] && (
+            <span
+              style={{
+                fontSize: "0.82rem",
+                fontWeight: 900,
+                color: "#fbbf24",
+                background: "rgba(251, 191, 36, 0.18)",
+                border: "1px solid rgba(251, 191, 36, 0.4)",
+                padding: "4px 14px",
+                borderRadius: "999px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px"
+              }}
+            >
+              👑 Captain: {DIVISION_CAPTAINS[activeDivision]}
+            </span>
+          )}
           <span style={{ fontSize: "0.9rem", fontWeight: 800, color: "white" }}>
             🎯 {getDivisionFormatLabel(getDivisionFormat(activeDivision, adminData), activeDivision) || "501 SIDO / Bull Up Every Time"}
           </span>
@@ -1071,6 +1089,11 @@ export default function Table() {
                               }}
                             >
                               {player.username}
+                              {String(DIVISION_CAPTAINS[player.division || activeDivision] || '').toLowerCase() === String(player.username || player.name || '').toLowerCase() && (
+                                <span style={{ color: '#fbbf24', fontSize: '0.7rem', fontWeight: 900, marginLeft: '6px', background: 'rgba(251, 191, 36, 0.18)', padding: '2px 8px', borderRadius: '6px', border: '1px solid rgba(251, 191, 36, 0.4)' }} title="Division Captain">
+                                  👑 Captain
+                                </span>
+                              )}
                               {Number(player.strikeCount) > 0 && (
                                 <span style={{ color: 'var(--error)', fontSize: '0.68rem', fontWeight: 800, marginLeft: '6px' }} title={`${player.strikeCount} Strike(s)`}>
                                   🚨 {player.strikeCount}
