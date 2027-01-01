@@ -135,37 +135,14 @@ export default function Leaderboards() {
       ? `${p.average > 0 ? p.average.toFixed(1) : '—'} avg · ${p.played} games`
       : `${p['180s']} x 180s · ${p.played} games`
 
-  const festiveCardStyle = {
+  const cleanCardStyle = {
     position: 'relative',
     overflow: 'hidden',
-    background: 'linear-gradient(135deg, rgba(26, 11, 11, 0.95), rgba(11, 41, 28, 0.95), rgba(26, 11, 11, 0.95))',
-    border: '4px solid',
-    borderImage: 'linear-gradient(90deg, #ef4444, #34d399, #fbbf24, #38bdf8, #ec4899, #ef4444) 1',
-    animation: 'tinselShimmer 3s ease-in-out infinite',
-    boxShadow: '0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(239, 68, 68, 0.3)'
+    background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95))',
+    border: '1px solid rgba(255, 255, 255, 0.12)',
+    borderRadius: '22px',
+    boxShadow: '0 12px 35px rgba(0, 0, 0, 0.4)'
   }
-
-  const FestiveLights = ({ count = 10 }) => (
-    <div style={{ position: 'relative', background: 'rgba(5, 10, 8, 0.85)', padding: '8px 14px', borderBottom: '1px solid rgba(255,255,255,0.15)', overflow: 'hidden', zIndex: 11 }}>
-      <div style={{ position: 'absolute', top: '8px', left: 0, right: 0, height: '2px', background: 'rgba(255,255,255,0.25)' }} />
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 2, padding: '0 6px' }}>
-        {Array.from({ length: count }, (_, idx) => ['#ef4444', '#10b981', '#38bdf8', '#fbbf24', '#ec4899'][idx % 5]).map((color, idx) => (
-          <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ width: '2px', height: '4px', background: 'rgba(255,255,255,0.4)' }} />
-            <div style={{
-              width: '10px',
-              height: '14px',
-              borderRadius: '50% 50% 45% 45%',
-              backgroundColor: color,
-              boxShadow: `0 0 6px ${color}, 0 0 12px ${color}`,
-              animation: 'twinkleBulb 1.2s ease-in-out infinite',
-              animationDelay: `${idx * 0.12}s`
-            }} />
-          </div>
-        ))}
-      </div>
-    </div>
-  )
 
   const renderAvatar = (player, size = 36, ring) => (
     <div style={{
@@ -222,13 +199,14 @@ export default function Leaderboards() {
                 className="card glass"
                 onClick={() => navigate(`/statistics/${p.id}`)}
                 style={{
-                  ...festiveCardStyle,
+                  ...cleanCardStyle,
                   width: '100%', maxWidth: 250, padding: 0, textAlign: 'center',
                   borderRadius: '22px', cursor: 'pointer',
                   transform: first ? 'translateY(-16px)' : undefined,
+                  border: first ? '2px solid #fbbf24' : '1px solid rgba(255,255,255,0.12)',
+                  boxShadow: first ? '0 15px 45px rgba(251, 191, 36, 0.25)' : '0 12px 35px rgba(0,0,0,0.4)'
                 }}
               >
-                <FestiveLights count={6} />
                 <div style={{ padding: first ? '28px 20px 28px' : '20px 18px 24px', position: 'relative', zIndex: 2 }}>
                   <div style={{ fontSize: '1.6rem', marginBottom: '6px' }}>{MEDAL_EMOJIS[i]}</div>
                   <div style={{ margin: '0 auto 12px' }}>{renderAvatar(p, first ? 84 : 68)}</div>
@@ -249,8 +227,7 @@ export default function Leaderboards() {
   }
 
   const spotCard = ({ icon, title, name, value, unit, color, sub }) => (
-    <div className="card glass" style={{ ...festiveCardStyle, padding: 0, borderRadius: '20px', textAlign: 'center' }}>
-      <FestiveLights count={8} />
+    <div className="card glass" style={{ ...cleanCardStyle, padding: 0, borderRadius: '20px', textAlign: 'center' }}>
       <div style={{ padding: '24px', position: 'relative', zIndex: 2 }}>
         <div style={{ fontSize: '0.62rem', fontWeight: 800, color, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '8px' }}>{title}</div>
         <div style={{ fontSize: '2.6rem', margin: '8px 0 8px' }}>{icon}</div>
