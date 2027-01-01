@@ -70,10 +70,11 @@ export default function Rules() {
         </h2>
         <div style={{ display: 'grid', gap: '16px' }}>
           <div style={{ background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border)' }}>
-            <h3 style={{ fontSize: '1.05rem', marginBottom: '10px', color: 'white' }}>🛡️ Division Captains</h3>
+            <h3 style={{ fontSize: '1.05rem', marginBottom: '10px', color: 'white' }}>🛡️ Division Captains & Direct Communication</h3>
             <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px' }}>
-              <li>Each division has assigned <strong>Division Captains (Admins)</strong> responsible for scheduling overwatch and dispute handling.</li>
-              <li>Division Captains are prominently displayed at the top banner of each division's <strong>Standings Table</strong>.</li>
+              <li>Each division has an assigned <strong>Division Captain</strong> (displayed at the top of each division's <strong>Standings Table</strong>).</li>
+              <li><strong>Exclusive Communication Protocol:</strong> All match scheduling issues, non-responsive player reports, queries, and disputes must be directed to your <strong>Division Captain ONLY</strong>.</li>
+              <li><strong>Admin Escalation:</strong> Division Captains handle all initial queries and issues. If a problem cannot be resolved by the Division Captain, the captain will forward the issue directly to the League Admin (David Duncan).</li>
             </ul>
           </div>
 
@@ -92,11 +93,11 @@ export default function Rules() {
             <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px' }}>
               <li>Every player must play <strong>at least 2 fixtures per week</strong>.</li>
               <li>Fixtures can be played on <strong>any day of the week – weekday or weekend</strong>, as long as you complete <strong>at least 2 games every week</strong>.</li>
-              <li>If you have a valid reason for playing fewer than 2 fixtures in a week, you must notify your <strong>Division Captain</strong> and it must be <strong>addressed to all players in your division</strong>.</li>
+              <li>If you have a valid reason for playing fewer than 2 fixtures in a week, you must notify your <strong>Division Captain</strong>.</li>
               <li>Playing <strong>fewer than 2 games in a week without a valid reason</strong> results in a <strong>warning</strong>.</li>
-              <li><strong>3 warnings = 1 Strike.</strong></li>
-              <li><strong>1 strike</strong> puts you on a <strong>final official warning</strong>; <strong>2 strikes</strong> results in <strong>immediate removal from the league and an official season ban</strong>.</li>
-              <li><strong>Serious (major) offences result in an instant ban</strong> (see the Warnings & Strike Policy below).</li>
+              <li><strong>2 Warnings = 1 Strike.</strong></li>
+              <li><strong>1 Strike = 1 Month Ban</strong> (receiving 1 strike results in immediate removal from active fixtures and an official 1-month season ban).</li>
+              <li><strong>Serious (major) offences result in an instant ban.</strong></li>
             </ul>
           </div>
         </div>
@@ -149,9 +150,10 @@ export default function Rules() {
           <div style={{ background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border)' }}>
             <h3 style={{ fontSize: '1.05rem', marginBottom: '10px', color: 'white' }}>⚠️ Warnings & Strike Policy</h3>
             <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px' }}>
-              <li><strong>3 Warnings</strong> = <strong>1 Strike</strong></li>
-              <li>Warnings are issued for <strong>playing fewer than 3 fixtures in a week without a valid reason</strong> (see Weekly Fixture Requirement) plus conduct offences.</li>
-              <li><strong>Strike Policy:</strong> Receiving <strong>1 strike</strong> results in <strong>immediate removal from the league and a 1-month ban</strong>.</li>
+              <li><strong>2 Warnings</strong> = <strong>1 Strike</strong></li>
+              <li>Warnings are issued for <strong>playing fewer than 2 fixtures in a week without a valid reason</strong> plus conduct or scheduling offences.</li>
+              <li><strong>Strike & Ban Policy:</strong> Receiving <strong>1 Strike</strong> results in <strong>immediate removal from active fixtures and an official 1-month ban</strong>.</li>
+              <li><strong>Exclusive Communication Discipline:</strong> All disputes and scheduling issues must be directed to your Division Captain ONLY. Division Captains will forward unresolvable problems directly to the League Admin.</li>
               <li><strong>Serious offences (cheating, score manipulation, abuse, harassment, rage-quitting) result in an instant ban.</strong></li>
             </ul>
           </div>
