@@ -12,8 +12,8 @@ android {
         applicationId "com.elitearrows.app"
         minSdk 24
         targetSdk 36
-        versionCode 2341
-        versionName "2.5.8"
+        versionCode 2342
+        versionName "2.5.9"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resConfigs "en"
@@ -62,12 +62,14 @@ android {
     }
 
     // Ensure the release folder exists and copy the bundle there after build
+    def buildDirProvider = layout.buildDirectory
+    def projDir = projectDir
     tasks.configureEach { task ->
         if (task.name == 'bundleRelease') {
             task.doLast {
-                File bDir = layout.buildDirectory.get().asFile
+                File bDir = buildDirProvider.get().asFile
                 File buildBundle = new File(bDir, "outputs/bundle/release/app-release.aab")
-                File releaseDir = new File(bDir, "../release")
+                File releaseDir = new File(projDir, "release")
                 if (buildBundle.exists()) {
                     if (!releaseDir.exists()) releaseDir.mkdirs()
                     File targetFile = new File(releaseDir, "app-release.aab")
