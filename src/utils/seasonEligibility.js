@@ -1,6 +1,26 @@
 const CUP_ELIGIBILITY_MIN = 0.75
 const SEASON_IDS = ['player1Id', 'player1', 'player2Id', 'player2']
 
+export function getSeasonYear(seasonName, resultDate) {
+  if (seasonName) {
+    const str = String(seasonName)
+    if (str.includes('2027')) return 2027
+    if (str.includes('2026')) return 2026
+
+    const match = str.match(/\d+/)
+    if (match) {
+      const num = parseInt(match[0], 10)
+      if (num >= 9) return 2027
+      if (num >= 1 && num <= 8) return 2026
+    }
+  }
+  if (resultDate) {
+    const year = new Date(resultDate).getFullYear()
+    if (year > 2000) return year
+  }
+  return 2027
+}
+
 const getPlayerIdFromResult = (r) => {
   if (r.player1Id) return String(r.player1Id)
   if (r.player1) return String(r.player1)

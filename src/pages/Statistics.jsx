@@ -242,7 +242,8 @@ export default function Statistics() {
   const { user, getAllUsers, getResults, getFixtures, adminData, forceFetchResults, triggerDataRefresh, getSeasons, fetchResultsBySeason } = useAuth()
   const { showToast } = useToast()
   const [isSyncing, setIsSyncing] = useState(false)
-  const [selectedSeason, setSelectedSeason] = useState(adminData?.currentSeason || 'Elite Arrows Season 6')
+  const [selectedSeason, setSelectedSeason] = useState(adminData?.currentSeason || 'Elite Arrows Season 9')
+  const [selectedYear, setSelectedYear] = useState('2027')
   const [hasInitializedSeason, setHasInitializedSeason] = useState(false)
   const [selectedDivFilter, setSelectedDivFilter] = useState('all')
   const [allLeagueResults, setAllLeagueResults] = useState(null)
@@ -328,8 +329,12 @@ export default function Statistics() {
   }, [usersWithCorrectDivisions, id])
 
   const playerStatsMap = useMemo(() => derivePlayerStatsFromResults(usersWithCorrectDivisions, results, {
-    fixtures, adminData, leagueOnly: true
-  }), [usersWithCorrectDivisions, results, fixtures, adminData])
+    fixtures,
+    adminData,
+    leagueOnly: true,
+    year: selectedYear,
+    currentSeason: selectedYear === '2027' ? selectedSeason : null
+  }), [usersWithCorrectDivisions, results, fixtures, adminData, selectedSeason, selectedYear])
 
   const allTimeStatsMap = useMemo(() => derivePlayerStatsFromResults(usersWithCorrectDivisions, allLeagueResults || results, {
     fixtures, adminData, leagueOnly: true, timePeriod: 'all', includeReset: false, dedupe: false
@@ -589,6 +594,34 @@ export default function Statistics() {
           >
             {isSyncing ? '…' : '↻ Sync'}
           </button>
+        </div>
+      </div>
+
+      {/* Year Filter Chips */}
+      <div className="card glass" style={{ padding: '14px 18px', borderRadius: '16px', marginBottom: '24px', border: '1px solid rgba(139, 92, 246, 0.3)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase' }}>Tracking Year:</span>
+          {[
+            { key: '2027', label: '🗓️ 2027 (Current Year)' },
+            { key: '2026', label: '📅 2026' },
+            { key: 'all', label: '⭐ All-Time' }
+          ].map(y => (
+            <button
+              key={y.key}
+              className={`btn btn-sm ${selectedYear === y.key ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setSelectedYear(y.key)}
+              style={{
+                fontWeight: 800,
+                fontSize: '0.78rem',
+                borderRadius: '999px',
+                padding: '6px 16px',
+                background: selectedYear === y.key ? 'linear-gradient(135deg, #38bdf8, #0284c7)' : undefined,
+                color: selectedYear === y.key ? '#fff' : undefined
+              }}
+            >
+              {y.label}
+            </button>
+          ))}
         </div>
       </div>
 

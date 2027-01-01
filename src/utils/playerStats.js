@@ -1,6 +1,7 @@
 import { getLeaguePoints, getForfeitWinPoints } from './leagueScoring'
 import { getResultEffectiveTime, getResultPlayerId, isLeagueResult, isSuperLeagueResult, isPlayoffResult } from './leagueResults'
 import { getResultIdentityKey } from './resultIdentity'
+import { getSeasonYear } from './seasonEligibility'
 
 export const DEFAULT_LEAGUE_TABLE_RESET_AT = '2020-01-01T00:00:00.000Z'
 
@@ -49,6 +50,7 @@ export const getApprovedResultsForStats = (results = [], options = {}) => {
     timePeriod = 'all',
     requireProof = false,
     currentSeason = null,
+    year = null,
     includePlayoffs = true,
     dedupe = true
   } = options
@@ -61,6 +63,12 @@ export const getApprovedResultsForStats = (results = [], options = {}) => {
     if (result.excludeFromLeague) return false
 
     if (requireProof && !resultHasProof(result) && !result.forfeit) return false
+
+    if (year && year !== 'all') {
+      const targetYear = Number(year)
+      const resYear = getSeasonYear(result.season, result.date || result.submittedAt || result.approvedAt)
+      if (resYear !== targetYear) return false
+    }
 
     // Apply Soft Reset filter (if resetTime is set)
     if (resetTime > 0) {

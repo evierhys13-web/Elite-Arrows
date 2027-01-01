@@ -33,6 +33,7 @@ export default function Leaderboards() {
   const { showToast } = useToast()
   const navigate = useNavigate()
   const [selectedDivision, setSelectedDivision] = useState('all')
+  const [selectedYear, setSelectedYear] = useState('2027')
   const [activeTab, setActiveTab] = useState('league')
   const [isSyncing, setIsSyncing] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
@@ -56,11 +57,16 @@ export default function Leaderboards() {
   const fixtures = getFixtures()
   const results = getResults()
 
-  const currentSeasonName = adminData?.currentSeason || 'Elite Arrows Season 6'
+  const currentSeasonName = adminData?.currentSeason || 'Elite Arrows Season 9'
 
   const playerStats = useMemo(() => derivePlayerStatsFromResults(allUsers, results, {
-    fixtures, adminData, leagueOnly: true, currentSeason: currentSeasonName, includePlayoffs: false
-  }), [allUsers, results, fixtures, adminData, currentSeasonName, refreshKey])
+    fixtures,
+    adminData,
+    leagueOnly: true,
+    year: selectedYear,
+    currentSeason: selectedYear === '2027' ? currentSeasonName : null,
+    includePlayoffs: false
+  }), [allUsers, results, fixtures, adminData, currentSeasonName, selectedYear, refreshKey])
 
   const divisions = ['all', 'Premier', 'Elite', 'Emerald', 'Diamond']
 
@@ -471,10 +477,36 @@ export default function Leaderboards() {
         ))}
       </div>
 
-      <div className="division-tabs" style={{ marginBottom: '24px', display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+      <div className="division-tabs" style={{ marginBottom: '16px', display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
         {divisions.map(div => (
           <button key={div} className={`division-tab ${selectedDivision === div ? 'active' : ''}`} onClick={() => setSelectedDivision(div)} style={{ fontSize: '0.72rem', padding: '8px 16px' }}>
             {div === 'all' ? '⭐ All Divisions' : div}
+          </button>
+        ))}
+      </div>
+
+      {/* Year Filter Chips */}
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', marginBottom: '24px', flexWrap: 'wrap' }}>
+        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 800, textTransform: 'uppercase' }}>Tracking Year:</span>
+        {[
+          { key: '2027', label: '🗓️ 2027 (Current Year)' },
+          { key: '2026', label: '📅 2026' },
+          { key: 'all', label: '⭐ All-Time' }
+        ].map(y => (
+          <button
+            key={y.key}
+            className={`btn btn-sm ${selectedYear === y.key ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => setSelectedYear(y.key)}
+            style={{
+              fontWeight: 800,
+              fontSize: '0.78rem',
+              borderRadius: '999px',
+              padding: '6px 16px',
+              background: selectedYear === y.key ? 'linear-gradient(135deg, #38bdf8, #0284c7)' : undefined,
+              color: selectedYear === y.key ? '#fff' : undefined
+            }}
+          >
+            {y.label}
           </button>
         ))}
       </div>
