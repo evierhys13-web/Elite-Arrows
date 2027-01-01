@@ -1361,15 +1361,24 @@ const fmt = getDivisionFormat(userEffectiveDiv, adminData)
                             return u?.username || u?.name || (id.length > 20 ? 'Team' : id)
                           }
 
-                          const p1Name = getCompetitorLabel(p1Id, cup)
-                          const p2Name = getCompetitorLabel(p2Id, cup)
+                          const isUserP1 = String(p1Id) === String(user?.id)
+                          const isUserP2 = String(p2Id) === String(user?.id)
 
-                          const getRoundNameShort = (round) => {
-                            if (round === 0) return 'Groups'
-                            return `R${round}`
+                          let opponentId = p2Id
+                          if (isUserP2 && !isUserP1) {
+                            opponentId = p1Id
+                          } else if (!isUserP1 && !isUserP2 && (cup?.isDoubles || cup?.customTeams)) {
+                            const team1 = openLeagueDuos.find(d => String(d.id) === String(p1Id)) || (cup?.customTeams || []).find(t => String(t.id) === String(p1Id))
+                            const isUserInT1 = team1 && (String(team1.p1Id) === String(user?.id) || String(team1.p2Id) === String(user?.id))
+                            opponentId = isUserInT1 ? p2Id : p1Id
+                          } else {
+                            opponentId = isUserP1 ? p2Id : p1Id
                           }
 
-                          const label = `${cup?.name?.substring(0, 15) || 'Cup'} - ${getRoundNameShort(f.round)}: ${p1Name} vs ${p2Name}`
+                          const opponentName = getCompetitorLabel(opponentId, cup)
+                          const cupTitle = cup?.name || f.cupName || 'Cup'
+
+                          const label = `${cupTitle} - vs ${opponentName}`
 
                           return (
                             <option key={f.id} value={f.id}>
