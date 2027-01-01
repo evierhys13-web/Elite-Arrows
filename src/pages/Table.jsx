@@ -1027,7 +1027,7 @@ export default function Table() {
                         }}
                       >
                         <Link
-                          to={`/profile?id=${player.id}`}
+                          to={`/profile/${player.id}`}
                           style={{ textDecoration: "none", color: "inherit", display: "inline-block" }}
                           title={`View ${player.username}'s profile`}
                         >
@@ -1053,7 +1053,7 @@ export default function Table() {
                         }}
                       >
                         <Link
-                          to={`/profile?id=${player.id}`}
+                          to={`/profile/${player.id}`}
                           style={{
                             textDecoration: "none",
                             display: "inline-flex",

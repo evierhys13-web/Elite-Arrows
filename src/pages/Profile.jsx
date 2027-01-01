@@ -1,5 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
-import { useNavigate, useParams, Link } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContextInternal'
 import { useToast } from '../context/ToastContext'
 import Tooltip from '../components/Tooltip'
@@ -26,7 +25,9 @@ const AVAILABLE_BADGES = [
 export default function Profile() {
   const { user, updateUser, getAllUsers, getResults, getFixtures, adminData, addFriend } = useAuth()
   const { showToast } = useToast()
-  const { id } = useParams()
+  const params = useParams()
+  const [searchParams] = useSearchParams()
+  const id = params.id || searchParams.get('id')
   
   const allUsers = getAllUsers()
   const allResults = getResults()
