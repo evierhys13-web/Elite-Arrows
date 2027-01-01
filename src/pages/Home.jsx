@@ -322,13 +322,18 @@ export default function Home() {
       weekEnd = Jan29
     }
 
-    const gamesThisWeek = userResults.filter(r => {
+    const season9LeagueResults = userResults.filter(r => {
       if (!isLeagueResult(r)) return false
+      if (r.season && r.season !== currentSeasonName && !r.season.includes('Season 9')) return false
+      return true
+    })
+
+    const gamesThisWeek = season9LeagueResults.filter(r => {
       const d = new Date(r.date || r.approvedAt || r.submittedAt || 0)
       return d >= weekStart && d <= weekEnd
     }).length
 
-    const totalLeagueGames = userResults.filter(r => isLeagueResult(r)).length
+    const totalLeagueGames = season9LeagueResults.length
     const weekMet = gamesThisWeek >= 2
 
     return {
@@ -387,8 +392,6 @@ export default function Home() {
       </div>
 
       {/* SEASON 9 COUNTDOWN TIMER */}
-      <Season9CountdownCard />
-
       <Season9CountdownCard />
 
       {/* MY DASHBOARD & PRO OVERVIEW */}
