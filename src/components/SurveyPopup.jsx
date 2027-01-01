@@ -94,6 +94,8 @@ export default function SurveyPopup() {
     setActiveSurvey(null)
   }
 
+  if (!activeSurvey) return null
+
   return (
     <div className="modal-overlay" style={{ zIndex: 1900 }}>
       <div className="modal-content glass animate-slide-up" style={{ maxWidth: '450px', maxHeight: '90vh', overflowY: 'auto' }}>
