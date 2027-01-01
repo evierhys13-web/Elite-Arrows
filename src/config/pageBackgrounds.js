@@ -12,7 +12,6 @@ export const SUPPORTED_PAGES = [
 
   { key: 'cup-fixtures', label: 'Cup Fixtures', group: 'Cups & Tournaments', paths: ['/cup-fixtures'] },
   { key: 'cups', label: 'Cups', group: 'Cups & Tournaments', paths: ['/cups'] },
-  { key: 'tournaments', label: 'Tournaments', group: 'Cups & Tournaments', paths: ['/tournaments'] },
 
   { key: 'challenges', label: 'Challenges', group: 'Challenges', paths: ['/challenges'] },
   { key: 'weekly-challenges', label: 'JDC Challenge', group: 'Challenges', paths: ['/weekly-challenges', '/jdc-challenge'] },

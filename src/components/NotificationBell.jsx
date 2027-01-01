@@ -183,7 +183,7 @@ export default function NotificationBell() {
           url = '/table'
           break
         case 'tournament':
-          url = '/tournaments'
+          url = '/cups'
           break
         case 'chat':
           url = '/chat'

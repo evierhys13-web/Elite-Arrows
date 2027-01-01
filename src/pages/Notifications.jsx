@@ -90,7 +90,7 @@ export default function Notifications() {
           url = '/table'
           break
         case 'tournament':
-          url = '/tournaments'
+          url = '/cups'
           break
         case 'chat':
           url = '/chat'

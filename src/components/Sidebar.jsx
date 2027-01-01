@@ -86,7 +86,6 @@ export default function Sidebar() {
         title: 'Compete',
         items: [
           { path: '/cups', label: 'Cups & Knockouts', icon: TrophyIcon },
-          { path: '/tournaments', label: 'Tournaments', icon: TournamentIcon },
           { path: '/leaderboards', label: 'Leaderboards', icon: StarIcon },
           { path: '/statistics', label: 'Statistics', icon: BarChartIcon },
           ...(showCareer ? [{ path: '/player-career', label: 'Player Career', icon: StarIcon }] : []),
