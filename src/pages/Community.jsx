@@ -74,9 +74,9 @@ export default function Community() {
               <h3 style={{ fontWeight: 900, marginBottom: '14px', color: '#fff', fontSize: '1.25rem' }}>🎯 Division Match Formats & Settings</h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '20px' }}>
                 <div className="glass" style={{ padding: '16px', borderRadius: '12px' }}>
-                  <div style={{ fontWeight: 800, color: '#ec4899', marginBottom: '4px' }}>⚡ Pro League Division</div>
+                  <div style={{ fontWeight: 800, color: '#ec4899', marginBottom: '4px' }}>👑 Premier Division</div>
                   <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Best of 12 Legs</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>First to 7 wins, or 6–6 Draw. Filled by top finishers each season.</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>First to 7 wins, or 6–6 Draw. Top tier division in Elite Arrows.</div>
                 </div>
                 <div className="glass" style={{ padding: '16px', borderRadius: '12px' }}>
                   <div style={{ fontWeight: 800, color: '#fbbf24', marginBottom: '4px' }}>👑 Elite Division</div>
@@ -248,7 +248,7 @@ export default function Community() {
               <p style={{ color: 'var(--text-muted)', lineHeight: '1.8' }}>
                 <strong>Consequences:</strong> Breaking these rules results in an official warning; 3 warnings = 1 strike, and 2 strikes results in dismissal from the league. Serious offences result in an instant ban. No second chances — seriously abusive behaviour results in a permanent community ban until you prove you can behave.<br />
                 <strong>Respect & Conduct:</strong> See the full guidelines on <button onClick={() => setActiveTab('conduct')} style={{ background: 'none', border: 'none', color: 'var(--accent-purple)', textDecoration: 'underline', cursor: 'pointer', padding: 0, fontWeight: 700 }}>Respect & Conduct</button> — how we treat each other, how banter should be used, and our zero tolerance on racism and discrimination.<br />
-                <strong>Division Titles & Prizes:</strong> There are no automatic promotions between divisions. The league winner (top 1) of each division wins a share of the prize pot, announced at the end of the season. The Pro League is filled by the top 6 Elite players each season and assigned by the admins.<br />
+                <strong>Division Titles & Prizes:</strong> The <strong>top 3 finishers</strong> in each division earn prize money rewards (TBD), and the <strong>top 2 players</strong> earn automatic promotion to the higher division. The Premier Division is filled by top Elite Division players each season and assigned by the admins.<br />
                 <strong>Prize Eligibility:</strong> To be eligible for season prizes, players must have completed at least 75% of their division fixtures.
               </p>
             </div>

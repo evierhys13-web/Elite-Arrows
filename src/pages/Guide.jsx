@@ -202,11 +202,10 @@ export default function Guide() {
           <h4 style={{ color: 'var(--accent-cyan)' }}>The Tiers (top to bottom)</h4>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '12px' }}>
             {[
-              { name: 'Pro League', color: '#ec4899', blurb: 'The premier tier — Best of 15 legs (first to 8). Filled by the top 6 from Elite each season.' },
-              { name: 'Elite', color: '#fbbf24', blurb: 'The very best — title favourites and serious machines.' },
-              { name: 'Emerald', color: '#34d399', blurb: 'High-flyers just below the top tier, pushing for promotion.' },
-              { name: 'Diamond', color: '#38bdf8', blurb: 'The deep middle of the league — where most rivalries live.' },
-              { name: 'Platinum', color: '#a78bfa', blurb: 'Where legends are forged while finding your groove.' },
+              { name: 'Premier', color: '#ec4899', blurb: 'The premier tier — Best of 12 legs (first to 7).' },
+              { name: 'Elite', color: '#fbbf24', blurb: 'The very best — title favourites and serious machines (BO12).' },
+              { name: 'Emerald 1 & 2', color: '#34d399', blurb: 'High-flyers pushing for promotion (BO10).' },
+              { name: 'Diamond', color: '#38bdf8', blurb: 'Competitive division with automatic promotion (BO8).' },
             ].map(tier => (
               <div key={tier.name} className="glass" style={{ padding: '16px', borderRadius: '14px', display: 'flex', gap: '14px', alignItems: 'center', border: '1px solid rgba(255,255,255,0.08)' }}>
                 <div style={{ width: '10px', height: '48px', borderRadius: '6px', background: tier.color }} />
@@ -224,9 +223,9 @@ export default function Guide() {
           <ul style={{ color: 'var(--text-muted)', lineHeight: '1.9', paddingLeft: '20px', margin: 0 }}>
             <li>Your <strong>3-dart average</strong> decides your starting division.</li>
             <li>League games are played <strong>within your division</strong> — one match per opponent per season.</li>
-            <li>There are <strong>no automatic promotions</strong> — the Pro League is filled by the <strong>top 6 Elite players</strong> each season, and league winners are set by the admins.</li>
+            <li>Top 2 players in each division earn <strong>automatic promotion</strong> at season end (except Premier Division).</li>
             <li>Admins can fine-tune placements, and results over time keep everyone honest.</li>
-            <li>Everyone must play <strong>at least 2 fixtures per week</strong> — on any day (weekday or weekend) unless a valid reason is given to the division captain and addressed to your division.</li>
+            <li>Everyone must play <strong>at least 2 fixtures per week</strong> — on any day (weekday or weekend) unless a valid reason is given to the division captain.</li>
           </ul>
         </div>
 
@@ -245,7 +244,7 @@ export default function Guide() {
       <div className="card">
         <h2 className="card-title">📊 How Scoring Works</h2>
         <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>
-          League games are played according to division format: <strong>Elite (BO12)</strong>, <strong>Emerald (BO10)</strong>, <strong>Diamond and Platinum (BO8)</strong>, and <strong>Pro League (BO15)</strong>. You get <strong>1 point for every leg you win</strong>, plus match outcome points (+3 Win, +1 Draw, +0 Loss).
+          League games are played according to division format: <strong>Premier & Elite (BO12)</strong>, <strong>Emerald (BO10)</strong>, and <strong>Diamond (BO8)</strong>. You get <strong>1 point for every leg you win</strong>, plus match outcome points (+3 Win, +1 Draw, +0 Loss).
         </p>
 
         <div style={{ marginTop: '20px', overflowX: 'auto' }}>
