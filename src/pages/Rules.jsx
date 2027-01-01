@@ -21,31 +21,25 @@ export default function Rules() {
         <div style={{ display: 'grid', gap: '20px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '15px' }}>
             <div style={{ background: 'rgba(236, 72, 153, 0.08)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(236, 72, 153, 0.25)' }}>
-              <div style={{ color: '#ec4899', fontWeight: 800, fontSize: '1.1rem', marginBottom: '6px' }}>⚡ Pro League Division</div>
+              <div style={{ color: '#ec4899', fontWeight: 800, fontSize: '1.1rem', marginBottom: '6px' }}>👑 Premier Division</div>
               <div style={{ color: 'white', fontWeight: 700, fontSize: '1rem' }}>Best of 12 Legs</div>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '4px' }}>First to 7 wins, or 6–6 Draw. Filled by top finishers each season.</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '4px' }}>First to 7 wins, or 6–6 Draw. Top division in Elite Arrows.</p>
             </div>
 
             <div style={{ background: 'rgba(251, 191, 36, 0.08)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(251, 191, 36, 0.25)' }}>
-              <div style={{ color: '#fbbf24', fontWeight: 800, fontSize: '1.1rem', marginBottom: '6px' }}>👑 Elite Division</div>
+              <div style={{ color: '#fbbf24', fontWeight: 800, fontSize: '1.1rem', marginBottom: '6px' }}>⭐ Elite Division</div>
               <div style={{ color: 'white', fontWeight: 700, fontSize: '1rem' }}>Best of 12 Legs</div>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '4px' }}>First to 7 wins, or 6–6 Draw.</p>
             </div>
 
             <div style={{ background: 'rgba(16, 185, 129, 0.08)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-              <div style={{ color: '#10b981', fontWeight: 800, fontSize: '1.1rem', marginBottom: '6px' }}>❇️ Emerald Division</div>
+              <div style={{ color: '#10b981', fontWeight: 800, fontSize: '1.1rem', marginBottom: '6px' }}>❇️ Emerald 1 & 2 Divisions</div>
               <div style={{ color: 'white', fontWeight: 700, fontSize: '1rem' }}>Best of 10 Legs</div>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '4px' }}>First to 6 wins, or 5–5 Draw.</p>
             </div>
 
             <div style={{ background: 'rgba(56, 189, 248, 0.08)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
               <div style={{ color: '#38bdf8', fontWeight: 800, fontSize: '1.1rem', marginBottom: '6px' }}>💎 Diamond Division</div>
-              <div style={{ color: 'white', fontWeight: 700, fontSize: '1rem' }}>Best of 8 Legs</div>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '4px' }}>First to 5 wins, or 4–4 Draw.</p>
-            </div>
-
-            <div style={{ background: 'rgba(226, 232, 240, 0.08)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(226, 232, 240, 0.25)' }}>
-              <div style={{ color: '#e2e8f0', fontWeight: 800, fontSize: '1.1rem', marginBottom: '6px' }}>💿 Platinum Division</div>
               <div style={{ color: 'white', fontWeight: 700, fontSize: '1rem' }}>Best of 8 Legs</div>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '4px' }}>First to 5 wins, or 4–4 Draw.</p>
             </div>
@@ -74,7 +68,7 @@ export default function Rules() {
             <ul style={{ color: 'var(--text-muted)', lineHeight: '1.8', paddingLeft: '20px' }}>
               <li>Each division has an assigned <strong>Division Captain</strong> (displayed at the top of each division's <strong>Standings Table</strong>).</li>
               <li><strong>Exclusive Communication Protocol:</strong> All match scheduling issues, non-responsive player reports, queries, and disputes must be directed to your <strong>Division Captain ONLY</strong>.</li>
-              <li><strong>Admin Escalation:</strong> Division Captains handle all initial queries and issues. If a problem cannot be resolved by the Division Captain, the captain will forward the issue directly to the League Admin (David Duncan).</li>
+              <li><strong>Admin Escalation Protocol:</strong> Division Captains handle all initial queries and disputes. If a problem cannot be resolved by the Division Captain, the captain will forward the issue directly to League Owner (Rhys Howe).</li>
             </ul>
           </div>
 
@@ -268,7 +262,7 @@ export default function Rules() {
               <strong>Respect & Conduct:</strong> See the full guidelines on <Link to="/conduct" style={{ color: 'var(--accent-cyan)' }}>Respect & Conduct</Link> — how we treat each other, how banter should be used, and our zero tolerance on racism and discrimination.
            </p>
 <p style={{ fontSize: '0.9rem' }}>
-              <strong>Division Titles & Prizes:</strong> There are no automatic promotions between divisions. The <strong>league winner (top 1)</strong> of each division wins a share of the prize pot, announced at the end of the season. The Pro League is filled by the <strong>top 6 Elite players</strong> each season and assigned by the admins.
+              <strong>Division Titles & Prizes:</strong> The <strong>top 3 finishers</strong> in each division earn prize money rewards (TBD), and the <strong>top 2 players</strong> earn automatic promotion to the higher division. The Premier Division is filled by top Elite Division players each season and assigned by the admins.
            </p>
            <p style={{ fontSize: '0.9rem' }}>
               <strong>Prize Eligibility:</strong> To be eligible for season prizes, players must have completed at least <strong>75%</strong> of their division fixtures.
