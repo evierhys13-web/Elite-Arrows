@@ -118,7 +118,7 @@ export default function Home() {
   }, [])
 
   const currentSeasonName = useMemo(() => {
-    return adminData?.currentSeason || 'Elite Arrows Season 6'
+    return adminData?.currentSeason || 'Elite Arrows Season 9'
   }, [adminData?.currentSeason])
 
   const seasons = useMemo(() => (getSeasons ? getSeasons() : []), [getSeasons])
@@ -127,6 +127,7 @@ export default function Home() {
   }, [seasons, currentSeasonName])
 
   const seasonLabel = useMemo(() => {
+    if (currentSeasonName.toLowerCase().includes('season 9')) return 'Season 9'
     if (currentSeasonName.toLowerCase().includes('season 8')) return 'Season 8'
     if (currentSeasonName.toLowerCase().includes('season 7')) return 'Season 7'
     if (currentSeasonName.toLowerCase().includes('season 6')) return 'Season 6'
@@ -630,21 +631,21 @@ function Season9CountdownCard() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
           <span style={{ fontSize: '1.2rem' }}>⏳</span>
           <h3 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 900, margin: 0 }}>
-            Season 9 Launch Countdown
+            Season 9 Countdown
           </h3>
           <span className="badge" style={{ background: 'rgba(56, 189, 248, 0.25)', color: '#7dd3fc', border: '1px solid rgba(56, 189, 248, 0.4)', fontWeight: 800 }}>
-            Starts 29th Jan @ 6:00 PM
+            Season 9 Live • Closes 29th Jan @ 6:00 PM
           </span>
         </div>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0 }}>
-          Season 9 opening fixtures will launch on Friday 29th January 2027 at 6:00 PM.
+          Season 9 is now live! Submit all league match results before Friday 29th January 2027 at 6:00 PM.
         </p>
       </div>
 
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
         {timeLeft.isEnded ? (
-          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#10b981' }}>
-            🚀 Season 9 Live!
+          <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#ef4444' }}>
+            🏁 Season 9 Closed!
           </div>
         ) : (
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
