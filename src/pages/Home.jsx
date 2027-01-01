@@ -310,7 +310,7 @@ export default function Home() {
             HAPPY NEW YEAR 2027!
           </h2>
           <p style={{ color: '#fff', fontSize: '0.95rem', margin: 0, fontWeight: 700 }}>
-            Welcome to 2027! Elite Arrows is officially open — Season 9 Opening Fixtures launch on Friday 29th January at 6:00 PM! 🎯
+            Welcome to 2027! Elite Arrows is officially open — Season 9 finishes on Friday 29th January at 6:00 PM! 🎯
           </p>
         </div>
       )}
