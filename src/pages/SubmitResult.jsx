@@ -116,6 +116,40 @@ export default function SubmitResult() {
     }))
   }
 
+  const [presetGroup, setPresetGroup] = useState('12')
+
+  useEffect(() => {
+    if (String(formData.bestOf) === '10' || String(formData.firstTo) === '6') setPresetGroup('10')
+    else if (String(formData.bestOf) === '8' || String(formData.firstTo) === '5') setPresetGroup('8')
+    else if (String(formData.bestOf) === '7' || String(formData.bestOf) === '5') setPresetGroup('short')
+    else setPresetGroup('12')
+  }, [formData.bestOf, formData.firstTo])
+
+  const getGroupScores = (group) => {
+    if (group === '10') {
+      return [
+        [6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [5, 5],
+        [4, 6], [3, 6], [2, 6], [1, 6], [0, 6]
+      ]
+    }
+    if (group === '8') {
+      return [
+        [5, 0], [5, 1], [5, 2], [5, 3], [4, 4],
+        [3, 5], [2, 5], [1, 5], [0, 5]
+      ]
+    }
+    if (group === 'short') {
+      return [
+        [4, 0], [4, 1], [4, 2], [4, 3], [3, 4], [2, 4], [1, 4], [0, 4],
+        [3, 0], [3, 1], [3, 2], [2, 3], [1, 3], [0, 3]
+      ]
+    }
+    return [
+      [7, 0], [7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [6, 6],
+      [5, 7], [4, 7], [3, 7], [2, 7], [1, 7], [0, 7]
+    ]
+  }
+
   const fixtureIdParam = searchParams.get('fixtureId')
   const opponentParam = searchParams.get('opponent')
   const gameTypeParam = searchParams.get('gameType')
@@ -1424,187 +1458,76 @@ const fmt = getDivisionFormat(userEffectiveDiv, adminData)
             </div>
           )}
 
-          {/* Quick 1-Tap Score Presets for Best of 12, 10, 8, 7, 5 */}
-          <div style={{ marginBottom: '24px', background: 'rgba(255,255,255,0.03)', padding: '16px', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '6px' }}>
+          {/* Super Compact Quick 1-Tap Score Presets */}
+          <div style={{ marginBottom: '20px', background: 'rgba(255,255,255,0.03)', padding: '12px 14px', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
               <label style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--accent-cyan)', fontWeight: 800, margin: 0 }}>
-                ⚡ Quick Score Presets (1-Tap Fill)
+                ⚡ Quick Presets
               </label>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>
-                Format: Best of {formData.bestOf || '12'} / First to {formData.firstTo || '7'}
-              </span>
+
+              {/* Format Filter Pills */}
+              <div style={{ display: 'flex', gap: '4px' }}>
+                {[
+                  { id: '12', label: 'BO12 (F7)' },
+                  { id: '10', label: 'BO10 (F6)' },
+                  { id: '8', label: 'BO8 (F5)' },
+                  { id: 'short', label: 'Short' }
+                ].map(fmt => (
+                  <button
+                    key={fmt.id}
+                    type="button"
+                    onClick={() => setPresetGroup(fmt.id)}
+                    style={{
+                      padding: '3px 8px',
+                      borderRadius: '6px',
+                      fontSize: '0.7rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      background: presetGroup === fmt.id ? 'var(--accent-primary)' : 'rgba(255,255,255,0.06)',
+                      color: presetGroup === fmt.id ? '#ffffff' : 'var(--text-muted)',
+                      border: 'none',
+                      transition: 'all 0.15s ease'
+                    }}
+                  >
+                    {fmt.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Dynamic & Common Preset Groups */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {/* Best of 12 Group (First to 7 or Draw 6-6) */}
-              {(String(formData.bestOf) === '12' || String(formData.firstTo) === '7' || formData.gameType === 'League') && (
-                <div>
-                  <div style={{ fontSize: '0.7rem', color: '#fbbf24', fontWeight: 800, marginBottom: '6px', textTransform: 'uppercase' }}>
-                    🏆 Best of 12 (First to 7 / 6-6 Draw)
-                  </div>
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                    {[
-                      [7, 0], [7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [6, 6],
-                      [5, 7], [4, 7], [3, 7], [2, 7], [1, 7], [0, 7]
-                    ].map(([ys, os]) => {
-                      const isSelected = String(formData.yourScore) === String(ys) && String(formData.opponentScore) === String(os);
-                      const isDraw = ys === os;
-                      return (
-                        <button
-                          key={`b12-${ys}-${os}`}
-                          type="button"
-                          onClick={() => setQuickScore(ys, os)}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: '8px',
-                            fontWeight: 800,
-                            fontSize: '0.82rem',
-                            cursor: 'pointer',
-                            background: isSelected
-                              ? 'linear-gradient(135deg, var(--accent-primary), #6344ef)'
-                              : isDraw ? 'rgba(251, 191, 36, 0.15)' : 'rgba(255,255,255,0.06)',
-                            border: isSelected
-                              ? '1px solid var(--accent-primary)'
-                              : isDraw ? '1px solid rgba(251, 191, 36, 0.4)' : '1px solid rgba(255,255,255,0.12)',
-                            color: isSelected ? '#ffffff' : isDraw ? '#fbbf24' : 'var(--text-primary)',
-                            boxShadow: isSelected ? '0 4px 12px rgba(217, 70, 239, 0.35)' : 'none',
-                            transition: 'all 0.15s ease'
-                          }}
-                        >
-                          {ys} - {os}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Best of 10 Group (First to 6 or Draw 5-5) */}
-              {(String(formData.bestOf) === '10' || String(formData.firstTo) === '6' || formData.gameType === 'League') && (
-                <div>
-                  <div style={{ fontSize: '0.7rem', color: '#38bdf8', fontWeight: 800, marginBottom: '6px', textTransform: 'uppercase' }}>
-                    🎯 Best of 10 (First to 6 / 5-5 Draw)
-                  </div>
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                    {[
-                      [6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [5, 5],
-                      [4, 6], [3, 6], [2, 6], [1, 6], [0, 6]
-                    ].map(([ys, os]) => {
-                      const isSelected = String(formData.yourScore) === String(ys) && String(formData.opponentScore) === String(os);
-                      const isDraw = ys === os;
-                      return (
-                        <button
-                          key={`b10-${ys}-${os}`}
-                          type="button"
-                          onClick={() => setQuickScore(ys, os)}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: '8px',
-                            fontWeight: 800,
-                            fontSize: '0.82rem',
-                            cursor: 'pointer',
-                            background: isSelected
-                              ? 'linear-gradient(135deg, var(--accent-primary), #6344ef)'
-                              : isDraw ? 'rgba(251, 191, 36, 0.15)' : 'rgba(255,255,255,0.06)',
-                            border: isSelected
-                              ? '1px solid var(--accent-primary)'
-                              : isDraw ? '1px solid rgba(251, 191, 36, 0.4)' : '1px solid rgba(255,255,255,0.12)',
-                            color: isSelected ? '#ffffff' : isDraw ? '#fbbf24' : 'var(--text-primary)',
-                            boxShadow: isSelected ? '0 4px 12px rgba(217, 70, 239, 0.35)' : 'none',
-                            transition: 'all 0.15s ease'
-                          }}
-                        >
-                          {ys} - {os}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Best of 8 Group (First to 5 or Draw 4-4) */}
-              {(String(formData.bestOf) === '8' || String(formData.firstTo) === '5' || formData.gameType === 'League') && (
-                <div>
-                  <div style={{ fontSize: '0.7rem', color: '#e879f9', fontWeight: 800, marginBottom: '6px', textTransform: 'uppercase' }}>
-                    🔥 Best of 8 (First to 5 / 4-4 Draw)
-                  </div>
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                    {[
-                      [5, 0], [5, 1], [5, 2], [5, 3], [4, 4],
-                      [3, 5], [2, 5], [1, 5], [0, 5]
-                    ].map(([ys, os]) => {
-                      const isSelected = String(formData.yourScore) === String(ys) && String(formData.opponentScore) === String(os);
-                      const isDraw = ys === os;
-                      return (
-                        <button
-                          key={`b8-${ys}-${os}`}
-                          type="button"
-                          onClick={() => setQuickScore(ys, os)}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: '8px',
-                            fontWeight: 800,
-                            fontSize: '0.82rem',
-                            cursor: 'pointer',
-                            background: isSelected
-                              ? 'linear-gradient(135deg, var(--accent-primary), #6344ef)'
-                              : isDraw ? 'rgba(251, 191, 36, 0.15)' : 'rgba(255,255,255,0.06)',
-                            border: isSelected
-                              ? '1px solid var(--accent-primary)'
-                              : isDraw ? '1px solid rgba(251, 191, 36, 0.4)' : '1px solid rgba(255,255,255,0.12)',
-                            color: isSelected ? '#ffffff' : isDraw ? '#fbbf24' : 'var(--text-primary)',
-                            boxShadow: isSelected ? '0 4px 12px rgba(217, 70, 239, 0.35)' : 'none',
-                            transition: 'all 0.15s ease'
-                          }}
-                        >
-                          {ys} - {os}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Best of 7 & 5 Short Formats */}
-              <div>
-                <div style={{ fontSize: '0.7rem', color: '#10b981', fontWeight: 800, marginBottom: '6px', textTransform: 'uppercase' }}>
-                  ⚡ Short Formats (Best of 7 & 5)
-                </div>
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                  {[
-                    [4, 0], [4, 1], [4, 2], [4, 3], [3, 4], [2, 4], [1, 4], [0, 4],
-                    [3, 0], [3, 1], [3, 2], [2, 3], [1, 3], [0, 3]
-                  ].map(([ys, os]) => {
-                    const isSelected = String(formData.yourScore) === String(ys) && String(formData.opponentScore) === String(os);
-                    return (
-                      <button
-                        key={`b7-${ys}-${os}`}
-                        type="button"
-                        onClick={() => setQuickScore(ys, os)}
-                        style={{
-                          padding: '6px 12px',
-                          borderRadius: '8px',
-                          fontWeight: 800,
-                          fontSize: '0.82rem',
-                          cursor: 'pointer',
-                          background: isSelected
-                            ? 'linear-gradient(135deg, var(--accent-primary), #6344ef)'
-                            : 'rgba(255,255,255,0.06)',
-                          border: isSelected
-                            ? '1px solid var(--accent-primary)'
-                            : '1px solid rgba(255,255,255,0.12)',
-                          color: isSelected ? '#ffffff' : 'var(--text-primary)',
-                          boxShadow: isSelected ? '0 4px 12px rgba(217, 70, 239, 0.35)' : 'none',
-                          transition: 'all 0.15s ease'
-                        }}
-                      >
-                        {ys} - {os}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
+            {/* Single Horizontal Scrollable Pill Row */}
+            <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '4px', WebkitOverflowScrolling: 'touch' }}>
+              {getGroupScores(presetGroup).map(([ys, os]) => {
+                const isSelected = String(formData.yourScore) === String(ys) && String(formData.opponentScore) === String(os);
+                const isDraw = ys === os;
+                return (
+                  <button
+                    key={`${presetGroup}-${ys}-${os}`}
+                    type="button"
+                    onClick={() => setQuickScore(ys, os)}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: '8px',
+                      fontWeight: 800,
+                      fontSize: '0.82rem',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
+                      cursor: 'pointer',
+                      background: isSelected
+                        ? 'linear-gradient(135deg, var(--accent-primary), #6344ef)'
+                        : isDraw ? 'rgba(251, 191, 36, 0.18)' : 'rgba(255,255,255,0.06)',
+                      border: isSelected
+                        ? '1px solid var(--accent-primary)'
+                        : isDraw ? '1px solid rgba(251, 191, 36, 0.4)' : '1px solid rgba(255,255,255,0.12)',
+                      color: isSelected ? '#ffffff' : isDraw ? '#fbbf24' : 'var(--text-primary)',
+                      boxShadow: isSelected ? '0 4px 12px rgba(217, 70, 239, 0.35)' : 'none',
+                      transition: 'all 0.15s ease'
+                    }}
+                  >
+                    {ys} - {os}
+                  </button>
+                )
+              })}
             </div>
           </div>
 
