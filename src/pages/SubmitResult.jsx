@@ -8,6 +8,7 @@ import { logResultSubmitted } from '../utils/analytics'
 import { getDivisionFormat } from '../context/constants'
 import UserSearchSelect from '../components/UserSearchSelect'
 import Confetti from '../components/Confetti'
+import { dedupeJediPadawanGroupFixtures } from '../utils/cupFixtures'
 
 const SUBMITTABLE_GAME_TYPES = ['League', 'Cup', 'Playoff', 'Doubles League']
 
@@ -326,7 +327,7 @@ const getDefaultSeason = () => {
 
     const isAdmin = user?.isAdmin || user?.isTournamentAdmin || user?.isCupAdmin
 
-    return allFixtures.filter((fixture) => {
+    const eligibleFixtures = allFixtures.filter((fixture) => {
       if (!fixture.cupId) return false
       const status = String(fixture.status).toLowerCase()
       if (['approved', 'result_submitted', 'completed'].includes(status)) return false
@@ -360,7 +361,9 @@ const getDefaultSeason = () => {
 
       return false
     })
-  }, [allFixtures, getCups, user, openLeagueDuos])
+
+    return dedupeJediPadawanGroupFixtures(eligibleFixtures, cupsData, allFixtures, allResults)
+  }, [allFixtures, allResults, getCups, user, openLeagueDuos])
 
   const currentUserName = getDisplayName(user, 'You')
 

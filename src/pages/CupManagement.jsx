@@ -4,6 +4,7 @@ import { db, doc, setDoc, deleteDoc, getDoc, runTransaction, writeBatch, collect
 import UserSearchSelect from '../components/UserSearchSelect'
 import { useToast } from '../context/ToastContext'
 import { getCupEligibility } from '../utils/seasonEligibility'
+import { getEffectiveCupMatches, isJediOrPadawanCup } from '../utils/cupFixtures'
 
 function CupManagement() {
   const { getAllUsers, getCups, getFixtures, getResults, advanceCupBracket, triggerDataRefresh, dataRefreshTrigger, notifyUser, searchUsers } = useAuth()
@@ -494,7 +495,48 @@ function CupManagement() {
         const cupSnap = await getDoc(cupRef)
         if (!cupSnap.exists()) continue
         const cupData = cupSnap.data()
-        const matches = cupData.matches || []
+        const rawMatches = cupData.matches || []
+
+        // Jedi & Padawan cups only play each player 1x in the group stage:
+        // trim any unplayed duplicate (e.g. iteration 2) group matches and their unplayed fixtures.
+        let matches = rawMatches
+        if (isJediOrPadawanCup(cupData)) {
+          const allResults = (typeof getResults === 'function') ? (getResults() || []) : []
+          const dedupedMatches = getEffectiveCupMatches(cupData, m => {
+            if (m?.winner) return true
+            if (m?.score1 !== null && m?.score1 !== undefined && m?.score1 !== '' &&
+                m?.score2 !== null && m?.score2 !== undefined && m?.score2 !== '') return true
+            const f = existingFixtures.find(fx => String(fx.cupId) === String(cup.id) && String(fx.matchId) === String(m?.id))
+            if (f && ['approved', 'result_submitted', 'completed'].includes(String(f.status || '').toLowerCase())) return true
+            return allResults.some(r =>
+              String(r.cupId) === String(cup.id) &&
+              String(r.matchId || '') === String(m?.id) &&
+              String(r.status || '').toLowerCase() !== 'rejected'
+            )
+          })
+
+          if (dedupedMatches.length < rawMatches.length) {
+            const keptIds = new Set(dedupedMatches.map(m => String(m.id)))
+            const removedIds = new Set(
+              rawMatches
+                .filter(m => m && !keptIds.has(String(m.id)))
+                .map(m => String(m.id))
+            )
+            batch.update(cupRef, { matches: dedupedMatches })
+            syncedCount++
+
+            existingFixtures.forEach(fx => {
+              if (!fx || String(fx.cupId) !== String(cup.id)) return
+              if (!removedIds.has(String(fx.matchId))) return
+              const status = String(fx.status || '').toLowerCase()
+              if (['approved', 'result_submitted', 'completed'].includes(status)) return
+              batch.delete(doc(db, 'fixtures', String(fx.id)))
+              syncedCount++
+            })
+            matches = dedupedMatches
+          }
+        }
+
         const groupMatches = matches.filter(m => m.stage === 'groups' || m.round === 0)
 
         for (const m of groupMatches) {
@@ -1187,7 +1229,8 @@ function CupManagement() {
         const knockoutMatches = cup.matches?.filter(m => m.round) || []
         const totalRounds = knockoutMatches.length > 0 ? Math.max(...knockoutMatches.map(m => m.round)) : 1
         const isExpanded = expandedCups[cup.id]
-        const sortedMatches = [...(cup.matches || [])].sort((a, b) => {
+        const displayMatches = cup.status !== 'completed' ? getEffectiveCupMatches(cup) : (cup.matches || [])
+        const sortedMatches = [...displayMatches].sort((a, b) => {
           if (a.stage === 'groups' && b.stage === 'knockout') return -1
           if (a.stage === 'knockout' && b.stage === 'groups') return 1
           if (a.round !== b.round) return (a.round || 0) - (b.round || 0)

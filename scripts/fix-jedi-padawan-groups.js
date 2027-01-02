@@ -1,8 +1,9 @@
-/* One-off admin script: add a second group-stage match for every pairing in
- * Jedi/Padawan cups, so each player plays everyone in their group twice.
+/* One-off admin script: remove duplicate/second-round unplayed group-stage
+ * matches (and their unplayed fixtures) in active Jedi/Padawan cups so each
+ * player only plays everyone in their group once (1x).
  *
- * New cups already generate two round-robins. This fixes cups that were created
- * before that change ("The Padawan Division", "The Jedi Division", etc.).
+ * New cups already generate a single round-robin (1x). This cleans up active
+ * cups that were created when Jedi/Padawan generated 2x group matches.
  *
  * Run with:
  *   node scripts/fix-jedi-padawan-groups.js your.admin.email@example.com
@@ -17,7 +18,6 @@ import {
   getFirestore,
   collection,
   getDocs,
-  updateDoc,
   query,
   where,
   writeBatch,
@@ -35,13 +35,13 @@ const firebaseConfig = {
   measurementId: "G-6BPQKR71P5",
 };
 
-const readPassword = (query) => {
+const readPassword = (promptText) => {
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
   });
   return new Promise((resolve) => {
-    rl.question(query, (answer) => {
+    rl.question(promptText, (answer) => {
       rl.close();
       resolve(answer);
     });
@@ -51,6 +51,34 @@ const readPassword = (query) => {
 const isJediOrPadawan = (name) =>
   String(name || "").toLowerCase().includes("jedi") ||
   String(name || "").toLowerCase().includes("padawan");
+
+const getPairKey = (group, p1, p2) =>
+  `${String(group || "")}|${[String(p1), String(p2)].sort().join("|")}`;
+
+const isMatchPlayed = (m, fixturesByMatchId) => {
+  if (!m) return false;
+  if (m.winner) return true;
+  if (
+    m.score1 !== null &&
+    m.score1 !== undefined &&
+    m.score1 !== "" &&
+    m.score2 !== null &&
+    m.score2 !== undefined &&
+    m.score2 !== ""
+  ) {
+    return true;
+  }
+  const f = fixturesByMatchId.get(String(m.id));
+  if (
+    f &&
+    ["approved", "result_submitted", "completed"].includes(
+      String(f.data.status || "").toLowerCase(),
+    )
+  ) {
+    return true;
+  }
+  return false;
+};
 
 async function main() {
   const email = process.argv[2];
@@ -73,134 +101,104 @@ async function main() {
   const cupsSnap = await getDocs(collection(db, "cups"));
   const cups = cupsSnap.docs.map((d) => ({ ref: d.ref, ...d.data() }));
 
-  const targets = cups.filter((c) => isJediOrPadawan(c.name));
-  console.log(`Found ${targets.length} Jedi/Padawan cup(s):`);
+  const targets = cups.filter(
+    (c) => isJediOrPadawan(c.name) && c.status !== "completed",
+  );
+  console.log(`Found ${targets.length} active Jedi/Padawan cup(s):`);
   targets.forEach((c) => console.log(`  - ${c.name}`));
 
-  let totalAdded = 0;
+  let totalRemoved = 0;
 
   for (const cup of targets) {
     const matches = Array.isArray(cup.matches) ? cup.matches : [];
-    const groups = Array.isArray(cup.groups) ? cup.groups : [];
-    const newMatches = [...matches];
 
-    // Load existing fixtures for this cup so we don't duplicate them.
-    let existingFixtureMatchIds = new Set();
+    let cupFixtures = [];
     try {
+      const cupIdCandidates = [String(cup.id)];
+      if (!isNaN(parseInt(cup.id))) cupIdCandidates.push(parseInt(cup.id));
       const fixturesSnap = await getDocs(
-        query(
-          collection(db, "fixtures"),
-          where("cupId", "in", [String(cup.id), parseInt(cup.id)]),
-        ),
+        query(collection(db, "fixtures"), where("cupId", "in", cupIdCandidates)),
       );
-      existingFixtureMatchIds = new Set(
-        fixturesSnap.docs.map((f) => String(f.data().matchId)),
-      );
+      cupFixtures = fixturesSnap.docs.map((d) => ({
+        id: d.id,
+        ref: d.ref,
+        data: d.data(),
+      }));
     } catch (e) {
       console.warn("Could not load fixtures for cup:", e.message);
     }
 
-    const groupById = {};
-    groups.forEach((g) => {
-      groupById[String(g.id)] = g;
+    const fixturesByMatchId = new Map();
+    cupFixtures.forEach((f) => {
+      if (f.data.matchId !== undefined && f.data.matchId !== null) {
+        fixturesByMatchId.set(String(f.data.matchId), f);
+      }
     });
 
-    // Track which (group, pairing) already have a second-round match.
-    const hasSecond = new Set();
-    matches.forEach((m) => {
-      if (m.stage === "groups" && m.iteration && Number(m.iteration) >= 2) {
-        hasSecond.add(
-          `${String(m.group)}|${[String(m.player1), String(m.player2)].sort().join("|")}`,
+    const pairBuckets = new Map();
+    matches.forEach((m, idx) => {
+      if (!m || m.stage !== "groups" || !m.player1 || !m.player2) return;
+      const key = getPairKey(m.group, m.player1, m.player2);
+      if (!pairBuckets.has(key)) pairBuckets.set(key, []);
+      pairBuckets.get(key).push({
+        match: m,
+        idx,
+        played: isMatchPlayed(m, fixturesByMatchId),
+      });
+    });
+
+    const keptIndices = new Set();
+    pairBuckets.forEach((entries) => {
+      const playedEntries = entries.filter((e) => e.played);
+      if (playedEntries.length > 0) {
+        playedEntries.forEach((e) => keptIndices.add(e.idx));
+      } else {
+        const sorted = [...entries].sort(
+          (a, b) => (Number(a.match.iteration) || 1) - (Number(b.match.iteration) || 1),
         );
+        keptIndices.add(sorted[0].idx);
       }
     });
 
-    const addedForCup = [];
-    const newFixturesForCup = [];
-    matches.forEach((m) => {
-      if (m.stage !== "groups" || Number(m.iteration) >= 2) return;
-      if (!m.player1 || !m.player2) return;
-      const gId = String(m.group);
-      const key = `${gId}|${[String(m.player1), String(m.player2)].sort().join("|")}`;
-      if (hasSecond.has(key)) return;
-      hasSecond.add(key);
-
-      // Build a second-round match sharing the same pairing + group.
-      const groupPlayers = (groupById[gId]?.players || []).map((p) => String(p));
-      const i1 = groupPlayers.indexOf(String(m.player1));
-      const i2 = groupPlayers.indexOf(String(m.player2));
-      const j = Math.min(i1, i2);
-      const k = Math.max(i1, i2);
-      const newId = `g_${gId}_2_${j}_${k}`;
-      const clone = {
-        ...m,
-        id: newId,
-        iteration: 2,
-        winner: null,
-        score1: null,
-        score2: null,
-        resultId: null,
-      };
-      newMatches.push(clone);
-      addedForCup.push(`${gId}: ${m.player1} vs ${m.player2} -> ${newId}`);
-
-      // Create a matching fixture so this second-round match is visible in
-      // "Upcoming Matches" and can be submitted/scheduled.
-      if (!existingFixtureMatchIds.has(newId)) {
-        const format =
-          (Array.isArray(cup.roundFormats) ? cup.roundFormats[0] : null) ||
-          (cup.roundFormats && typeof cup.roundFormats === "object"
-            ? cup.roundFormats[0]
-            : null) ||
-          { startScore: 501, bestOf: 5, firstTo: 3 };
-        const fixtureId = `cup_${cup.id}_match_${newId}`;
-        newFixturesForCup.push({
-          id: fixtureId,
-          cupId: isNaN(parseInt(cup.id)) ? cup.id : parseInt(cup.id),
-          cupName: cup.name,
-          startScore: format.startScore || 501,
-          bestOf: format.bestOf || 5,
-          firstTo: format.firstTo || Math.ceil((format.bestOf || 5) / 2),
-          player1: m.player1,
-          player1Id: m.player1,
-          player2: m.player2,
-          player2Id: m.player2,
-          matchId: newId,
-          round: m.round || 0,
-          stage: m.stage,
-          group: gId,
-          date: "",
-          time: "",
-          scheduledBy: m.player1,
-          status: "accepted",
-          proposalStatus: "accepted",
-          proposedDate: "",
-          proposedTime: "",
-          counterDate: "",
-          counterTime: "",
-          createdAt: new Date().toISOString(),
-        });
-      }
+    const removedMatches = [];
+    const newMatches = matches.filter((m, idx) => {
+      if (!m || m.stage !== "groups" || !m.player1 || !m.player2) return true;
+      if (keptIndices.has(idx)) return true;
+      removedMatches.push(m);
+      return false;
     });
 
-    if (addedForCup.length > 0) {
+    const removedIds = new Set(removedMatches.map((m) => String(m.id)));
+    const fixturesToDelete = cupFixtures.filter(
+      (f) =>
+        removedIds.has(String(f.data.matchId)) &&
+        !["approved", "result_submitted", "completed"].includes(
+          String(f.data.status || "").toLowerCase(),
+        ),
+    );
+
+    if (removedMatches.length > 0 || fixturesToDelete.length > 0) {
       const batch = writeBatch(db);
-      batch.update(cup.ref, { matches: newMatches });
-      newFixturesForCup.forEach((f) => batch.set(doc(db, "fixtures", f.id), f));
+      if (removedMatches.length > 0) {
+        batch.update(cup.ref, { matches: newMatches });
+      }
+      fixturesToDelete.forEach((f) => batch.delete(f.ref));
       await batch.commit();
-      totalAdded += addedForCup.length;
+      totalRemoved += removedMatches.length;
       console.log(
-        `\nUpdated "${cup.name}" - added ${addedForCup.length} second-round group match(es) and ${newFixturesForCup.length} fixture(s):`,
+        `\nUpdated "${cup.name}" - removed ${removedMatches.length} duplicate group match(es) and ${fixturesToDelete.length} unplayed fixture(s):`,
       );
-      addedForCup.forEach((a) => console.log(`   + ${a}`));
+      removedMatches.forEach((m) =>
+        console.log(`   - ${m.group}: ${m.player1} vs ${m.player2} (${m.id})`),
+      );
     } else {
       console.log(
-        `\n"${cup.name}" already has 2 matches per group pairing. No changes.`,
+        `\n"${cup.name}" already has 1 match per group pairing. No changes.`,
       );
     }
   }
 
-  console.log(`\nDone. Added ${totalAdded} second-round group match(es).`);
+  console.log(`\nDone. Removed ${totalRemoved} duplicate group match(es).`);
   await auth.signOut();
   process.exit(0);
 }

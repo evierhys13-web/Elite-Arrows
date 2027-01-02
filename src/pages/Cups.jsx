@@ -294,7 +294,8 @@ export default function CupTournaments({ defaultTab = 'active' }) {
       const numGroups = Math.max(1, Math.ceil(shuffled.length / pPerG))
       const cupNameLower = String(cupData.name || '').toLowerCase()
       const isJediOrPadawan = cupNameLower.includes('jedi') || cupNameLower.includes('padawan')
-      const iterations = isJediOrPadawan ? 2 : (cupData.type === 'season' ? (cupData.seasonIterations || 1) : 1)
+      // Jedi/Padawan cups: group-stage players play each other once (1x)
+      const iterations = isJediOrPadawan ? 1 : (cupData.type === 'season' ? (cupData.seasonIterations || 1) : 1)
 
       for (let i = 0; i < numGroups; i++) {
         const groupPlayers = shuffled.slice(i * pPerG, (i + 1) * pPerG)
@@ -512,8 +513,8 @@ export default function CupTournaments({ defaultTab = 'active' }) {
       const numGroups = formData.numGroups || Math.ceil(shuffled.length / pPerG)
       const cupNameLower = String(formData.name || '').toLowerCase()
       const isJediOrPadawan = cupNameLower.includes('jedi') || cupNameLower.includes('padawan')
-      // Jedi/Padawan cups: group-stage players play each other twice
-      const iterations = isJediOrPadawan ? 2 : (formData.type === 'season' ? (formData.seasonIterations || 1) : 1)
+      // Jedi/Padawan cups: group-stage players play each other once (1x)
+      const iterations = isJediOrPadawan ? 1 : (formData.type === 'season' ? (formData.seasonIterations || 1) : 1)
 
       const groupsToUse = drawnGroups.length > 0 ? drawnGroups : []
       if (groupsToUse.length === 0) {
@@ -1929,7 +1930,7 @@ export default function CupTournaments({ defaultTab = 'active' }) {
                         🎯 Format: 501 • Double In, Double Out
                       </div>
                       <div style={{ fontSize: '0.78rem', color: '#cbd5e1', lineHeight: '1.5' }}>
-                        • <strong>Group Stage:</strong> Best of 3 legs (Top 2 progress)<br />
+                        • <strong>Group Stage:</strong> Best of 3 legs (Play each player 1x • Top 2 progress)<br />
                         • <strong>Last 8 (QF):</strong> Best of 5 legs<br />
                         • <strong>Semi Final:</strong> Best of 7 legs<br />
                         • <strong>Final:</strong> Best of 9 legs

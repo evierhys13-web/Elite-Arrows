@@ -5,6 +5,7 @@ import { db, doc, getDoc, setDoc, query, collection, where, getDocs, writeBatch,
 import UserSearchSelect from '../components/UserSearchSelect'
 import { useToast } from '../context/ToastContext'
 import { ADMIN_EMAILS } from '../config'
+import { getEffectiveCupMatches, isJediOrPadawanCup } from '../utils/cupFixtures'
 
 export default function CupBracket() {
   const { cupId } = useParams()
@@ -176,7 +177,7 @@ export default function CupBracket() {
 
   const groupStandings = useMemo(() => {
     if (!cup) return { sortedStandings: {}, bestThirdIds: [], sortedThirdPlaced: [], numThirdNeeded: 0, advanceCount: 2 }
-    const safe = Array.isArray(cup?.matches) ? cup.matches : []
+    const safe = getEffectiveCupMatches(cup, m => Boolean(m?.winner || getMatchResult(m)))
     const standings = {};
 
     (cup.groups || []).forEach(g => {
@@ -290,18 +291,24 @@ export default function CupBracket() {
   const isGroupKnockout = cup?.type === 'group_knockout'
   const isWorldCupOrGroupKO = isWorldCup || isGroupKnockout || cup?.type === 'championship' || cup?.type === 'season'
 
-  const safeCupMatches = Array.isArray(cup?.matches) ? cup.matches : []
+  const safeCupMatches = useMemo(() => {
+    return getEffectiveCupMatches(cup, m => Boolean(m?.winner || getMatchResult(m)))
+  }, [cup, fixtures, results])
 
   const upcomingFixtures = useMemo(() => {
     if (!cup) return []
     const approvedResults = results.filter(r => String(r.status).toLowerCase() === 'approved')
+    const singleRoundGroup = isJediOrPadawanCup(cup)
 
     return safeCupMatches
       .filter(m => {
         if (!m || m.winner || !m.player1 || !m.player2) return false
         const hasResult = approvedResults.some(r =>
           String(r.matchId) === String(m.id) ||
-          (String(r.cupId) === String(cup.id) && String(r.player1Id) === String(m.player1) && String(r.player2Id) === String(m.player2))
+          (String(r.cupId) === String(cup.id) && (
+            (String(r.player1Id) === String(m.player1) && String(r.player2Id) === String(m.player2)) ||
+            (singleRoundGroup && m.stage === 'groups' && String(r.player1Id) === String(m.player2) && String(r.player2Id) === String(m.player1))
+          ))
         )
         return !hasResult
       })
@@ -985,7 +992,7 @@ export default function CupBracket() {
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
               <span className="badge" style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#7dd3fc', border: '1px solid rgba(56, 189, 248, 0.4)', padding: '6px 12px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 800 }}>
-                📊 Group Stage: Best of 3 Legs (Top 2 Progress)
+                📊 Group Stage: Best of 3 Legs (Play Each Player 1x • Top 2 Progress)
               </span>
               <span className="badge" style={{ background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.4)', padding: '6px 12px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 800 }}>
                 ⚔️ Last 8 (QF): Best of 5 Legs

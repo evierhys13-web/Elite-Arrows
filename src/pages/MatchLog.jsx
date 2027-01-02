@@ -6,6 +6,7 @@ import UserSearchSelect from '../components/UserSearchSelect'
 import { db, doc, setDoc, getDocs, collection, deleteDoc, addDoc } from '../firebase'
 import { useToast } from '../context/ToastContext'
 import { ADMIN_EMAILS } from '../config'
+import { dedupeJediPadawanGroupFixtures, getEffectiveCupMatches } from '../utils/cupFixtures'
 
 export default function MatchLog() {
   const { user, getAllUsers, getFixtures, getResults, getCups, adminData, getSeasons, triggerDataRefresh, updateFixtures, searchUsers } = useAuth()
@@ -112,8 +113,8 @@ export default function MatchLog() {
   const explicitCupFixtures = baseFixtures.filter(f => f.cupId && activeCupIds.has(String(f.cupId)))
   const syntheticCupFixtures = []
   activeCups.forEach(cup => {
-    if (!Array.isArray(cup.matches)) return
-    cup.matches.forEach(m => {
+    const effectiveMatches = getEffectiveCupMatches(cup)
+    effectiveMatches.forEach(m => {
       if (!m || !m.player1 || !m.player2 || m.winner) return
       const matchIdStr = String(m.id)
       const cupIdStr = String(cup.id)
@@ -142,7 +143,13 @@ export default function MatchLog() {
     })
   })
 
-  const fixtures = [...baseFixtures.filter(f => !f.cupId), ...explicitCupFixtures, ...syntheticCupFixtures]
+  const dedupedCupFixtures = dedupeJediPadawanGroupFixtures(
+    [...explicitCupFixtures, ...syntheticCupFixtures],
+    activeCups,
+    baseFixtures,
+    allResults
+  )
+  const fixtures = [...baseFixtures.filter(f => !f.cupId), ...dedupedCupFixtures]
   const seasons = getSeasons()
   const fixturesById = Object.fromEntries(fixtures.map(fixture => [String(fixture.id), fixture]))
   

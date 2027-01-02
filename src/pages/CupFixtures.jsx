@@ -3,9 +3,10 @@ import { useAuth } from '../context/AuthContextInternal'
 import { useNavigate } from 'react-router-dom'
 import { db, doc, setDoc } from '../firebase'
 import { useToast } from '../context/ToastContext'
+import { dedupeJediPadawanGroupFixtures, getEffectiveCupMatches } from '../utils/cupFixtures'
 
 export default function CupFixtures() {
-  const { user, getAllUsers, getFixtures, getCups, updateFixtures, triggerDataRefresh, dataRefreshTrigger, notifyUser, notifyAdmins } = useAuth()
+  const { user, getAllUsers, getFixtures, getResults, getCups, updateFixtures, triggerDataRefresh, dataRefreshTrigger, notifyUser, notifyAdmins } = useAuth()
   const { showToast } = useToast()
   const navigate = useNavigate()
   const [fixtures, setFixtures] = useState([])
@@ -30,6 +31,7 @@ export default function CupFixtures() {
 
   useEffect(() => {
     const allFixtures = getFixtures() || []
+    const allResults = (typeof getResults === 'function') ? (getResults() || []) : []
     const cupsData = (typeof getCups === 'function') ? getCups() : []
     const activeCups = cupsData.filter(c => c && c.status !== 'completed')
     const activeCupIds = new Set(activeCups.map(c => String(c.id)))
@@ -48,8 +50,8 @@ export default function CupFixtures() {
 
     const syntheticFixtures = []
     activeCups.forEach(cup => {
-      if (!Array.isArray(cup.matches)) return
-      cup.matches.forEach(m => {
+      const effectiveMatches = getEffectiveCupMatches(cup)
+      effectiveMatches.forEach(m => {
         if (!m || !m.player1 || !m.player2 || m.winner) return
         const matchIdStr = String(m.id)
         const cupIdStr = String(cup.id)
@@ -78,8 +80,8 @@ export default function CupFixtures() {
       })
     })
 
-    setFixtures([...explicitFixtures, ...syntheticFixtures])
-  }, [refreshKey, dataRefreshTrigger, getCups, getFixtures])
+    setFixtures(dedupeJediPadawanGroupFixtures([...explicitFixtures, ...syntheticFixtures], activeCups, allFixtures, allResults))
+  }, [refreshKey, dataRefreshTrigger, getCups, getFixtures, getResults])
 
   const getPlayerName = (id, fixture = null) => {
     if (!id) return 'Unknown'
